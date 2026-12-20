@@ -4,7 +4,7 @@ The next release should let a developer install both SDKs in a fresh app, attach
 
 ## Starting point
 
-The two SDK packages are prepared as `0.1.0-alpha.2`. Core handles manual, timed and threshold capture, pre-trigger history, replay, segmented samples and numerical integration. Pocket Lab measures period, static tilt and watt-hours, records external scalar probes over WebSocket, and saves session JSON and per-channel CSV. The browser workbench inspects recordings and compares oscillation periods. A [standalone Node consumer](integration.md#install-core-in-a-node-project) type-checks the packed core declarations and reproduces a 2 V·s integral from a binary probe frame. CI also installs packed artifacts in an isolated Expo app and exports both mobile bundles.
+The two SDK packages are prepared as `0.1.0-alpha.2`. Core handles manual, timed and threshold capture, pre-trigger history, replay, segmented samples and numerical integration. The [sensor hub](sensor-hub.md) records up to three vector sources in one session. Pocket Lab measures pulse width, period, static tilt and watt-hours, records external scalar probes over WebSocket, and saves session JSON and per-channel CSV. The browser workbench inspects recordings and compares oscillation periods. A [standalone Node consumer](integration.md#install-core-in-a-node-project) type-checks the packed core declarations and reproduces a 2 V·s integral from a binary probe frame. CI also installs packed artifacts in an isolated Expo app and exports both mobile bundles.
 
 The [irregular flow fixture and hand calculation](custom-instruments.md#reproduce-an-interrupted-flow-reading) exercise a custom volume report with a ten-second gap. The reproducible result is 0.600 L over nine covered seconds.
 
@@ -37,7 +37,7 @@ The device work can proceed once a signed preview build is available. Keep one r
 
 ## Stable release and independent instruments
 
-Choose an instrument with a different physical quantity and a useful result. A timing gate is one candidate. An independent author can package a threshold-to-threshold transit-time measurement, a fixture with two known event times and a React Native report. A second developer should be able to install it, connect an existing source and reproduce the interval without changing Atlas. Use that exercise to settle what belongs in a preset API.
+Choose an instrument with a different physical quantity and a useful result. The built-in timing gate measures single-channel pulses. An independent author could package a flag-speed measurement using a known flag width, a fixture with two known event times and a React Native report. A second developer should be able to install it, connect an existing source and reproduce the interval without changing Atlas. Use that exercise to settle what belongs in a preset API.
 
 Before calling the SDK stable, publish the tested compatibility table, format migration policy, recovery results and performance measurements. Document the supported public imports and how long a saved format will remain readable. Version Pocket Lab separately from the SDK. Use the [app distribution guide](pocket-lab-distribution.md) for tester and store releases.
 

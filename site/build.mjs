@@ -10,6 +10,7 @@ import { buildGuides } from './guides.mjs';
 import { exampleLengths, modelRun, workbench } from './workbench.mjs';
 import { powerExample } from '../apps/pocket-lab/src/instruments/power.ts';
 import { inspect } from './inspect.mjs';
+import { gateModel } from './assets/gate-model.js';
 import { home } from './home.mjs';
 import { page } from './layout.mjs';
 import { postDate, postList, posts } from './posts/index.mjs';
@@ -46,6 +47,7 @@ for (const [index, length] of exampleLengths.entries()) {
 
 await render('workbench/inspect', { title: 'Inspect a recording', current: 'Workbench', root: '../../', body: inspect(), scripts: ['inspect.js'] });
 await writeFile(resolve(output, 'workbench/inspect/power.json'), JSON.stringify(powerExample()));
+await writeFile(resolve(output, 'workbench/inspect/gate.json'), JSON.stringify(gateModel()));
 
 await render('journal', {
   title: 'Development journal', current: 'Journal', root: '../',

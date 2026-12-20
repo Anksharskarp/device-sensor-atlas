@@ -1,8 +1,18 @@
+import { useState } from "react";
+import { GateReport } from "./GateReport";
 import { Text, View } from "react-native";
-import { IntegralReport, PeriodReport, type SelectionProps } from "@sensor-atlas/react-native";
+import { ActionButton, IntegralReport, PeriodReport, type SelectionProps } from "@sensor-atlas/react-native";
 import { measureEnergy } from "./instruments/power";
 
 export function SelectionReport(props: SelectionProps) {
+  const [gate, show] = useState(false);
+  return <View style={{ gap: 8 }}>
+    <ActionButton label={gate ? "Return to summary" : "Timing gate"} onPress={() => show(!gate)} />
+    {gate ? <GateReport {...props} /> : <Summary {...props} />}
+  </View>;
+}
+
+function Summary(props: SelectionProps) {
   const { channel, readings, a, b } = props;
   if (channel.quantity === "angularVelocity") return <PeriodReport {...props} />;
   if (channel.quantity !== "power" || channel.unit !== "W") return <IntegralReport {...props} />;

@@ -1,0 +1,42 @@
+# Sensor hub and timing gate
+
+How long does a magnet stay near the phone? Open **Sensor hub** in Pocket Lab and select **Connect sensors**. Rest the phone on a table. Choose **field** and watch the resting magnitude. Start a 10 s collection, move the magnet near the phone and away again, then wait for collection to stop. Keep a little quiet time on each side.
+
+## Inspect a pass
+
+Choose **Inspect last run**, then **Timing gate**. Enter a level above the resting field and below the peak, in µT. Choose **High pulse**. If the field dropped instead, put the level between the minimum and the resting value and choose **Low pulse**. Use the cursors to exclude unrelated motion. Check acceleration and rotation separately for signs that the phone moved.
+
+Save the run and reopen it in **Saved runs**. The gate is an analysis setting. Record your level and polarity separately so someone else can repeat the measurement. Share the session JSON to preserve all channels or export individual channels as CSV.
+
+## What gets recorded
+
+Each callback contributes x, y, z and their Euclidean length. A reading of (3, 4, 0) µT gives 5 µT. The magnitude loses direction, so choose an axis for signed quantities.
+
+| Source | Channel and axes | Unit |
+| --- | --- | --- |
+| [Expo Accelerometer](https://docs.expo.dev/versions/latest/sdk/accelerometer/) | acceleration, acceleration.x, .y, .z | g including gravity |
+| [Expo Gyroscope](https://docs.expo.dev/versions/latest/sdk/gyroscope/) | rotation, rotation.x, .y, .z | rad/s |
+| [Expo Magnetometer](https://docs.expo.dev/versions/latest/sdk/magnetometer/) | field, field.x, .y, .z | µT |
+
+The app checks availability and requests permission for each source. Reconnect to retry. Missing sources leave empty channels. The requested interval is 20 ms. Check the displayed rate for each channel. Each sensor keeps its source timestamps in seconds and a distinct clock label. Do not subtract timestamps across sensors without establishing alignment.
+
+Manual capture stops at **Stop** or the shared 250,000-sample limit. Timed capture also stops at its deadline. Leaving the screen, disconnecting or backgrounding stops collection and retains the completed run in memory. Save before closing the app or collecting another run.
+
+## Reproduce the gate without hardware
+
+Open the [light gate model](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/?example=gate). The signal rises from 0 to 4 V between 10 and 12 s, holds until 13 s, then falls to zero at 17 s. At 2 V the crossings are 11 and 15 s. The highlighted span lasts 4 s. Choose **Next pulse** to find the 1 s pass. Download the example JSON and import it in Pocket Lab to repeat the reading.
+
+![The first of two pulses highlighted from 11 to 15 seconds at a level of 2 volts](images/light-gate.png)
+
+For a custom report, pass acquired readings between the cursors to the public API.
+
+```ts
+import { measurePulses, parseRun } from "@sensor-atlas/core";
+
+export function lightGate(json: string) {
+  const { light } = parseRun(json).samples;
+  return measurePulses(light, { segment: 0, level: 2, polarity: "high" });
+}
+```
+
+A high pulse includes values at or above the level. A low pulse includes values at or below it. Both edges must occur inside the selection on one segment. A single touch with zero duration is ignored. The gate always uses straight lines between adjacent readings, even when the integral uses a hold. Noise can create extra crossings. A pulse shorter than the sampling interval may be missed.
