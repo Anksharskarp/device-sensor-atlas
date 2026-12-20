@@ -1,9 +1,9 @@
-# @sensor-atlas/core
+# @anksharskarp/sensor-atlas-core
 
 Record and analyze sensor data in Node.js or React Native. Core has no runtime dependencies.
 
 ```sh
-npm install @sensor-atlas/core@alpha
+npm install @anksharskarp/sensor-atlas-core@alpha
 ```
 
 ## Time a pulse
@@ -11,7 +11,7 @@ npm install @sensor-atlas/core@alpha
 Feed the recorder timestamps in seconds and values in the channel’s unit. Here a voltage probe crosses 2 V at 11 s and 15 s.
 
 ```js
-import { createInstrument, measurePulses } from "@sensor-atlas/core";
+import { createInstrument, measurePulses } from "@anksharskarp/sensor-atlas-core";
 
 const lab = createInstrument({
   channels: { light: { quantity: "voltage", unit: "V", clock: "probe" } },
@@ -36,6 +36,6 @@ Call `lab.gap("light")` when the probe disconnects or its clock resets. A pulse 
 - Integrate unevenly spaced readings with `integrateInterval`. Choose linear interpolation or hold the previous value.
 - Save and reopen recordings with `serializeRun` and `parseRun`. Export one channel with `channelCsv`.
 
-For a WebSocket probe, import `bindSocket` from `@sensor-atlas/core/websocket`. Send a reading such as `{"t":1,"value":3.6}`, a batch of readings or a custom frame with a decoder.
+For a WebSocket probe, import `bindSocket` from `@anksharskarp/sensor-atlas-core/websocket`. Send a reading such as `{"t":1,"value":3.6}`, a batch of readings or a custom frame with a decoder.
 
 [Connect a probe](https://anksharskarp.github.io/device-sensor-atlas/docs/integration/) · [Inspect a recording](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/)

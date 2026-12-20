@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseRun, serializeRun } from "@sensor-atlas/core";
+import { parseRun, serializeRun } from "@anksharskarp/sensor-atlas-core";
 import { measureEnergy, powerExample } from "../src/instruments/power.ts";
 
 test("a saved two-minute load cycle delivers 1.25 Wh", () => {

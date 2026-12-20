@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { integrateInterval, parseRun } from "@sensor-atlas/core";
+import { integrateInterval, parseRun } from "@anksharskarp/sensor-atlas-core";
 
 const series = [[0, 0], [1, 6], [4, 0]].map(([t, value]) => ({ t, value, segment: 0 }));
 const linear = { interpolation: "linear" };

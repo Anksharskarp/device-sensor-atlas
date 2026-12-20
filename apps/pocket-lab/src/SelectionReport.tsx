@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { GateReport } from "./GateReport";
 import { Text, View } from "react-native";
-import { ActionButton, IntegralReport, PeriodReport, type SelectionProps } from "@sensor-atlas/react-native";
+import { ActionButton, IntegralReport, PeriodReport, type SelectionProps } from "@anksharskarp/sensor-atlas-react-native";
 import { measureEnergy } from "./instruments/power";
 
 export function SelectionReport(props: SelectionProps) {

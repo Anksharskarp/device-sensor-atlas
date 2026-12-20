@@ -1,7 +1,7 @@
 import { useMemo, useState, type ComponentType } from "react";
 import { Text, View } from "react-native";
-import { measureInterval, measurePeriod, nearestSample } from "@sensor-atlas/core";
-import type { Channel, Reading, Run } from "@sensor-atlas/core";
+import { measureInterval, measurePeriod, nearestSample } from "@anksharskarp/sensor-atlas-core";
+import type { Channel, Reading, Run } from "@anksharskarp/sensor-atlas-core";
 import { Button } from "./Button.js";
 import { TracePlot } from "./TracePlot.js";
 import { layout } from "./theme.js";

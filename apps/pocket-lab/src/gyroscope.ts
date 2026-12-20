@@ -1,4 +1,4 @@
-import type { Instrument } from "@sensor-atlas/core";
+import type { Instrument } from "@anksharskarp/sensor-atlas-core";
 import type { Gyroscope } from "expo-sensors";
 
 export const axes = ["x", "y", "z"] as const;

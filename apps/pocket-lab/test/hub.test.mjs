@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import { channelCsv, parseRun, serializeRun } from "@sensor-atlas/core";
+import { channelCsv, parseRun, serializeRun } from "@anksharskarp/sensor-atlas-core";
 import { connectHub, createHub, sources, writeVector } from "../src/hub.ts";
 
 const vector = { timestamp: 10, x: 3, y: 4, z: 0 };

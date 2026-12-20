@@ -37,7 +37,7 @@ Open the [light gate model](https://anksharskarp.github.io/device-sensor-atlas/w
 For a custom report, pass acquired readings between the cursors to the public API.
 
 ```ts
-import { measurePulses, parseRun } from "@sensor-atlas/core";
+import { measurePulses, parseRun } from "@anksharskarp/sensor-atlas-core";
 
 export function lightGate(json: string) {
   const { light } = parseRun(json).samples;

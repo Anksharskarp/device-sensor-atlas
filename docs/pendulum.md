@@ -18,7 +18,7 @@ For a manual check, put A on a positive peak and B on another positive peak seve
 Three rising crossings yield two complete periods. Partial cycles at either end are excluded. The result reports the elapsed time between the first and last crossings divided by the cycle count, the reciprocal frequency, and the shortest and longest intervals. A wide range is a reason to check the trace for an extra crossing, a missed cycle, or changing motion. Set `minimumAmplitude` in channel units when you know the resting noise floor.
 
 ```ts
-import { createPendulumRun, measurePeriod } from "@sensor-atlas/core";
+import { createPendulumRun, measurePeriod } from "@anksharskarp/sensor-atlas-core";
 
 const run = createPendulumRun();
 const result = measurePeriod(run.samples.rotation, { segment: 0 });
@@ -30,7 +30,7 @@ The fixture starts and ends at a positive peak. Its ten peak-to-peak periods con
 ## Compare the change
 
 ```ts
-import { comparePeriods } from "@sensor-atlas/core";
+import { comparePeriods } from "@anksharskarp/sensor-atlas-core";
 
 const comparison = comparePeriods(
   { run: shortRun, channel: "z", segment: 0 },

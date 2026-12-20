@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { AppState, Text, View } from "react-native";
 import { Accelerometer, Gyroscope, Magnetometer } from "expo-sensors";
-import type { Instrument } from "@sensor-atlas/core";
-import { ActionButton, InstrumentPanel, RunInspector, useInstrumentRevision } from "@sensor-atlas/react-native";
+import type { Instrument } from "@anksharskarp/sensor-atlas-core";
+import { ActionButton, InstrumentPanel, RunInspector, useInstrumentRevision } from "@anksharskarp/sensor-atlas-react-native";
 import { connectHub, sensors, sources, type Source } from "./hub";
 import { SaveRun } from "./SavedRuns";
 import { SelectionReport } from "./SelectionReport";

@@ -18,17 +18,17 @@ function npm(cwd, ...args) {
 try {
   mkdirSync(consumer);
   npm(root, "run", "build");
-  npm(root, "pack", "-w", "@sensor-atlas/core", "-w", "@sensor-atlas/react-native", "--pack-destination", consumer);
   const manifest = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
-  const core = "@sensor-atlas/core";
-  const native = "@sensor-atlas/react-native";
+  const core = "@anksharskarp/sensor-atlas-core";
+  const native = "@anksharskarp/sensor-atlas-react-native";
+  npm(root, "pack", "-w", core, "-w", native, "--pack-destination", consumer);
   const version = manifest.dependencies[core];
   assert.equal(manifest.dependencies[native], version, "Pocket Lab must pin both SDKs to the same version");
   const tarballs = readdirSync(consumer);
-  for (const name of ["core", "react-native"]) {
-    const file = tarballs.find(file => file.startsWith("sensor-atlas-" + name + "-") && file.endsWith(".tgz"));
-    if (!file) throw new Error("Missing tarball for " + name);
-    manifest.dependencies["@sensor-atlas/" + name] = "file:./" + file;
+  for (const name of [core, native]) {
+    const file = name.replace(/^@/, "").replace("/", "-") + "-" + version + ".tgz";
+    if (!tarballs.includes(file)) throw new Error("Missing tarball for " + name);
+    manifest.dependencies[name] = "file:./" + file;
   }
   const nodeConsumer = join(scratch, "probe");
   mkdirSync(nodeConsumer);
@@ -55,10 +55,10 @@ try {
   }
   npm(consumer, "install", "--prefer-offline", "--no-audit", "--no-fund");
   const license = readFileSync(join(root, "LICENSE"), "utf8");
-  for (const name of ["core", "react-native"]) {
-    const installed = join(consumer, "node_modules", "@sensor-atlas", name);
+  for (const name of [core, native]) {
+    const installed = join(consumer, "node_modules", name);
     const metadata = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
-    assert.equal(metadata.name, "@sensor-atlas/" + name);
+    assert.equal(metadata.name, name);
     assert.equal(metadata.version, version, metadata.name + " must match the Pocket Lab pin");
     if (metadata.name === native) {
       assert.equal(metadata.peerDependencies[core], version, "Native must pin the packed core version exactly");
@@ -68,8 +68,8 @@ try {
   }
   execFileSync(process.execPath, ["--input-type=module", "--eval", `
     import assert from "node:assert/strict";
-    import { bindSocket } from "@sensor-atlas/core/websocket";
-    import { createInstrument, createPendulumRun, integrateInterval, measurePeriod, parseRun, serializeRun } from "@sensor-atlas/core";
+    import { bindSocket } from "@anksharskarp/sensor-atlas-core/websocket";
+    import { createInstrument, createPendulumRun, integrateInterval, measurePeriod, parseRun, serializeRun } from "@anksharskarp/sensor-atlas-core";
     const run = parseRun(serializeRun(createPendulumRun()));
     const result = measurePeriod(run.samples.rotation, { segment: 0 });
     assert.equal(result.cycles, 9);

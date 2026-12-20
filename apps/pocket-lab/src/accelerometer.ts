@@ -1,5 +1,5 @@
 import type { Accelerometer, AccelerometerMeasurement } from "expo-sensors";
-import { createInstrument, type Axis } from "@sensor-atlas/core";
+import { createInstrument, type Axis } from "@anksharskarp/sensor-atlas-core";
 
 type Sensor = Pick<typeof Accelerometer, "isAvailableAsync" | "requestPermissionsAsync" | "setUpdateInterval" | "addListener">;
 

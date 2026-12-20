@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
-import type { Instrument, Reading } from "@sensor-atlas/core";
+import type { Instrument, Reading } from "@anksharskarp/sensor-atlas-core";
 import { Button } from "./Button.js";
 import { Meter } from "./Meter.js";
 import { SampleInspector, type SelectionAnalysis } from "./RunInspector.js";

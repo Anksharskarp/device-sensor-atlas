@@ -1,4 +1,4 @@
-import { createInstrument, type Axis, type Channel, type Instrument } from "@sensor-atlas/core";
+import { createInstrument, type Axis, type Channel, type Instrument } from "@anksharskarp/sensor-atlas-core";
 import type { Gyroscope, GyroscopeMeasurement } from "expo-sensors";
 
 export const sensors = {

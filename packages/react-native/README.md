@@ -1,9 +1,9 @@
-# @sensor-atlas/react-native
+# @anksharskarp/sensor-atlas-react-native
 
 Add a live sensor chart, meter and recorder to a React Native screen.
 
 ```sh
-npm install @sensor-atlas/core@alpha @sensor-atlas/react-native@alpha react-native-svg
+npm install @anksharskarp/sensor-atlas-core@alpha @anksharskarp/sensor-atlas-react-native@alpha react-native-svg
 ```
 
 In Expo, use `npx expo install react-native-svg` to select the SVG version for your SDK. Check the [installation guide](https://anksharskarp.github.io/device-sensor-atlas/docs/integration/) for peer versions and native setup.
@@ -14,8 +14,8 @@ This screen runs without sensor permissions. The bundled gyroscope recording has
 
 ```tsx
 import { ScrollView } from "react-native";
-import { createPendulumRun } from "@sensor-atlas/core";
-import { RunInspector } from "@sensor-atlas/react-native";
+import { createPendulumRun } from "@anksharskarp/sensor-atlas-core";
+import { RunInspector } from "@anksharskarp/sensor-atlas-react-native";
 
 const run = createPendulumRun();
 

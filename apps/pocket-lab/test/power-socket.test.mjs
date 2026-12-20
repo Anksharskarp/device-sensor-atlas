@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { createInstrument } from "@sensor-atlas/core";
-import { bindSocket } from "@sensor-atlas/core/websocket";
+import { createInstrument } from "@anksharskarp/sensor-atlas-core";
+import { bindSocket } from "@anksharskarp/sensor-atlas-core/websocket";
 import { servePowerExample } from "../../../examples/power-meter.mjs";
 import { measureEnergy, powerChannel } from "../src/instruments/power.ts";
 

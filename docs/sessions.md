@@ -58,7 +58,7 @@ In a multi-channel recording, **All channels** shows each channel’s clock, uni
 ## Save and reopen
 
 ```ts
-import { channelCsv, parseRun, serializeRun } from "@sensor-atlas/core";
+import { channelCsv, parseRun, serializeRun } from "@anksharskarp/sensor-atlas-core";
 
 const text = serializeRun(lab.stop());
 const run = parseRun(text);

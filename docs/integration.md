@@ -1,5 +1,9 @@
 # Installation and sources
 
+## Earlier checkout imports
+
+The repository still resolves `@sensor-atlas/core` and `@sensor-atlas/react-native` as local development aliases. In a separate app, replace those imports with `@anksharskarp/sensor-atlas-core` and `@anksharskarp/sensor-atlas-react-native`. Keep any subpath, such as `/websocket`. Session files still use v1.
+
 ## Install from a checkout
 
 Use Node.js 24. Build both packages before packing them so the panel can resolve core's declarations.
@@ -8,14 +12,14 @@ Use Node.js 24. Build both packages before packing them so the panel can resolve
 npm ci
 npm run build
 mkdir -p dist
-npm pack -w @sensor-atlas/core -w @sensor-atlas/react-native --pack-destination ./dist
+npm pack -w @anksharskarp/sensor-atlas-core -w @anksharskarp/sensor-atlas-react-native --pack-destination ./dist
 ```
 
 In an Expo SDK 58 project using React Native 0.88.1 and React 19.3, install the tarballs together. Replace `/path/to/atlas` with the checkout path.
 
 ```sh
 npx expo install react-native-svg expo-sensors
-npm install /path/to/atlas/dist/sensor-atlas-core-0.1.0-alpha.2.tgz /path/to/atlas/dist/sensor-atlas-react-native-0.1.0-alpha.2.tgz
+npm install /path/to/atlas/dist/anksharskarp-sensor-atlas-core-0.1.0-alpha.2.tgz /path/to/atlas/dist/anksharskarp-sensor-atlas-react-native-0.1.0-alpha.2.tgz
 ```
 
 For a development build, run `npx expo run:ios` or `npx expo run:android` after adding the sensor module. On iOS, configure the motion permission text with the Expo Sensors config plugin. Pocket Lab includes an [example configuration](../apps/pocket-lab/app.json). [Expo Gyroscope](https://docs.expo.dev/versions/latest/sdk/gyroscope/)
@@ -27,7 +31,7 @@ For a bare React Native 0.88.1 app on React 19.3, install `react-native-svg@15.1
 In a separate directory with a `package.json`, install the core tarball from the checkout:
 
 ```sh
-npm install /path/to/atlas/dist/sensor-atlas-core-0.1.0-alpha.2.tgz
+npm install /path/to/atlas/dist/anksharskarp-sensor-atlas-core-0.1.0-alpha.2.tgz
 ```
 
 Copy the [packet decoder](../examples/millivolt-probe.ts) and [voltage measurement](../examples/measure-probe.ts) into that directory. With Node.js 24 and `"type": "module"` in the project manifest, run `node measure-probe.ts`. The two readings rise from −1 V to 3 V over two seconds. Reopening the run and integrating the linear ramp gives **2 V·s over 2 s**.
@@ -72,7 +76,7 @@ A source can also send a nonempty JSON array in acquisition order:
 
 One malformed reading rejects the whole frame and calls `onInvalid` once. In a well-formed frame, duplicate and older times follow the instrument’s usual out-of-order policy. A threshold can fire between two readings in the same frame.
 
-Import `bindSocket` from `@sensor-atlas/core/websocket`. See the [probe example](../examples/websocket.ts). The sender supplies `t` in seconds on the declared clock. If only receipt time is available, timestamp frames on arrival and declare `timestampKind: "receipt"`.
+Import `bindSocket` from `@anksharskarp/sensor-atlas-core/websocket`. See the [probe example](../examples/websocket.ts). The sender supplies `t` in seconds on the declared clock. If only receipt time is available, timestamp frames on arrival and declare `timestampKind: "receipt"`.
 
 ```ts
 const lab = createInstrument({
@@ -99,8 +103,8 @@ Pass a synchronous decoder as the fifth argument to `bindSocket`. It receives th
 The [millivolt probe decoder](../examples/millivolt-probe.ts) reads six-byte little-endian records. The first four bytes hold unsigned milliseconds on the probe clock and the last two hold signed millivolts. Set a browser socket’s binary type to receive an array buffer for each binary message. [WebSockets Standard](https://websockets.spec.whatwg.org/#dom-websocket-binarytype)
 
 ```ts
-import { createInstrument } from "@sensor-atlas/core";
-import { bindSocket } from "@sensor-atlas/core/websocket";
+import { createInstrument } from "@anksharskarp/sensor-atlas-core";
+import { bindSocket } from "@anksharskarp/sensor-atlas-core/websocket";
 import { decodeMillivolts } from "./millivolt-probe.ts";
 
 const lab = createInstrument({

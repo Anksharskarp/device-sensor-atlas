@@ -1,5 +1,5 @@
 {
-  "name": "@sensor-atlas/react-native",
+  "name": "@anksharskarp/sensor-atlas-react-native",
   "version": "0.1.0-alpha.2",
   "description": "Live sensor charts, meters and recording controls for React Native.",
   "author": "William Zhang",
@@ -30,7 +30,7 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@sensor-atlas/core": "0.1.0-alpha.2",
+    "@anksharskarp/sensor-atlas-core": "0.1.0-alpha.2",
     "react": "^19.3.0",
     "react-native": "^0.88.1",
     "react-native-svg": "^15.16.0"
