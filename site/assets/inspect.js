@@ -97,7 +97,8 @@ get('csv').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-const example = new URLSearchParams(location.search).get('example');
-const file = example === 'gate' ? 'gate.json' : 'power.json';
+const query = new URLSearchParams(location.search);
+const example = query.get('example');
+const file = ['gate', 'motion'].includes(example) ? example + '.json' : 'power.json';
 document.querySelector('[data-source] a').href = file;
-get('restore').onclick = connectSource(document.querySelector('[data-source]'), file, show);
+get('restore').onclick = connectSource(document.querySelector('[data-source]'), file, show, query.get('channel'));

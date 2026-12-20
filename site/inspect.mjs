@@ -4,7 +4,7 @@ export function inspect() {
   return `<section class="section workbench"><header class="section-title"><h1>Inspect a recording</h1>
     <p class="lead">Time a pulse between two threshold crossings or integrate a signal over time. Files stay in this browser.</p></header>
     <nav class="work-modes" aria-label="Workbench modes"><a href="../">Compare periods</a><a aria-current="page" href="./">Inspect one recording</a></nav>
-    <nav class="examples" aria-label="Example recordings"><span>Models</span><a href="?example=power">Power cycle</a><a href="?example=gate">Light gate</a></nav>
+    <nav class="examples" aria-label="Example recordings"><span>Models</span><a href="?example=motion">Phone roll</a><a href="?example=power">Power cycle</a><a href="?example=gate">Light gate</a></nav>
     ${source('Recording', 'power.json')}
     <button class="button" id="restore">Restore example</button>
     <noscript>Enable JavaScript to inspect a recording.</noscript>

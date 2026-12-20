@@ -6,6 +6,7 @@ on:
     paths:
       - "site/**"
       - "packages/react-native/src/tokens.ts"
+      - "apps/pocket-lab/src/hub.ts"
       - "apps/pocket-lab/src/instruments/power.ts"
       - "docs/**"
       - "README.md"
