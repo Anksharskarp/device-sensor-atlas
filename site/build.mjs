@@ -29,7 +29,7 @@ await rm(output, { recursive: true, force: true });
 await cp(resolve(site, 'assets'), resolve(output, 'assets'), { recursive: true });
 const colorRules = Object.entries(instrumentColors).map(([key, value]) => `  --atlas-${key}: ${value};`);
 await writeFile(resolve(output, 'assets', 'palette.css'), [':root {', ...colorRules, '}', ''].join('\n'));
-await render('.', { title: project.name, body: home(), styles: ['apparatus.css'], scripts: ['apparatus.js', 'bench.js'] });
+await render('.', { title: project.name, body: home(), styles: ['apparatus.css', 'showcase.css'], scripts: ['showcase.js', 'apparatus.js', 'bench.js'] });
 
 await render('experiments/ten-swings', {
   title: 'Time ten swings', root: '../../', scripts: ['cursors.js'],

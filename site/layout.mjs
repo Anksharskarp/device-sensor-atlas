@@ -17,7 +17,7 @@ export function page({ title, description = project.description, root = './', cu
 <link rel="stylesheet" href="${root}assets/palette.css"><link rel="stylesheet" href="${root}assets/tokens.css"><link rel="stylesheet" href="${root}assets/site.css">
 ${styles.map(file => `<link rel="stylesheet" href="${root}assets/${file}">`).join('')}
 </head>
-<body>
+<body${title === project.name ? ' class="home"' : ''}>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="top"><div class="bar">${brand}<nav aria-label="Main">${navigation.map(link).join('')}</nav><a class="repository" href="${project.repository}">GitHub</a></div></header>
 <main id="main" class="frame">${body}</main>

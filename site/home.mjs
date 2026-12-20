@@ -1,4 +1,5 @@
 import { powerExample } from '../apps/pocket-lab/src/instruments/power.ts';
+import { showcase } from './showcase.mjs';
 import { apparatus } from './apparatus.mjs';
 import { postList } from './posts/index.mjs';
 
@@ -36,12 +37,7 @@ export function home() {
   const links = experiments.map(e => `<a id="tab-${e.id}" href="#${e.id}" data-instrument="${e.id}">${e.name}</a>`).join('');
   const panels = experiments.map(e => `<section class="experiment-sheet" id="${e.id}" aria-labelledby="tab-${e.id}">
   <div class="sheet-copy"><h3>${e.title}</h3><p>${e.description}</p><a href="${e.href}">${e.link}</a></div>${e.figure()}</section>`).join('');
-  return `<section class="cover">
-    <div class="cover-copy"><p class="edition">Sensor Atlas for React Native</p><h1>Pocket Lab</h1>
-    <p>Use the gyroscope in your phone to time a pendulum, or connect a bench meter to measure the energy drawn by a circuit. Pocket Lab keeps the original readings so you can return to any part of the experiment.</p>
-    <div class="cover-actions"><a class="button cover-primary" href="#experiment">Explore the instruments</a><a href="docs/">SDK documentation</a></div></div>
-    <img src="assets/images/pendulum-rig.webp" width="1536" height="1024" fetchpriority="high" alt="Illustration of a phone suspended from a clamp stand over an optical bench">
-  </section>
+  return `${showcase()}
   <section class="section instrument-library" id="experiment"><div class="section-title"><h2>Instrument bench</h2></div>
     <nav class="instrument-tabs" aria-label="Choose an experiment">${links}</nav>${panels}
   </section>

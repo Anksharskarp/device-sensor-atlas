@@ -26,22 +26,7 @@ h1 { font-size: clamp(3.15rem, 6.8vw, 5.9rem); font-weight: 500; letter-spacing:
 h2 { font-weight: 550; font-size: clamp(2.1rem, 4.5vw, 4rem); letter-spacing: -.068em; }
 h3 { font-size: 1.5rem; letter-spacing: -.045em; font-weight: 550; }
 .lead { max-width: 39rem; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.35rem); line-height: 1.5; }
-.cover { position: relative; isolation: isolate; display: grid; grid-template-columns: 0.92fr 1.08fr; color: var(--bench-ink); background: var(--cover); overflow: hidden; }
-.cover-copy { padding: clamp(2.25rem, 5.2vw, 5.2rem) var(--gutter); align-self: center; }
-.cover-copy h1 { margin: .17em 0 .24em; font-size: clamp(4rem, 8.5vw, 8.5rem); line-height: .94; font-weight: 580; letter-spacing: -.068em; }
-.cover-copy > p:not(.edition) { color: var(--bench-muted); max-width: 31rem; font-size: clamp(1.09rem, 1.36vw, 1.26rem); line-height: 1.5; }
-.cover .edition { font: .88rem var(--mono); color: var(--bench-signal); }
-.cover img { width: 100%; height: 100%; min-height: 27rem; object-fit: cover; object-position: 56% center; }
-.cover-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .9rem 1.3rem; margin-top: 1.75rem; }
-.cover-actions > a { font-weight: 600; }
-.cover-actions .cover-primary { background: var(--bench-signal); color: var(--ink); border: none; }
-.cover-actions .cover-primary:hover { background: var(--bench-ink); }
 .journal .section-title { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
-@media (max-width: 48rem) {
-  .cover { grid-template-columns: 1fr; }
-  .cover img { height: clamp(13rem, 48vw, 24rem); min-height: 0; object-position: 50% 53%; }
-  .cover-copy { padding-top: 2.6rem; padding-bottom: 2.1rem; }
-}
 .button { display: inline-flex; align-items: center; justify-content: center; padding: .65rem 1.1rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); font: 550 .95rem/1.4 var(--sans); text-decoration: none; cursor: pointer; }
 .button:hover { background: var(--inset); text-decoration: none; }
 .button.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
