@@ -10,3 +10,4 @@ export { measurePeriod, type PeriodMeasurement, type PeriodOptions } from "./osc
 export { comparePeriods, type RunSelection } from "./comparison.js";
 export { gravityAxes, gravityPose, measureTilt, type Axis } from "./tilt.js";
 export { integrateInterval, type IntegrationOptions } from "./integral.js";
+export { measurePulses, type GateOptions, type Pulse } from "./gate.js";
