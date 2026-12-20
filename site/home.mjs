@@ -76,13 +76,13 @@ export function home() {
   <section class="section instrument-library" id="experiment"><div class="section-title"><h2>Instrument bench</h2>
     <nav class="instrument-tabs" aria-label="Choose an experiment">${links}</nav></div>${panels}
   </section>
-  <section class="section embed"><div><p class="eyebrow">React Native SDK</p><h2>An instrument of your own</h2>
-    <p>Supply a channel with units and a clock. The panel handles collection and replay, and your analysis component receives the original samples between the two cursors.</p>
-    <a href="docs/custom-instruments/">Write a measurement component</a></div>
-    <figure class="code-window"><figcaption>PowerMeter.tsx</figcaption><pre><code>&lt;InstrumentPanel
-  instrument={meter}
-  runName=<span class="literal">"Bench supply"</span>
-  analysis={EnergyReport}
+  <section class="section embed"><div><p class="eyebrow">React Native SDK</p><h2>Build your own instrument</h2>
+    <p>Feed a sensor callback into the panel. Your report receives the original samples between the cursors, even when a long trace fills the screen.</p>
+    <a href="docs/custom-instruments/">Build a flow meter ↗</a></div>
+    <figure class="code-window"><figcaption>FlowMeter.tsx</figcaption><pre><code>&lt;InstrumentPanel
+  instrument={lab}
+  runName=<span class="literal">"Pump test"</span>
+  analysis={VolumeReport}
   threshold
 /&gt;</code></pre></figure></section>
   <section class="section journal"><header class="section-title"><h2>Development journal</h2><a href="journal/">All entries</a></header>${postList('journal/')}</section>`;

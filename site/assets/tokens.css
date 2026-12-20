@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --paper: var(--atlas-canvas);
+  --paper: var(--atlas-paper);
   --surface: var(--atlas-paper);
   --inset: var(--atlas-inset);
   --ink: var(--atlas-ink);
@@ -17,13 +17,13 @@
   --cover: #090a0b;
   --stage-text: #b8bcc1;
   --stage-rule: #343639;
-  --bench-field: var(--atlas-field);
+  --bench-field: #101214;
   --bench-ink: var(--atlas-onField);
   --bench-muted: var(--atlas-scale);
   --bench-rule: #5f6466;
   --bench-grid: var(--atlas-grid);
   --bench-signal: var(--atlas-signal);
-  --code-bg: #222326;
+  --code-bg: var(--bench-field);
   --code-ink: #f0f1f1;
   --code-rule: #424449;
   --code-muted: #bcbdc1;
