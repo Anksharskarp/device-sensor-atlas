@@ -47,6 +47,8 @@ Call `lab.gap(key)` on disconnect, clock reset or known packet loss. The next re
 
 ## Cursor readings
 
+In a multi-channel recording, **All channels** shows each channel’s clock, unit and total sample count. Columns A and B show exact matches for the selected cursor times, segment number, clock and timestamp kind. A dash marks an unmatched sample. Choosing a channel resets the cursors to the ends of its first available segment.
+
 `nearestSample(readings, segment, t)` returns the acquired sample closest to the requested time in that segment. At a tie it selects the earlier sample. Beyond either end it selects the endpoint. An empty segment returns `null`. In the [browser inspector](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/), focus either cursor and press the left or right arrow to step through acquired readings. Each endpoint shows its source time, value and channel unit.
 
 ![Flow recording with cursor A at 2 s and 6 L/min and cursor B at 15 s and 3 L/min](images/flow-cursors.png)
