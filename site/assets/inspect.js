@@ -1,4 +1,5 @@
 import { channelCsv, integrateInterval, measureInterval, traceEnvelope } from './core/index.js';
+import { connectGate } from './gate.js';
 import { connectSource } from './source.js';
 
 const get = id => document.getElementById(id);
@@ -7,6 +8,8 @@ let selection;
 let trace;
 let x;
 let drawTrace;
+let y;
+const gate = connectGate(get('gate'), measure);
 
 function display(number) {
   return new Intl.NumberFormat('en-US', { maximumSignificantDigits: 5 }).format(number);
@@ -18,6 +21,8 @@ function measure() {
   const { unit, quantity } = run.channels[channel];
   const endpoints = cursors.map(input => trace[Number(input.value)]);
   const [a, b] = endpoints.map(sample => sample.t);
+  const indices = cursors.map(input => Number(input.value));
+  gate.draw(trace, Math.min(...indices), Math.max(...indices), x, y);
   const area = integrateInterval(trace, segment, a, b, { interpolation: get('interpolation').value });
   const stats = measureInterval(trace, segment, a, b);
   const watts = unit === 'W' && quantity === 'power';
@@ -48,7 +53,8 @@ function show(next) {
   let min = first.value, max = min;
   for (const s of points) { min = Math.min(min, s.value); max = Math.max(max, s.value); }
   x = t => first.t === last.t ? 400 : 4 + (t - first.t) / (last.t - first.t) * 792;
-  const y = v => min === max ? 90 : 5 + (max - v) / (max - min) * 170;
+  gate.reset(min, max, next.run.channels[next.channel].unit);
+  y = v => min === max ? (v === min ? 90 : -1) : 5 + (max - v) / (max - min) * 170;
   drawTrace = () => {
     const vertices = [];
     const hold = get('interpolation').value === 'previous';
@@ -91,4 +97,7 @@ get('csv').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-get('restore').onclick = connectSource(document.querySelector('[data-source]'), 'power.json', show);
+const example = new URLSearchParams(location.search).get('example');
+const file = example === 'gate' ? 'gate.json' : 'power.json';
+document.querySelector('[data-source] a').href = file;
+get('restore').onclick = connectSource(document.querySelector('[data-source]'), file, show);
