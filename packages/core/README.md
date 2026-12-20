@@ -1,26 +1,41 @@
 # @sensor-atlas/core
 
-Record timestamped sensor readings in Node.js or React Native. Timestamps are seconds on a named source clock.
+Record and analyze sensor data in Node.js or React Native. Core has no runtime dependencies.
 
-```ts
-import { createInstrument, measureInterval } from "@sensor-atlas/core";
+```sh
+npm install @sensor-atlas/core@alpha
+```
+
+## Time a pulse
+
+Feed the recorder timestamps in seconds and values in the channel’s unit. Here a voltage probe crosses 2 V at 11 s and 15 s.
+
+```js
+import { createInstrument, measurePulses } from "@sensor-atlas/core";
 
 const lab = createInstrument({
-  channels: { voltage: { quantity: "voltage", unit: "V", clock: "board" } },
+  channels: { light: { quantity: "voltage", unit: "V", clock: "probe" } },
 });
-lab.start("Battery");
-lab.writeBatch("voltage", [{ t: 0, value: 3.7 }, { t: 1, value: 3.6 }]);
+lab.start("Light gate");
+lab.writeBatch("light", [
+  { t: 10, value: 0 }, { t: 12, value: 4 },
+  { t: 13, value: 4 }, { t: 17, value: 0 },
+]);
 const run = lab.stop();
-const stats = measureInterval(run.samples.voltage, 0, 0, 1);
+const [pulse] = measurePulses(run.samples.light, { segment: 0, level: 2 });
+console.log(pulse.durationSeconds); // 4
 lab.dispose();
 ```
 
-Arm a rising or falling edge with `lab.arm()` to retain samples before a threshold crossing. Use `measurePeriod` and `comparePeriods` for oscillating channels, or `measureTilt` for two stationary accelerometer positions.
+Call `lab.gap("light")` when the probe disconnects or its clock resets. A pulse needs both crossings in one segment.
 
-Use `integrateInterval` for areas and time-weighted means on irregular samples. Choose linear interpolation or a previous-value hold.
+## More measurements
 
-A WebSocket source can feed the instrument using `bindSocket` from `@sensor-atlas/core/websocket`. Send one reading such as `{"t": 1, "value": 3.6}` or a nonempty JSON array of readings on the same channel. Pass an optional fifth argument to decode a different wire format into timestamped samples. [Binary probe example](https://anksharskarp.github.io/device-sensor-atlas/docs/integration/#decode-a-probes-own-wire-format)
+- Time oscillations with `measurePeriod` and compare two runs with `comparePeriods`.
+- Measure tilt from two stationary accelerometer positions with `measureTilt`.
+- Integrate unevenly spaced readings with `integrateInterval`. Choose linear interpolation or hold the previous value.
+- Save and reopen recordings with `serializeRun` and `parseRun`. Export one channel with `channelCsv`.
 
-Use `serializeRun` and `parseRun` to store or reopen a session. Use `channelCsv` to export a single channel.
+For a WebSocket probe, import `bindSocket` from `@sensor-atlas/core/websocket`. Send a reading such as `{"t":1,"value":3.6}`, a batch of readings or a custom frame with a decoder.
 
-[Sensor Atlas documentation](https://anksharskarp.github.io/device-sensor-atlas/docs/)
+[Connect a probe](https://anksharskarp.github.io/device-sensor-atlas/docs/integration/) · [Inspect a recording](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/)
