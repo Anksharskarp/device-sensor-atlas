@@ -14,9 +14,9 @@ export function connectGate(panel, redraw) {
   next.onclick = () => { index++; redraw(); };
 
   return {
-    reset(min, max, unit) {
+    reset(min, max, unit, initial) {
       index = 0;
-      level.value = Number((min / 2 + max / 2).toPrecision(12));
+      level.value = initial ?? Number((min / 2 + max / 2).toPrecision(12));
       panel.querySelector('[data-unit]').textContent = unit;
     },
     draw(trace, start, end, x, y) {

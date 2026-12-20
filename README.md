@@ -2,6 +2,8 @@
 
 Sensor Atlas is a React Native SDK for collecting timestamped readings and measuring physical quantities. Pocket Lab records acceleration, angular velocity and magnetic field in one session. It also includes a pendulum timer, a static tilt gauge and a wattmeter. Its external probe recorder accepts other scalar sensors over WebSocket. An app can supply its own sensor stream and measurement component while using the same capture, cursor and replay controls.
 
+[![Choose a sensor and scrub a modeled phone roll in the interactive showcase](docs/images/phone-roll.png)](https://anksharskarp.github.io/device-sensor-atlas/)
+
 [Inspect a recording](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/) · [Compare periods](https://anksharskarp.github.io/device-sensor-atlas/workbench/) · [Write a measurement component](docs/custom-instruments.md)
 
 ## Run Pocket Lab

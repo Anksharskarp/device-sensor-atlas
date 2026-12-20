@@ -1,4 +1,5 @@
 import { channelCsv, integrateInterval, measureInterval, traceEnvelope } from './core/index.js';
+import { channelOverview } from './channels.js';
 import { connectGate } from './gate.js';
 import { connectSource } from './source.js';
 
@@ -9,6 +10,7 @@ let trace;
 let x;
 let drawTrace;
 let y;
+const overview = channelOverview(get('channel-overview'), document.querySelector('[data-channel]'));
 const gate = connectGate(get('gate'), measure);
 
 function display(number) {
@@ -20,6 +22,7 @@ function measure() {
   const { run, channel, segment } = selection;
   const { unit, quantity } = run.channels[channel];
   const endpoints = cursors.map(input => trace[Number(input.value)]);
+  overview.update(channel, endpoints);
   const [a, b] = endpoints.map(sample => sample.t);
   const indices = cursors.map(input => Number(input.value));
   gate.draw(trace, Math.min(...indices), Math.max(...indices), x, y);
@@ -44,16 +47,22 @@ function measure() {
 
 function show(next) {
   selection = next;
+  overview.show(next?.run);
   trace = next?.run.samples[next.channel].filter(s => s.segment === next.segment);
   get('inspect-result').hidden = !trace?.length;
   get('inspection-status').textContent = next && !trace.length ? 'No samples in this channel.' : '';
-  if (!trace?.length) return;
+  if (!trace?.length) {
+    if (next) overview.update(next.channel);
+    return;
+  }
   const first = trace[0], last = trace.at(-1);
   const points = trace.length === 1 ? trace : traceEnvelope(trace, next.segment, first.t, last.t, 800);
   let min = first.value, max = min;
   for (const s of points) { min = Math.min(min, s.value); max = Math.max(max, s.value); }
   x = t => first.t === last.t ? 400 : 4 + (t - first.t) / (last.t - first.t) * 792;
-  gate.reset(min, max, next.run.channels[next.channel].unit);
+  const level = Number(query.get('level'));
+  gate.reset(min, max, next.run.channels[next.channel].unit,
+    next.isExample && example === 'gate' && level > min && level < max ? level : undefined);
   y = v => min === max ? (v === min ? 90 : -1) : 5 + (max - v) / (max - min) * 170;
   drawTrace = () => {
     const vertices = [];
@@ -97,7 +106,8 @@ get('csv').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-const example = new URLSearchParams(location.search).get('example');
-const file = example === 'gate' ? 'gate.json' : 'power.json';
+const query = new URLSearchParams(location.search);
+const example = query.get('example');
+const file = ['gate', 'motion'].includes(example) ? example + '.json' : 'power.json';
 document.querySelector('[data-source] a').href = file;
-get('restore').onclick = connectSource(document.querySelector('[data-source]'), file, show);
+get('restore').onclick = connectSource(document.querySelector('[data-source]'), file, show, query.get('channel'));

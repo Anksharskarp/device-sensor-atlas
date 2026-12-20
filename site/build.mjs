@@ -10,6 +10,7 @@ import { buildGuides } from './guides.mjs';
 import { exampleLengths, modelRun, workbench } from './workbench.mjs';
 import { powerExample } from '../apps/pocket-lab/src/instruments/power.ts';
 import { inspect } from './inspect.mjs';
+import { motionRun } from './motion.mjs';
 import { gateModel } from './assets/gate-model.js';
 import { home } from './home.mjs';
 import { page } from './layout.mjs';
@@ -28,7 +29,7 @@ await rm(output, { recursive: true, force: true });
 await cp(resolve(site, 'assets'), resolve(output, 'assets'), { recursive: true });
 const colorRules = Object.entries(instrumentColors).map(([key, value]) => `  --atlas-${key}: ${value};`);
 await writeFile(resolve(output, 'assets', 'palette.css'), [':root {', ...colorRules, '}', ''].join('\n'));
-await render('.', { title: project.name, body: home(), styles: ['apparatus.css'], scripts: ['apparatus.js', 'bench.js'] });
+await render('.', { title: project.name, body: home(), styles: ['apparatus.css', 'showcase.css'], scripts: ['showcase.js', 'apparatus.js', 'bench.js'] });
 
 await render('experiments/ten-swings', {
   title: 'Time ten swings', root: '../../', scripts: ['cursors.js'],
@@ -48,6 +49,8 @@ for (const [index, length] of exampleLengths.entries()) {
 await render('workbench/inspect', { title: 'Inspect a recording', current: 'Workbench', root: '../../', body: inspect(), scripts: ['inspect.js'] });
 await writeFile(resolve(output, 'workbench/inspect/power.json'), JSON.stringify(powerExample()));
 await writeFile(resolve(output, 'workbench/inspect/gate.json'), JSON.stringify(gateModel()));
+
+await writeFile(resolve(output, 'workbench/inspect/motion.json'), JSON.stringify(motionRun()));
 
 await render('journal', {
   title: 'Development journal', current: 'Journal', root: '../',

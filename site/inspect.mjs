@@ -4,7 +4,7 @@ export function inspect() {
   return `<section class="section workbench"><header class="section-title"><h1>Inspect a recording</h1>
     <p class="lead">Time a pulse between two threshold crossings or integrate a signal over time. Files stay in this browser.</p></header>
     <nav class="work-modes" aria-label="Workbench modes"><a href="../">Compare periods</a><a aria-current="page" href="./">Inspect one recording</a></nav>
-    <nav class="examples" aria-label="Example recordings"><span>Models</span><a href="?example=power">Power cycle</a><a href="?example=gate">Light gate</a></nav>
+    <nav class="examples" aria-label="Example recordings"><span>Models</span><a href="?example=motion">Phone roll</a><a href="?example=power">Power cycle</a><a href="?example=gate">Light gate</a></nav>
     ${source('Recording', 'power.json')}
     <button class="button" id="restore">Restore example</button>
     <noscript>Enable JavaScript to inspect a recording.</noscript>
@@ -28,5 +28,13 @@ export function inspect() {
         <output></output><p>Crossing times use linear interpolation between consecutive samples.</p>
       </fieldset>
       <button class="button" id="csv">Export channel CSV</button>
+    </section>
+    <section id="channel-overview" hidden>
+      <h2>All channels</h2>
+      <p>Choose a channel to inspect it. A and B show samples at the exact cursor times on the same clock and segment. A dash marks an unmatched reading.</p>
+      <div tabindex="0" role="region" aria-label="Scroll channel readings">
+        <table><thead><tr><th>Channel</th><th>Unit</th><th>Clock</th><th>Samples</th><th>A</th><th>B</th></tr></thead>
+          <tbody></tbody></table>
+      </div>
     </section></section>`;
 }

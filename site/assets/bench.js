@@ -1,4 +1,5 @@
-import { createInstrument, measureTilt, integrateInterval } from './core/index.js';
+import { gateModel } from './gate-model.js';
+import { createInstrument, measurePulses, serializeRun, measureTilt, integrateInterval } from './core/index.js';
 
 const tabs = [...document.querySelectorAll('[data-instrument]')];
 const nav = tabs[0].parentElement;
@@ -42,14 +43,19 @@ function drawTilt() {
   const lab = createInstrument({ channels: Object.fromEntries(axes.map(axis =>
     [axis, { axis, quantity: 'acceleration', unit: 'g', clock: 'model' }])),
   });
-  lab.start();
+  lab.start('Static tilt model');
   for (const [position, values] of [[0, 0, 1], [Math.sin(radians), 0, Math.cos(radians)]].entries()) {
     axes.forEach((axis, index) => {
       if (position) lab.gap(axis);
       lab.writeBatch(axis, Array.from({ length: 25 }, (_, i) => ({ t: i / 50, value: values[index] })));
     });
   }
-  document.querySelector('#tilt-result').value = measureTilt(lab.stop()).degrees.toFixed(1);
+  const run = lab.stop();
+  document.querySelector('#tilt-result').value = measureTilt(run).degrees.toFixed(1);
+  const save = document.querySelector('#save-tilt');
+  save.hidden = false;
+  save.download = 'tilt-' + degrees + '.json';
+  save.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(serializeRun(run));
   document.querySelector('#tilted-phone').setAttribute('transform', 'rotate(-' + degrees + ' 55 113)');
   angle.setAttribute('aria-valuetext', degrees + ' degrees');
 }
@@ -78,3 +84,20 @@ function drawEnergy() {
 end.disabled = false;
 end.oninput = drawEnergy;
 drawEnergy();
+
+const threshold = document.querySelector('#gate-level');
+function drawGate() {
+  const level = threshold.valueAsNumber;
+  const [pulse] = measurePulses(gateModel().samples.light, { level, segment: 0 });
+  const band = document.querySelector('#gate-band');
+  band.setAttribute('x', (pulse.enter - 10) * 36);
+  band.setAttribute('width', pulse.durationSeconds * 36);
+  document.querySelector('#gate-threshold').setAttribute('d', 'M0 ' + (115 - level * 25) + 'H360');
+  document.querySelector('#pulse-width').value = pulse.durationSeconds.toFixed(2);
+  document.querySelector('#level-label').value = level.toFixed(1) + ' V';
+  threshold.setAttribute('aria-valuetext', level + ' volts');
+  document.querySelector('#gate .sheet-links a').href = 'workbench/inspect/?example=gate&level=' + level;
+}
+threshold.disabled = false;
+threshold.oninput = drawGate;
+drawGate();

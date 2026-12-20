@@ -1,7 +1,7 @@
 export const project = {
   name: 'Sensor Atlas',
   author: 'William Zhang',
-  description: 'Pocket Lab and the Sensor Atlas SDK measure motion, tilt and electrical energy with timestamped sensor readings.',
+  description: 'Record motion, magnetic field and external probe readings in Pocket Lab. Measure pulses, tilt, period and energy with the Sensor Atlas SDK for React Native.',
   repository: 'https://github.com/Anksharskarp/device-sensor-atlas',
 };
 

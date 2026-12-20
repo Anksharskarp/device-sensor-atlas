@@ -1,6 +1,6 @@
 import { parseRun } from './core/index.js';
 
-export function connectSource(field, example, onChange) {
+export function connectSource(field, example, onChange, initialChannel) {
   const channels = field.querySelector('[data-channel]');
   const segments = field.querySelector('[data-segment]');
   const input = field.querySelector('[data-file]');
@@ -10,7 +10,7 @@ export function connectSource(field, example, onChange) {
   let sequence = 0;
 
   function select() {
-    if (run) onChange({ run, channel: channels.value, segment: Number(segments.value) });
+    if (run) onChange({ run, isExample: !input.files.length, channel: channels.value, segment: Number(segments.value) });
   }
   function chooseChannel() {
     const ids = new Set(run.samples[channels.value].map(s => s.segment));
@@ -37,6 +37,7 @@ export function connectSource(field, example, onChange) {
       run = parseRun(json);
       name.textContent = run.name;
       channels.replaceChildren(...Object.keys(run.channels).map(key => new Option(key, key)));
+      if (!file && initialChannel && Object.hasOwn(run.channels, initialChannel)) channels.value = initialChannel;
       chooseChannel();
     } catch (cause) {
       if (sequence === request) error.textContent = cause.message;

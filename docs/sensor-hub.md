@@ -2,6 +2,12 @@
 
 How long does a magnet stay near the phone? Open **Sensor hub** in Pocket Lab and select **Connect sensors**. Rest the phone on a table. Choose **field** and watch the resting magnitude. Start a 10 s collection, move the magnet near the phone and away again, then wait for collection to stop. Keep a little quiet time on each side.
 
+## Try the phone roll model
+
+On the [showcase](https://anksharskarp.github.io/device-sensor-atlas/), choose **Magnetometer** and pause the roll. Drag the timeline or press an arrow key to move one 20 ms sample. **Inspect run** opens the chosen axis. The recording contains two six-second rolls and 601 samples per channel. Open **All channels** below the plot to compare the components at either cursor.
+
+At zero seconds the field components are 30, 0 and 40 µT. Their length stays at 50 µT while the phone rolls. The model rotates about the y axis with a peak angle of 0.36 radians. The gyroscope reaches its greatest speed when the phone passes through level. The surrounding dots illustrate the motion. Only the traces and numeric readings represent model values.
+
 ## Inspect a pass
 
 Choose **Inspect last run**, then **Timing gate**. Enter a level above the resting field and below the peak, in µT. Choose **High pulse**. If the field dropped instead, put the level between the minimum and the resting value and choose **Low pulse**. Use the cursors to exclude unrelated motion. Check acceleration and rotation separately for signs that the phone moved.
