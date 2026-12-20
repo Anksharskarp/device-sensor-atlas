@@ -53,7 +53,9 @@ function show(next) {
   let min = first.value, max = min;
   for (const s of points) { min = Math.min(min, s.value); max = Math.max(max, s.value); }
   x = t => first.t === last.t ? 400 : 4 + (t - first.t) / (last.t - first.t) * 792;
-  gate.reset(min, max, next.run.channels[next.channel].unit);
+  const level = Number(query.get('level'));
+  gate.reset(min, max, next.run.channels[next.channel].unit,
+    next.isExample && example === 'gate' && level > min && level < max ? level : undefined);
   y = v => min === max ? (v === min ? 90 : -1) : 5 + (max - v) / (max - min) * 170;
   drawTrace = () => {
     const vertices = [];

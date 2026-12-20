@@ -72,3 +72,7 @@
   .launch a { padding: .65rem; font-size: .8rem; }
   .launch a span { display: none; }
 }
+.gate-plot { width: 100%; height: 10.5rem; overflow: visible; }
+#gate-band { fill: var(--bench-signal); opacity: .17; }
+#gate-threshold { stroke: var(--bench-ink); }
+.sheet-links { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; }

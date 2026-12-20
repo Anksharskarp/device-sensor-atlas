@@ -10,7 +10,7 @@ export function connectSource(field, example, onChange, initialChannel) {
   let sequence = 0;
 
   function select() {
-    if (run) onChange({ run, channel: channels.value, segment: Number(segments.value) });
+    if (run) onChange({ run, isExample: !input.files.length, channel: channels.value, segment: Number(segments.value) });
   }
   function chooseChannel() {
     const ids = new Set(run.samples[channels.value].map(s => s.segment));
