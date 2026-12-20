@@ -1,18 +1,35 @@
 # @sensor-atlas/react-native
 
-Embed a live meter, strip chart, recorder and cursor controls in a React Native screen. Create the instrument once and feed it from your sensor subscription.
+Add a live sensor chart, meter and recorder to a React Native screen.
 
-```tsx
-import { InstrumentPanel, RunInspector } from "@sensor-atlas/react-native";
-
-<InstrumentPanel instrument={lab} analysis="period" threshold runName="Short pendulum" />
-<RunInspector run={savedRun} analysis="period" />
+```sh
+npm install @sensor-atlas/core@alpha @sensor-atlas/react-native@alpha react-native-svg
 ```
 
-Set `analysis={IntegralReport}` to measure area and time-weighted mean for a scalar channel. Import `IntegralReport` from this package.
+In Expo, use `npx expo install react-native-svg` to select the SVG version for your SDK. Check the [installation guide](https://anksharskarp.github.io/device-sensor-atlas/docs/integration/) for peer versions and native setup.
 
-Pass your own component to `analysis` to measure the interval in different units. Both the live panel and the recording inspector supply the same `SelectionProps`. [Custom instruments](https://anksharskarp.github.io/device-sensor-atlas/docs/custom-instruments/)
+## Inspect a sample recording
 
-The panel uses `@sensor-atlas/core` for acquisition and measurement and `react-native-svg` for plotting. Individual views include Meter, TracePlot, CaptureControls and TimeCursor.
+This screen runs without sensor permissions. The bundled gyroscope recording has a period of 1.2 seconds.
 
-[Installation and source recipes](https://anksharskarp.github.io/device-sensor-atlas/docs/integration/)
+```tsx
+import { ScrollView } from "react-native";
+import { createPendulumRun } from "@sensor-atlas/core";
+import { RunInspector } from "@sensor-atlas/react-native";
+
+const run = createPendulumRun();
+
+export default function Pendulum() {
+  return (
+    <ScrollView>
+      <RunInspector run={run} analysis="period" />
+    </ScrollView>
+  );
+}
+```
+
+For live data, create an instrument once, pass it to `InstrumentPanel` and write timestamped readings from your sensor callback. Set `threshold` to enable triggered capture.
+
+Use `IntegralReport` for area and time-weighted mean, or pass a custom component to `analysis`. Both views give your report the original samples between the cursors.
+
+[Connect a sensor](https://anksharskarp.github.io/device-sensor-atlas/docs/) · [Write a measurement component](https://anksharskarp.github.io/device-sensor-atlas/docs/custom-instruments/)
