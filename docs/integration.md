@@ -1,5 +1,18 @@
 # Installation and sources
 
+## Install from npm
+
+The [core SDK](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-core) records and measures readings. The [React Native SDK](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-react-native) adds the panel, plots and cursors. Install both at the same version.
+
+In an Expo SDK 58 project with React 19.3.0 and React Native 0.88.1, run the following commands.
+
+```sh
+npx expo install react-native-svg
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.2 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.2
+```
+
+For phone motion input, run `npx expo install expo-sensors` and follow the [gyroscope setup](#expo-gyroscope). The panel also accepts readings from your own callback.
+
 ## Earlier checkout imports
 
 The repository still resolves `@sensor-atlas/core` and `@sensor-atlas/react-native` as local development aliases. In a separate app, replace those imports with `@anksharskarp/sensor-atlas-core` and `@anksharskarp/sensor-atlas-react-native`. Keep any subpath, such as `/websocket`. Session files still use v1.
@@ -28,11 +41,18 @@ For a bare React Native 0.88.1 app on React 19.3, install `react-native-svg@15.1
 
 ## Install core in a Node project
 
-In a separate directory with a `package.json`, install the core tarball from the checkout:
+In a separate directory with a `package.json`, install core and check the bundled pendulum period.
 
 ```sh
-npm install /path/to/atlas/dist/anksharskarp-sensor-atlas-core-0.1.0-alpha.2.tgz
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.2
+node --input-type=module <<'JS'
+import { createPendulumRun, measurePeriod } from "@anksharskarp/sensor-atlas-core";
+const { rotation } = createPendulumRun().samples;
+console.log(measurePeriod(rotation, { segment: 0 }).periodSeconds.toFixed(1), "s");
+JS
 ```
+
+The expected result is **1.2 s**.
 
 Copy the [packet decoder](../examples/millivolt-probe.ts) and [voltage measurement](../examples/measure-probe.ts) into that directory. With Node.js 24 and `"type": "module"` in the project manifest, run `node measure-probe.ts`. The two readings rise from −1 V to 3 V over two seconds. Reopening the run and integrating the linear ramp gives **2 V·s over 2 s**.
 

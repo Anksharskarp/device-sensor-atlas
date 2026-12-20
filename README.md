@@ -6,6 +6,16 @@ Sensor Atlas is a React Native SDK for collecting timestamped readings and measu
 
 [Inspect a recording](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/) · [Compare periods](https://anksharskarp.github.io/device-sensor-atlas/workbench/) · [Write a measurement component](docs/custom-instruments.md)
 
+## Install the SDK
+
+Add the two alpha packages to a React Native app with React 19.3 and React Native 0.88.1.
+
+```sh
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.2 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.2 react-native-svg@15.16.0
+```
+
+For Node.js, install [core](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-core) alone. The [React Native package](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-react-native) adds the instrument panel and recording inspector. See [installation and sources](docs/integration.md) for Expo setup and a first measurement.
+
 ## Run Pocket Lab
 
 Use Node.js 24 and npm. From the repository root:
@@ -79,7 +89,7 @@ For a worked custom report, [measure 0.600 L from a saved flow recording](docs/c
 | [@anksharskarp/sensor-atlas-react-native](packages/react-native) | InstrumentPanel, TracePlot, Meter, CaptureControls, TimeCursor and RunInspector |
 | [Pocket Lab](apps/pocket-lab) | Expo reference app built with both packages |
 
-Both SDK packages can be packed from this checkout. See [installation and sources](docs/integration.md) and the [recording format](docs/sessions.md).
+The SDKs share the [v1 recording format](docs/sessions.md).
 
 ## Develop
 
