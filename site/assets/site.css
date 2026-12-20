@@ -241,3 +241,10 @@ pre { overflow: auto; padding: 1rem; background: var(--inset); border: 1px solid
 #gate p { color: var(--muted); font-size: .9rem; }
 #single-trace #gate-line { stroke: var(--bench-muted); stroke-dasharray: 6 5; }
 #pulse { fill: var(--bench-signal); opacity: .23; }
+#channel-overview { margin-top: 2.5rem; }
+#channel-overview h2 { font-size: 2rem; }
+#channel-overview p { margin: 1rem 0; max-width: 46rem; color: var(--muted); }
+#channel-overview > div { overflow-x: auto; }
+#channel-overview button { cursor: pointer; border: 0; background: transparent; text-decoration: underline; text-underline-offset: .2em; padding: .3rem; text-align: left; }
+#channel-overview tr:has([aria-pressed="true"]) { background: var(--inset); }
+#channel-overview td, #channel-overview th { white-space: nowrap; }

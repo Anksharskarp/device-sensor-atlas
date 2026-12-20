@@ -28,5 +28,13 @@ export function inspect() {
         <output></output><p>Crossing times use linear interpolation between consecutive samples.</p>
       </fieldset>
       <button class="button" id="csv">Export channel CSV</button>
+    </section>
+    <section id="channel-overview" hidden>
+      <h2>All channels</h2>
+      <p>Choose a channel to inspect it. A and B show samples at the exact cursor times on the same clock and segment. A dash marks an unmatched reading.</p>
+      <div tabindex="0" role="region" aria-label="Scroll channel readings">
+        <table><thead><tr><th>Channel</th><th>Unit</th><th>Clock</th><th>Samples</th><th>A</th><th>B</th></tr></thead>
+          <tbody></tbody></table>
+      </div>
     </section></section>`;
 }

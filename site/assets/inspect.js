@@ -1,4 +1,5 @@
 import { channelCsv, integrateInterval, measureInterval, traceEnvelope } from './core/index.js';
+import { channelOverview } from './channels.js';
 import { connectGate } from './gate.js';
 import { connectSource } from './source.js';
 
@@ -9,6 +10,7 @@ let trace;
 let x;
 let drawTrace;
 let y;
+const overview = channelOverview(get('channel-overview'), document.querySelector('[data-channel]'));
 const gate = connectGate(get('gate'), measure);
 
 function display(number) {
@@ -20,6 +22,7 @@ function measure() {
   const { run, channel, segment } = selection;
   const { unit, quantity } = run.channels[channel];
   const endpoints = cursors.map(input => trace[Number(input.value)]);
+  overview.update(channel, endpoints);
   const [a, b] = endpoints.map(sample => sample.t);
   const indices = cursors.map(input => Number(input.value));
   gate.draw(trace, Math.min(...indices), Math.max(...indices), x, y);
@@ -44,10 +47,14 @@ function measure() {
 
 function show(next) {
   selection = next;
+  overview.show(next?.run);
   trace = next?.run.samples[next.channel].filter(s => s.segment === next.segment);
   get('inspect-result').hidden = !trace?.length;
   get('inspection-status').textContent = next && !trace.length ? 'No samples in this channel.' : '';
-  if (!trace?.length) return;
+  if (!trace?.length) {
+    if (next) overview.update(next.channel);
+    return;
+  }
   const first = trace[0], last = trace.at(-1);
   const points = trace.length === 1 ? trace : traceEnvelope(trace, next.segment, first.t, last.t, 800);
   let min = first.value, max = min;
