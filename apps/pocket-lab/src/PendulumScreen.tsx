@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AppState, View } from "react-native";
-import { createInstrument, createPendulumRun, createReplay } from "@sensor-atlas/core";
-import { ActionButton, InstrumentPanel, RunInspector, useInstrumentRevision } from "@sensor-atlas/react-native";
+import { createInstrument, createPendulumRun, createReplay } from "@anksharskarp/sensor-atlas-core";
+import { ActionButton, InstrumentPanel, RunInspector, useInstrumentRevision } from "@anksharskarp/sensor-atlas-react-native";
 import { SaveRun } from "./SavedRuns";
 
 export function PendulumScreen() {

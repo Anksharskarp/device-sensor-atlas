@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { AppState, Text, TextInput, View } from "react-native";
-import type { Instrument, Run } from "@sensor-atlas/core";
-import { bindSocket } from "@sensor-atlas/core/websocket";
-import { ActionButton, instrumentColors, InstrumentPanel, RunInspector, useInstrumentRevision } from "@sensor-atlas/react-native";
+import type { Instrument, Run } from "@anksharskarp/sensor-atlas-core";
+import { bindSocket } from "@anksharskarp/sensor-atlas-core/websocket";
+import { ActionButton, instrumentColors, InstrumentPanel, RunInspector, useInstrumentRevision } from "@anksharskarp/sensor-atlas-react-native";
 import { SelectionReport } from "./SelectionReport";
 import { SaveRun } from "./SavedRuns";
 

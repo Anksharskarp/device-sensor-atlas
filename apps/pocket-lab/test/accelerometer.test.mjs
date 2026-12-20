@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
-import { measureTilt } from "@sensor-atlas/core";
+import { measureTilt } from "@anksharskarp/sensor-atlas-core";
 import { collectPose, tiltRun } from "../src/accelerometer.ts";
 
 function source() {

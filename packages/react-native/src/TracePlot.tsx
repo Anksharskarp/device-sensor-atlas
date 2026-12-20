@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import type { GestureResponderEvent } from "react-native";
 import Svg, { Circle, Line, Polyline } from "react-native-svg";
-import { traceEnvelope } from "@sensor-atlas/core";
-import type { Reading } from "@sensor-atlas/core";
+import { traceEnvelope } from "@anksharskarp/sensor-atlas-core";
+import type { Reading } from "@anksharskarp/sensor-atlas-core";
 import { layout } from "./theme.js";
 import { instrumentColors as c } from "./tokens.js";
 

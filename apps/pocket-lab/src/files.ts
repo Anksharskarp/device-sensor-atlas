@@ -1,6 +1,6 @@
 import { Directory, File, Paths } from "expo-file-system";
-import { channelCsv, parseRun, serializeRun } from "@sensor-atlas/core";
-import type { Run } from "@sensor-atlas/core";
+import { channelCsv, parseRun, serializeRun } from "@anksharskarp/sensor-atlas-core";
+import type { Run } from "@anksharskarp/sensor-atlas-core";
 
 function runDirectory() {
   const dir = new Directory(Paths.document, "runs");

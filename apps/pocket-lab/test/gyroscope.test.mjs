@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
-import { createInstrument } from "@sensor-atlas/core";
+import { createInstrument } from "@anksharskarp/sensor-atlas-core";
 import { connectGyroscope } from "../src/gyroscope.ts";
 
 function setup() {

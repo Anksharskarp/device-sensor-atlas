@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import { createInstrument, type Instrument } from "@sensor-atlas/core";
-import { ActionButton, instrumentColors } from "@sensor-atlas/react-native";
+import { createInstrument, type Instrument } from "@anksharskarp/sensor-atlas-core";
+import { ActionButton, instrumentColors } from "@anksharskarp/sensor-atlas-react-native";
 import { SocketRecorder } from "./SocketRecorder";
 import { SaveRun } from "./SavedRuns";
 

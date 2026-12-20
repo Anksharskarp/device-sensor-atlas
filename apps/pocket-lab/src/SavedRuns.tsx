@@ -3,8 +3,8 @@ import { Text, View } from "react-native";
 import { getDocumentAsync } from "expo-document-picker";
 import { shareAsync } from "expo-sharing";
 import { File } from "expo-file-system";
-import { gravityAxes, measureTilt, type Run } from "@sensor-atlas/core";
-import { ActionButton, RunInspector } from "@sensor-atlas/react-native";
+import { gravityAxes, measureTilt, type Run } from "@anksharskarp/sensor-atlas-core";
+import { ActionButton, RunInspector } from "@anksharskarp/sensor-atlas-react-native";
 import { SelectionReport } from "./SelectionReport";
 import { savedRuns, openRun, saveRun, exportCsv } from "./files";
 

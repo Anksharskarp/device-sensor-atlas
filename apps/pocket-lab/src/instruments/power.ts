@@ -1,4 +1,4 @@
-import { createInstrument, integrateInterval, type Channel, type Reading, type Run } from "@sensor-atlas/core";
+import { createInstrument, integrateInterval, type Channel, type Reading, type Run } from "@anksharskarp/sensor-atlas-core";
 
 export function powerChannel(clock: string): Channel {
   return { quantity: "power", unit: "W", clock };

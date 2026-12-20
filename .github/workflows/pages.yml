@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci --workspace @sensor-atlas/core --include-workspace-root --ignore-scripts
+      - run: npm ci --workspace @anksharskarp/sensor-atlas-core --include-workspace-root --ignore-scripts
       - run: npm run site
       - uses: actions/upload-pages-artifact@v5
         with:

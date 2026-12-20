@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 import { WebSocketServer, WebSocket } from "ws";
-import { createReplay } from "@sensor-atlas/core";
+import { createReplay } from "@anksharskarp/sensor-atlas-core";
 import { powerExample } from "../apps/pocket-lab/src/instruments/power.ts";
 
 export function servePowerExample({ host = "127.0.0.1", port = 8787, speed = 1 } = {}) {

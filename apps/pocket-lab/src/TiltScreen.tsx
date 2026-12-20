@@ -1,8 +1,8 @@
-import { ActionButton } from "@sensor-atlas/react-native";
+import { ActionButton } from "@anksharskarp/sensor-atlas-react-native";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Text, View } from "react-native";
 import { Accelerometer, type AccelerometerMeasurement } from "expo-sensors";
-import { gravityPose, measureTilt, type Run } from "@sensor-atlas/core";
+import { gravityPose, measureTilt, type Run } from "@anksharskarp/sensor-atlas-core";
 import { collectPose, tiltRun } from "./accelerometer";
 import { SaveRun } from "./SavedRuns";
 

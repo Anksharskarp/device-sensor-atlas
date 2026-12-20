@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { AppState, Text, View } from "react-native";
 import { Gyroscope } from "expo-sensors";
-import { createInstrument, type Instrument } from "@sensor-atlas/core";
-import { InstrumentPanel, useInstrumentRevision } from "@sensor-atlas/react-native";
+import { createInstrument, type Instrument } from "@anksharskarp/sensor-atlas-core";
+import { InstrumentPanel, useInstrumentRevision } from "@anksharskarp/sensor-atlas-react-native";
 import { connectGyroscope, type Axis } from "./gyroscope";
 
 import { SaveRun } from "./SavedRuns";

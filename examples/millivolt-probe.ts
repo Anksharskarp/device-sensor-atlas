@@ -1,4 +1,4 @@
-import type { FrameDecoder } from "@sensor-atlas/core/websocket";
+import type { FrameDecoder } from "@anksharskarp/sensor-atlas-core/websocket";
 
 // Each six-byte record holds an unsigned millisecond tick and signed millivolts.
 export const decodeMillivolts: FrameDecoder = data => {

@@ -1,5 +1,5 @@
-import { createInstrument, integrateInterval, parseRun, serializeRun } from "@sensor-atlas/core";
-import { bindSocket } from "@sensor-atlas/core/websocket";
+import { createInstrument, integrateInterval, parseRun, serializeRun } from "@anksharskarp/sensor-atlas-core";
+import { bindSocket } from "@anksharskarp/sensor-atlas-core/websocket";
 import { decodeMillivolts } from "./millivolt-probe.ts";
 
 // Two records on the probe clock: −1000 mV at 1000 ms, then 3000 mV at 3000 ms.

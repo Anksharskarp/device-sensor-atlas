@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
-import { createPendulumRun } from '@sensor-atlas/core';
+import { createPendulumRun } from '@anksharskarp/sensor-atlas-core';
 import { instrument } from './pendulum.mjs';
 import { instrumentColors } from "../packages/react-native/src/tokens.ts";
 import { project } from './config.mjs';

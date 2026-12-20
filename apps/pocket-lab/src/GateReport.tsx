@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import { measurePulses, type GateOptions } from "@sensor-atlas/core";
-import { ActionButton, instrumentColors, type SelectionProps } from "@sensor-atlas/react-native";
+import { measurePulses, type GateOptions } from "@anksharskarp/sensor-atlas-core";
+import { ActionButton, instrumentColors, type SelectionProps } from "@anksharskarp/sensor-atlas-react-native";
 
 export function GateReport({ readings, channel, a }: SelectionProps) {
   const [level, change] = useState("");

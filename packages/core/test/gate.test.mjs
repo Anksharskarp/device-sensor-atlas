@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInstrument, measurePulses, parseRun, serializeRun } from "@sensor-atlas/core";
+import { createInstrument, measurePulses, parseRun, serializeRun } from "@anksharskarp/sensor-atlas-core";
 
 const gate = { segment: 0, level: 2 };
 const samples = values => values.map((value, t) => ({ t, value, segment: 0 }));

@@ -1,5 +1,5 @@
 {
-  "name": "@sensor-atlas/core",
+  "name": "@anksharskarp/sensor-atlas-core",
   "version": "0.1.0-alpha.2",
   "description": "Record sensor readings, time pulses and analyze motion in JavaScript.",
   "author": "William Zhang",

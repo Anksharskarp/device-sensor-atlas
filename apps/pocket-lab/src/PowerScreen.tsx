@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { createInstrument, type Instrument } from "@sensor-atlas/core";
+import { createInstrument, type Instrument } from "@anksharskarp/sensor-atlas-core";
 import { powerChannel, powerExample } from "./instruments/power";
 import { SocketRecorder } from "./SocketRecorder";
 

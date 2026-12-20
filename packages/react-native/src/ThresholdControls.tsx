@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import type { Instrument } from "@sensor-atlas/core";
+import type { Instrument } from "@anksharskarp/sensor-atlas-core";
 import { Button } from "./Button.js";
 import { layout } from "./theme.js";
 

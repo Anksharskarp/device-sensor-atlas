@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { serializeRun, parseRun } from "@sensor-atlas/core";
+import { serializeRun, parseRun } from "@anksharskarp/sensor-atlas-core";
 import { motionRun } from "../../../site/motion.mjs";
 import { signals, valueAt, cycle } from "../../../site/assets/motion.js";
 
