@@ -1,6 +1,6 @@
-import { signals, cycle, valueAt } from './assets/motion.js';
+import { signals, cycle, sampleRate, valueAt } from './assets/motion.js';
 
-function channel({ label, key, unit, digits }, index) {
+function channel({ label, key, unit }, index) {
   const samples = Array.from({ length: 81 }, (_, i) => valueAt(key, i * cycle / 40));
   const min = Math.min(...samples), max = Math.max(...samples);
   const points = samples.map((value, i) => i * 1.5 + ',' + (29 - (value - min) / (max - min) * 26).toFixed(1));
@@ -26,6 +26,7 @@ export function showcase() {
       </figure>
     </div>
     <div class="telemetry">
+      <input id="model-time" aria-label="Phone roll time" type="range" min="0" max="${cycle * 2}" step="${1 / sampleRate}" value="0" disabled>
       <div class="model-controls">
         <button id="play-model" aria-label="Play model" disabled></button>
         <span>Phone roll model<small id="model-reading"></small></span>

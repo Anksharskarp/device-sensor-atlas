@@ -4,6 +4,7 @@ import { drawPhone } from './phone.js';
 const canvas = document.querySelector('.device canvas');
 const ctx = canvas.getContext('2d');
 const buttons = [...document.querySelectorAll('[data-signal]')];
+const timeline = document.querySelector('#model-time');
 const play = document.querySelector('#play-model');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const readout = document.querySelector('#model-reading');
@@ -23,6 +24,8 @@ function draw() {
   const t = Math.round(elapsed * sampleRate) / sampleRate;
   if (ctx) drawPhone(ctx, selected, t);
   readout.textContent = valueAt(selected.key, t).toFixed(selected.digits) + ' ' + selected.unit;
+  timeline.value = t;
+  timeline.setAttribute('aria-valuetext', t.toFixed(2) + ' seconds, ' + readout.textContent);
   for (const { dot, points } of traces) {
     const i = t / cycle * 40;
     const n = Math.floor(i);
@@ -34,9 +37,14 @@ function draw() {
 
 function advance(now) {
   if (last === undefined || now - last >= 1000 / 30 - 1) {
-    elapsed = (elapsed + (last === undefined ? 0 : Math.min(100, now - last) / 1000)) % (cycle * 2);
+    elapsed = Math.min(cycle * 2, elapsed + (last === undefined ? 0 : Math.min(100, now - last) / 1000));
     last = now;
     draw();
+    if (elapsed >= cycle * 2) {
+      playing = false;
+      update();
+      return;
+    }
   }
   frame = requestAnimationFrame(advance);
 }
@@ -56,7 +64,18 @@ buttons.forEach((button, index) => button.onclick = () => {
   draw();
 });
 play.disabled = false;
-play.onclick = () => { playing = !playing; update(); };
+play.onclick = () => {
+  if (elapsed >= cycle * 2) elapsed = 0;
+  playing = !playing;
+  update();
+};
+timeline.disabled = false;
+timeline.oninput = () => {
+  playing = false;
+  elapsed = timeline.valueAsNumber;
+  update();
+  draw();
+};
 motion.addEventListener('change', () => { if (motion.matches) { playing = false; update(); } });
 document.addEventListener('visibilitychange', update);
 new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(canvas);
