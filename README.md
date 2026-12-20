@@ -42,8 +42,8 @@ Create one instrument per experiment screen. Pass source timestamps in seconds a
 
 ```tsx
 import { useEffect, useState } from "react";
-import { createInstrument } from "@sensor-atlas/core";
-import { InstrumentPanel } from "@sensor-atlas/react-native";
+import { createInstrument } from "@anksharskarp/sensor-atlas-core";
+import { InstrumentPanel } from "@anksharskarp/sensor-atlas-react-native";
 
 type Subscribe = (onSample: (seconds: number, radiansPerSecond: number) => void) => () => void;
 
@@ -75,8 +75,8 @@ For a worked custom report, [measure 0.600 L from a saved flow recording](docs/c
 
 | Package | Contents |
 | --- | --- |
-| [@sensor-atlas/core](packages/core) | Manual, timed and threshold capture, period comparison, pulse timing, static tilt, numerical integration, WebSocket input, session JSON and per-channel CSV |
-| [@sensor-atlas/react-native](packages/react-native) | InstrumentPanel, TracePlot, Meter, CaptureControls, TimeCursor and RunInspector |
+| [@anksharskarp/sensor-atlas-core](packages/core) | Manual, timed and threshold capture, period comparison, pulse timing, static tilt, numerical integration, WebSocket input, session JSON and per-channel CSV |
+| [@anksharskarp/sensor-atlas-react-native](packages/react-native) | InstrumentPanel, TracePlot, Meter, CaptureControls, TimeCursor and RunInspector |
 | [Pocket Lab](apps/pocket-lab) | Expo reference app built with both packages |
 
 Both SDK packages can be packed from this checkout. See [installation and sources](docs/integration.md) and the [recording format](docs/sessions.md).

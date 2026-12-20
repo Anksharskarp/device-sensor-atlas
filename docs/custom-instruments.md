@@ -8,8 +8,8 @@ Give the channel a quantity of `volumeFlow`, a unit of `L/min`, and the clock us
 
 ```tsx
 import { Text } from "react-native";
-import { integrateInterval } from "@sensor-atlas/core";
-import { InstrumentPanel, RunInspector, type SelectionProps } from "@sensor-atlas/react-native";
+import { integrateInterval } from "@anksharskarp/sensor-atlas-core";
+import { InstrumentPanel, RunInspector, type SelectionProps } from "@anksharskarp/sensor-atlas-react-native";
 
 function VolumeReport({ channel, readings, a, b }: SelectionProps) {
   if (channel.quantity !== "volumeFlow" || channel.unit !== "L/min") return null;
@@ -47,7 +47,7 @@ From the repository root after building core, run the fixture through the public
 ```sh
 node --input-type=module <<'JS'
 import { readFileSync } from "node:fs";
-import { integrateInterval, parseRun } from "@sensor-atlas/core";
+import { integrateInterval, parseRun } from "@anksharskarp/sensor-atlas-core";
 
 const run = parseRun(readFileSync("packages/core/test/fixtures/flow-gap-v1.json", "utf8"));
 const result = integrateInterval(run.samples.flow, 0, 0, 19, {

@@ -19,30 +19,30 @@ npm run check:packages
 npm run site
 
 VERSION=$(node -p "require('./packages/core/package.json').version")
-OUT="dist/releases/$VERSION"
+OUT="$PWD/dist/releases/$VERSION"
 mkdir -p "$OUT"
-npm pack -w @sensor-atlas/core -w @sensor-atlas/react-native --pack-destination "$OUT" --json > "$OUT/pack.json"
-CORE="$OUT/sensor-atlas-core-$VERSION.tgz"
-NATIVE="$OUT/sensor-atlas-react-native-$VERSION.tgz"
+npm pack -w @anksharskarp/sensor-atlas-core -w @anksharskarp/sensor-atlas-react-native --pack-destination "$OUT" --json > "$OUT/pack.json"
+CORE="$OUT/anksharskarp-sensor-atlas-core-$VERSION.tgz"
+NATIVE="$OUT/anksharskarp-sensor-atlas-react-native-$VERSION.tgz"
 tar -tzf "$CORE"
 tar -tzf "$NATIVE"
 npm publish "$CORE" --access public --tag alpha --dry-run
 npm publish "$NATIVE" --access public --tag alpha --dry-run
 ```
 
-Install these exact archives together in a fresh Expo app with the peers listed in the manifests. Use absolute paths from that app. Reproduce the bundled pendulum result and resolve `@sensor-atlas/core/websocket`. The [integration guide](integration.md) covers bare React Native and Expo setup. Record which environments you actually built or ran.
+Install these exact archives together in a fresh Expo app with the peers listed in the manifests. Use absolute paths from that app. Reproduce the bundled pendulum result and resolve `@anksharskarp/sensor-atlas-core/websocket`. The [integration guide](integration.md) covers bare React Native and Expo setup. Record which environments you actually built or ran.
 
 ## First public npm release
 
-Use the variables from the rehearsal in the same shell. Confirm that the maintainer controls the `@sensor-atlas` scope and can create or update **both** package names. Check the target registry with `npm config get registry` and the signed-in account with `npm whoami --registry=https://registry.npmjs.org/`. Inspect existing versions and dist-tags for each name. A missing package is expected on a first publication and says nothing about scope ownership.
+Use the variables from the rehearsal in the same shell. Confirm that the maintainer controls the `@anksharskarp` scope and can create or update **both** package names. Check the target registry with `npm config get registry` and the signed-in account with `npm whoami --registry=https://registry.npmjs.org/`. Inspect existing versions and dist-tags for each name. A missing package is expected on a first publication and says nothing about scope ownership.
 
 After William approves the candidate, publish the inspected archives in dependency order. These commands write to the public registry. Use the account’s interactive authentication for the initial manual release. [npm publish](https://docs.npmjs.com/cli/v11/commands/npm-publish/)
 
 ```sh
 npm publish "$CORE" --registry=https://registry.npmjs.org/ --access public --tag alpha
-npm view "@sensor-atlas/core@$VERSION" version dist.integrity --registry=https://registry.npmjs.org/
+npm view "@anksharskarp/sensor-atlas-core@$VERSION" version dist.integrity --registry=https://registry.npmjs.org/
 npm publish "$NATIVE" --registry=https://registry.npmjs.org/ --access public --tag alpha
-npm view "@sensor-atlas/react-native@$VERSION" version dist.integrity peerDependencies --registry=https://registry.npmjs.org/
+npm view "@anksharskarp/sensor-atlas-react-native@$VERSION" version dist.integrity peerDependencies --registry=https://registry.npmjs.org/
 ```
 
 Compare each returned integrity value with its entry in `pack.json`. Install both exact versions from the registry in the clean consumer and repeat the measurement. Inspect `npm dist-tag ls` for each package. Record the registry links and install command in the release notes. For a stable release, review the `publishConfig.tag` in **both** manifests and promote the verified stable version to `latest`. [npm distribution tags](https://docs.npmjs.com/adding-dist-tags-to-packages/)
@@ -61,7 +61,7 @@ Pages already deploys from matching changes on `main`. Build with `npm run site`
 
 | Candidate | When to pursue it | First release test |
 | --- | --- | --- |
-| GitHub Packages | A team needs to consume the SDK through GitHub’s npm registry. Its scope follows the owning GitHub user or organization. The current repository owner is `Anksharskarp`, while the canonical npm scope is `@sensor-atlas`. Resolve ownership or choose explicit alternate names and update the native peer and imports before offering this channel. | In a separate consumer, map the selected scope to `https://npm.pkg.github.com` in a project `.npmrc`, authenticate with read access and install both packages. A publishing workflow needs package write access. Check visibility, the resolved core dependency and the same measurement as npm. Keep credentials out of the repository. [GitHub npm registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry) |
+| GitHub Packages | A team needs to consume the SDK through GitHub’s npm registry. Its scope follows the owning GitHub user or organization. The current repository owner is `Anksharskarp`, and the npm packages use the lowercase scope `@anksharskarp`. Verify permissions on both registries independently. | In a separate consumer, map the selected scope to `https://npm.pkg.github.com` in a project `.npmrc`, authenticate with read access and install both packages. A publishing workflow needs package write access. Check visibility, the resolved core dependency and the same measurement as npm. Keep credentials out of the repository. [GitHub npm registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry) |
 | JSR, core only | A Deno or TypeScript user needs the acquisition and measurement functions. Establish the scope, provide a JSR manifest with the source exports, and verify the import extensions and public types against JSR’s rules. | From the proposed core package, run `npx jsr publish --dry-run`. Once approved and published, import core from JSR in a clean Deno project, read a v1 fixture and reproduce its integral. Record the supported entry points and exact version. [JSR publishing](https://jsr.io/docs/publishing-packages) |
 
 Open an issue with the consumer, package owner and install test before maintaining an additional registry. A parallel release needs someone to keep versions, peer imports, licenses and fixes in sync.

@@ -5,7 +5,7 @@ Place the phone face up on a level surface. Open **Static tilt** in Pocket Lab a
 Each position contributes 25 three-axis accelerometer readings. Tapping **Save run** keeps the original samples in two segments. Open the file from **Saved runs** to recalculate the angle.
 
 ```ts
-import { measureTilt, parseRun } from "@sensor-atlas/core";
+import { measureTilt, parseRun } from "@anksharskarp/sensor-atlas-core";
 
 const run = parseRun(sessionJson);
 const { degrees, reference, trial } = measureTilt(run);
