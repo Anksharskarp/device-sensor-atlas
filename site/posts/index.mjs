@@ -1,5 +1,11 @@
 export const posts = [
   {
+    slug: 'timing-a-pass',
+    title: 'How long did the gate stay open?',
+    description: 'Four unevenly spaced samples give two crossing times and a test for interrupted runs.',
+    date: '2026-12-20',
+  },
+  {
     slug: 'a-minute-at-sixty-watts',
     title: 'A minute at sixty watts',
     description: 'A load cycle with a known energy budget tests the recorder outside a motion experiment.',

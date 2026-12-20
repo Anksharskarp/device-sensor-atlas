@@ -1,6 +1,6 @@
 # Sensor Atlas
 
-Sensor Atlas is a React Native SDK for collecting timestamped readings and measuring physical quantities. Pocket Lab includes a pendulum timer, a static tilt gauge and a wattmeter. Its external probe recorder accepts other scalar sensors over WebSocket. An app can supply its own sensor stream and measurement component while using the same capture, cursor and replay controls.
+Sensor Atlas is a React Native SDK for collecting timestamped readings and measuring physical quantities. Pocket Lab records acceleration, angular velocity and magnetic field in one session. It also includes a pendulum timer, a static tilt gauge and a wattmeter. Its external probe recorder accepts other scalar sensors over WebSocket. An app can supply its own sensor stream and measurement component while using the same capture, cursor and replay controls.
 
 [Inspect a recording](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/) · [Compare periods](https://anksharskarp.github.io/device-sensor-atlas/workbench/) · [Write a measurement component](docs/custom-instruments.md)
 
@@ -24,6 +24,8 @@ After collection, tap **Save run**. Under **Saved runs**, open the recording to 
 
 | Experiment | Source | Result |
 | --- | --- | --- |
+| [Sensor hub](docs/sensor-hub.md) | Accelerometer, gyroscope and magnetometer | Three axes and magnitude per sensor |
+| [Timing gate](docs/sensor-hub.md#reproduce-the-gate-without-hardware) | Saved channel or live selection | Duration of each complete high or low pulse |
 | [Pendulum timer](docs/pendulum.md) | Gyroscope or replay | Period, frequency and cycle range |
 | [Static tilt](docs/tilt.md) | Three-axis accelerometer | Angle from a stationary reference |
 | [Power meter](docs/power.md) | External wattmeter or model load | Watt-hours and time-weighted mean power |
@@ -71,7 +73,7 @@ For a worked custom report, [measure 0.600 L from a saved flow recording](docs/c
 
 | Package | Contents |
 | --- | --- |
-| [@sensor-atlas/core](packages/core) | Manual, timed and threshold capture, period comparison, static tilt, numerical integration, WebSocket input, session JSON and per-channel CSV |
+| [@sensor-atlas/core](packages/core) | Manual, timed and threshold capture, period comparison, pulse timing, static tilt, numerical integration, WebSocket input, session JSON and per-channel CSV |
 | [@sensor-atlas/react-native](packages/react-native) | InstrumentPanel, TracePlot, Meter, CaptureControls, TimeCursor and RunInspector |
 | [Pocket Lab](apps/pocket-lab) | Expo reference app built with both packages |
 
