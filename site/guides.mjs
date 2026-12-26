@@ -59,7 +59,7 @@ export async function buildGuides(repo, render) {
       },
     });
     await render(guide.route, {
-      title: guide.title, current: 'Documentation', root,
+      title: guide.title, current: 'Docs', root,
       body: `<div class="guide-layout"><aside><h2>Documentation</h2><nav aria-label="Guides">${navigation}</nav></aside>
 <article class="guide prose">${parser.parse(guide.markdown)}</article></div>`,
     });

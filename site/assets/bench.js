@@ -96,7 +96,7 @@ function drawGate() {
   document.querySelector('#pulse-width').value = pulse.durationSeconds.toFixed(2);
   document.querySelector('#level-label').value = level.toFixed(1) + ' V';
   threshold.setAttribute('aria-valuetext', level + ' volts');
-  document.querySelector('#gate .sheet-links a').href = 'workbench/inspect/?example=gate&level=' + level;
+  document.querySelector('#gate .sheet-links a').href = '../workbench/inspect/?example=gate&level=' + level;
 }
 threshold.disabled = false;
 threshold.oninput = drawGate;

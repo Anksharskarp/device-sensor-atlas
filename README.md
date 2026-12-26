@@ -1,10 +1,12 @@
 # Sensor Atlas
 
-Sensor Atlas is a React Native SDK for collecting timestamped readings and measuring physical quantities. Pocket Lab records acceleration, angular velocity and magnetic field in one session. It also includes a pendulum timer, a static tilt gauge and a wattmeter. Its external probe recorder accepts other scalar sensors over WebSocket. An app can supply its own sensor stream and measurement component while using the same capture, cursor and replay controls.
+Record, inspect and compare experiments in the [browser workspace](https://anksharskarp.github.io/device-sensor-atlas/) or on a phone with Pocket Lab. The Sensor Atlas SDK provides the recorder, measurement functions and embeddable React Native instruments.
 
-[![Choose a sensor and scrub a modeled phone roll in the interactive showcase](docs/images/phone-roll.png)](https://anksharskarp.github.io/device-sensor-atlas/)
+[![Adjust pendulum length and inspect the angle and angular velocity between two cursors](docs/images/workspace.png)](https://anksharskarp.github.io/device-sensor-atlas/)
 
-[Inspect a recording](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/) · [Compare periods](https://anksharskarp.github.io/device-sensor-atlas/workbench/) · [Write a measurement component](docs/custom-instruments.md)
+In the opening simulation, save the 80 cm run and increase the length to 1.20 m. The period rises from about 1.81 s to 2.21 s. Choose **Compare** to overlay your first run. Under **New experiment**, record motion, connect a probe or enter a table of readings.
+
+[Workspace guide](docs/workspace.md) · [Phone sensor models](https://anksharskarp.github.io/device-sensor-atlas/experiments/) · [Write a measurement component](docs/custom-instruments.md)
 
 ## Install the SDK
 
@@ -32,10 +34,11 @@ Choose **Replay and collect** to feed the same samples through the live panel at
 
 For a hands-free start, choose **Set threshold trigger**, enter a level in rad/s and arm a rising or falling crossing. **Inspect last run** reports the mean period and cycle range between the cursors.
 
-After collection, tap **Save run**. Under **Saved runs**, open the recording to inspect it, share its JSON or export a channel as CSV. A teammate can use **Import session JSON** to reopen the original readings.
+After collection, name the run and tap **Save run**. In **Saved runs**, search by name, channel, quantity or unit. Open a recording to inspect it, share its JSON, export a channel as CSV or move it to **Archived**. A teammate can use **Import session JSON** to reopen the original readings.
 
 | Experiment | Source | Result |
 | --- | --- | --- |
+| Manual entry | Time and value table | Integral, sample statistics and linear fit |
 | [Sensor hub](docs/sensor-hub.md) | Accelerometer, gyroscope and magnetometer | Three axes and magnitude per sensor |
 | [Timing gate](docs/sensor-hub.md#reproduce-the-gate-without-hardware) | Saved channel or live selection | Duration of each complete high or low pulse |
 | [Pendulum timer](docs/pendulum.md) | Gyroscope or replay | Period, frequency and cycle range |

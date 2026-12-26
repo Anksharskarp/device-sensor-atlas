@@ -29,3 +29,18 @@
   --code-muted: #bcbdc1;
   --code-literal: #ffcf8b;
 }
+
+.studio {
+  color-scheme: dark;
+  --width: 100rem;
+  --gutter: clamp(1rem, 4.3vw, 4.75rem);
+  --paper: #0c0d0f;
+  --surface: #15171a;
+  --inset: #22252a;
+  --ink: #f4f5f6;
+  --muted: #a3a9b2;
+  --line: #2d3035;
+  --accent: #ffb54e;
+  --pad: clamp(1rem, 1.85vw, 2rem);
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}

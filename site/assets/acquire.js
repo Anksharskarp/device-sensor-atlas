@@ -208,7 +208,7 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
     }
     if (request !== ticket || !dialog.open) return;
     dialog.close();
-    onStart();
+    onStart(manual ? undefined : trigger?.channel);
     if (manual) return onFinish(manual, 'Manual entry');
     const lab = createInstrument({ channels, historySize });
     finish = captureStream(lab, {
