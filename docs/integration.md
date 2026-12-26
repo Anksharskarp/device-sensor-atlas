@@ -4,7 +4,7 @@
 
 The [core SDK](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-core) records and measures readings. The [React Native SDK](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-react-native) adds the panel, plots and cursors. Install both at the same version.
 
-In an Expo SDK 58 project with React 19.3.0 and React Native 0.88.1, run the following commands.
+In an Expo SDK 58 project with React 19.3.0 and React Native 0.88.2, run the following commands.
 
 ```sh
 npx expo install react-native-svg
@@ -28,16 +28,16 @@ mkdir -p dist
 npm pack -w @anksharskarp/sensor-atlas-core -w @anksharskarp/sensor-atlas-react-native --pack-destination ./dist
 ```
 
-In an Expo SDK 58 project using React Native 0.88.1 and React 19.3, install the tarballs together. Replace `/path/to/atlas` with the checkout path.
+In an Expo SDK 58 project using React Native 0.88.2 and React 19.3, install the tarballs together. Replace `/path/to/atlas` with the checkout path.
 
 ```sh
 npx expo install react-native-svg expo-sensors
-npm install /path/to/atlas/dist/anksharskarp-sensor-atlas-core-0.1.0-alpha.2.tgz /path/to/atlas/dist/anksharskarp-sensor-atlas-react-native-0.1.0-alpha.2.tgz
+npm install /path/to/atlas/dist/anksharskarp-sensor-atlas-core-0.1.0-alpha.3.tgz /path/to/atlas/dist/anksharskarp-sensor-atlas-react-native-0.1.0-alpha.3.tgz
 ```
 
 For a development build, run `npx expo run:ios` or `npx expo run:android` after adding the sensor module. On iOS, configure the motion permission text with the Expo Sensors config plugin. Pocket Lab includes an [example configuration](../apps/pocket-lab/app.json). [Expo Gyroscope](https://docs.expo.dev/versions/latest/sdk/gyroscope/)
 
-For a bare React Native 0.88.1 app on React 19.3, install `react-native-svg@15.16.0` and the same two tarballs. Run `bundle exec pod install` in the app's `ios` directory and rebuild the native app. Pass readings from your existing source to the panel. [React Native SVG installation](https://github.com/software-mansion/react-native-svg#installation)
+For a bare React Native 0.88.2 app on React 19.3, install `react-native-svg@15.16.0` and the same two tarballs. Run `bundle exec pod install` in the app's `ios` directory and rebuild the native app. Pass readings from your existing source to the panel. [React Native SVG installation](https://github.com/software-mansion/react-native-svg#installation)
 
 ## Install core in a Node project
 

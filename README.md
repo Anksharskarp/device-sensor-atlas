@@ -10,7 +10,7 @@ In the opening simulation, save the 80 cm run and increase the length to 1.20 m.
 
 ## Install the SDK
 
-Add the two alpha packages to a React Native app with React 19.3 and React Native 0.88.1.
+Add the two alpha packages to a React Native app with React 19.3 and React Native 0.88.2.
 
 ```sh
 npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.2 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.2 react-native-svg@15.16.0

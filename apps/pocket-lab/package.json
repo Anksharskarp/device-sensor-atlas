@@ -6,18 +6,21 @@
   "main": "index.js",
   "scripts": {
     "start": "expo start",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "eas-build-post-install": "npm --prefix ../.. run build"
   },
   "dependencies": {
-    "@anksharskarp/sensor-atlas-core": "0.1.0-alpha.2",
-    "@anksharskarp/sensor-atlas-react-native": "0.1.0-alpha.2",
-    "expo": "~58.0.26",
+    "@anksharskarp/sensor-atlas-core": "0.1.0-alpha.3",
+    "@anksharskarp/sensor-atlas-react-native": "0.1.0-alpha.3",
+    "expo": "~58.1.5",
     "expo-document-picker": "~58.0.5",
-    "expo-file-system": "~58.0.14",
+    "expo-file-system": "~58.0.18",
     "expo-sensors": "~58.0.5",
-    "expo-sharing": "~58.0.23",
+    "expo-sharing": "~58.0.25",
+    "expo-splash-screen": "~58.0.16",
+    "expo-system-ui": "~58.0.7",
     "react": "19.3.0",
-    "react-native": "0.88.1",
+    "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-svg": "15.16.0"
   },

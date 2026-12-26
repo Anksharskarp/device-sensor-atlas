@@ -50,7 +50,7 @@ try {
   const workspace = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   manifest.devDependencies.typescript = workspace.devDependencies.typescript;
   writeFileSync(join(consumer, "package.json"), JSON.stringify(manifest));
-  for (const file of ["index.js", "App.tsx", "app.json", "tsconfig.json", "src"]) {
+  for (const file of ["index.js", "App.tsx", "app.json", "tsconfig.json", "src", "assets"]) {
     cpSync(join(app, file), join(consumer, file), { recursive: true });
   }
   npm(consumer, "install", "--prefer-offline", "--no-audit", "--no-fund");
