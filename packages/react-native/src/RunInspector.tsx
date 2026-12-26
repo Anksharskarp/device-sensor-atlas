@@ -1,10 +1,11 @@
 import { useMemo, useState, type ComponentType } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { measureInterval, measurePeriod, nearestSample } from "@anksharskarp/sensor-atlas-core";
 import type { Channel, Reading, Run } from "@anksharskarp/sensor-atlas-core";
 import { Button } from "./Button.js";
 import { TracePlot } from "./TracePlot.js";
 import { layout } from "./theme.js";
+import { instrumentColors as c } from "./tokens.js";
 
 export function TimeCursor({ label, reading, unit, selected, onSelect }: {
   label: string; reading: Reading; unit: string; selected: boolean; onSelect: () => void;
@@ -47,38 +48,68 @@ interface InspectionProps {
 function CursorSelection({ trace, channelKey, channel, analysis }: InspectionProps & { trace: readonly Reading[] }) {
   const { unit } = channel;
   const first = trace[0];
-  const last = trace[trace.length - 1];
+  const end = trace.length - 1;
   const [aIndex, setA] = useState(0);
   const [bIndex, setB] = useState(Infinity);
   const a = trace[Math.min(aIndex, trace.length - 1)];
   const b = trace[Math.min(bIndex, trace.length - 1)];
   const [active, select] = useState<"A" | "B">("A");
-  const current = active === "A" ? a : b;
+  const current = Math.min(active === "A" ? aIndex : bIndex, end);
+  const [table, showTable] = useState(false);
+  const [window, setWindow] = useState<{ trace: readonly Reading[]; low: number; high: number }>();
+  const zoom = window?.trace === trace;
+  const low = zoom ? window.low : 0;
+  const high = zoom ? window.high : end;
+  const start = trace[low].t;
+  const finish = trace[high].t;
+  const padding = Math.max(1, Math.abs(start) * Number.EPSILON);
+  const plotStart = start === finish && start > 0 ? start - padding : start;
+  const plotEnd = start === finish && start <= 0 ? finish + padding : finish;
+  const pageSize = 6;
+  const offset = low + Math.floor((current - low) / pageSize) * pageSize;
+  const left = Math.min(aIndex, bIndex, end);
+  const right = Math.min(Math.max(aIndex, bIndex), end);
   const move = active === "A" ? setA : setB;
   const stats = useMemo(() => measureInterval(trace, first.segment, a.t, b.t)!, [trace, first.segment, a, b]);
   const Report = analysis === "period" ? PeriodReport : analysis;
-  const selected = useMemo(() => {
-    if (!Report) return [];
-    const low = Math.min(aIndex, bIndex, trace.length - 1);
-    const high = Math.min(Math.max(aIndex, bIndex), trace.length - 1);
-    return trace.slice(low, high + 1);
-  }, [Report, trace, aIndex, bIndex]);
+  const selected = useMemo(() => Report ? trace.slice(left, right + 1) : [], [Report, trace, left, right]);
   function step(direction: number) {
-    const index = Math.max(0, Math.min(trace.length - 1, trace.indexOf(current) + direction));
-    move(index);
+    move(Math.max(low, Math.min(high, current + direction)));
   }
   return (
     <View style={layout.stack}>
-      <TracePlot readings={trace} segment={first.segment} start={first.t} end={last.t === first.t ? first.t + 1 : last.t}
-        unit={unit} cursors={[a.t, b.t]} onCursor={t => move(trace.indexOf(nearestSample(trace, first.segment, t)!))} />
-      <Text style={layout.label}>Select a cursor, then drag it on the plot.</Text>
+      <View style={layout.row}>
+        <Button label={table ? "Graph" : "Data table"} onPress={() => showTable(!table)} />
+        <Button label={zoom ? "Full plot" : "Zoom to A–B"} disabled={!zoom && (left === right || left === low && right === high)}
+          onPress={() => setWindow(zoom ? undefined : { trace, low: left, high: right })} />
+      </View>
+      {table ? <>
+        <View style={layout.axis}>
+          <Text style={layout.caption}>Time (s)</Text>
+          <Text style={layout.caption}>Value ({unit})</Text>
+        </View>
+        {trace.slice(offset, Math.min(offset + pageSize, high + 1)).map(({ t, value }, i) =>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: current === offset + i }} key={t}
+            onPress={() => move(offset + i)} style={[layout.axis, { alignItems: "center", minHeight: 44, padding: 6,
+              backgroundColor: current === offset + i ? c.inset : c.paper }]}>
+            <Text style={[layout.caption, { flex: 1 }]}>{t}</Text>
+            <Text style={[layout.caption, { flex: 1, textAlign: "right" }]}>{value}</Text>
+          </Pressable>)}
+        <View style={layout.row}>
+          <Button label="Earlier" disabled={offset === low} onPress={() => step(-pageSize)} />
+          <Button label="Later" disabled={offset + pageSize > high} onPress={() => step(pageSize)} />
+          <Text style={layout.caption}>{offset + 1}–{Math.min(offset + pageSize, high + 1)} of {trace.length}</Text>
+        </View>
+      </> : <TracePlot readings={trace} segment={first.segment} start={plotStart} end={plotEnd}
+        unit={unit} cursors={[a.t, b.t]} onCursor={t => move(trace.indexOf(nearestSample(trace, first.segment, t)!))} />}
+      <Text style={layout.label}>Select a cursor, then {table ? "tap a reading." : "drag it on the plot."}</Text>
       <View style={layout.row}>
         <TimeCursor label="A" reading={a} unit={unit} selected={active === "A"} onSelect={() => select("A")} />
         <TimeCursor label="B" reading={b} unit={unit} selected={active === "B"} onSelect={() => select("B")} />
       </View>
       <View style={layout.row}>
-        <Button label="Previous sample" onPress={() => step(-1)} />
-        <Button label="Next sample" onPress={() => step(1)} />
+        <Button label="Previous sample" disabled={current === low} onPress={() => step(-1)} />
+        <Button label="Next sample" disabled={current === high} onPress={() => step(1)} />
       </View>
       {Report && <Report channelKey={channelKey} channel={channel} readings={selected} a={a} b={b} />}
       <Text style={layout.label}>B − A  {(b.t - a.t).toFixed(3)} s  ·  {stats.deltaValue.toFixed(3)} {unit}</Text>
