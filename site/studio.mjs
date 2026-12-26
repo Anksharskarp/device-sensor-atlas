@@ -1,5 +1,5 @@
 import { icon } from './icons.mjs';
-import { defaults } from './assets/experiment.js';
+import { pendulumDefaults as defaults } from '@anksharskarp/sensor-atlas-core';
 import { acquireForm } from './acquire.mjs';
 
 function tool(id, name, label) {

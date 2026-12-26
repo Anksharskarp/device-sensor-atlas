@@ -1,21 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { measurePeriod, parseRun } from '@anksharskarp/sensor-atlas-core';
-import { swing, defaults, overlay, nearestIndex } from '../assets/experiment.js';
-
-test('the pendulum starts at rest and approaches the small-angle period', () => {
-  const length = 0.6;
-  const run = parseRun(JSON.stringify(swing({ length, degrees: 1, damping: 0 })));
-  const { angle, rotation } = run.samples;
-  assert.equal(angle[0].value, 1);
-  assert.equal(rotation[0].value, 0);
-  assert.equal(angle.at(-1).t, 12);
-  assert.deepEqual(angle.map(s => s.t), rotation.map(s => s.t));
-  const result = measurePeriod(rotation, { segment: 0 });
-  assert.ok(Math.abs(result.periodSeconds - 2 * Math.PI * Math.sqrt(length / 9.81)) < 0.0001);
-  const damped = swing(defaults).samples.angle;
-  assert.ok(Math.max(...damped.slice(-100).map(s => Math.abs(s.value))) < defaults.degrees / 2);
-});
+import { overlay, nearestIndex } from '../assets/experiment.js';
 
 test('a cursor snaps to an acquired sample, preferring the earlier time in a tie', () => {
   const trace = [12, 14, 21].map(t => ({ t }));

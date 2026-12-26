@@ -1,7 +1,10 @@
-import { channelCsv, createInstrument, createPendulumRun, parseRun, serializeRun } from './core/index.js';
+import {
+  channelCsv, createInstrument, createPendulumRun, parseRun, serializeRun,
+  createDampedPendulumRun as swing, pendulumDefaults as defaults,
+} from './core/index.js';
 import { bindSocket } from './core/websocket.js';
 import { connectCapture } from './acquire.js';
-import { defaults, nearestIndex, swing } from './experiment.js';
+import { nearestIndex } from './experiment.js';
 import { drawScope, format } from './scope.js';
 import { drawRig } from './rig.js';
 import { report } from './reports.js';
