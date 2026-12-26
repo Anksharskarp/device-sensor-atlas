@@ -2,6 +2,20 @@
 
 Secure the phone in a pouch with room to swing clear of the floor. Keep the phone fixed relative to the suspension so its gyroscope rotates with the pendulum. Start with a small displacement and use the same release angle for both trials.
 
+## Try the model first
+
+In **Pendulum motion**, tap **Play** to see the suspension move with the two traces. Amber shows angle in degrees. Blue shows angular velocity in rad/s. Each uses its own scale. Increase the length twice to go from 0.8 m to 0.9 m. The period over the whole run rises from about 1.805 s to 1.914 s with the initial release and damping settings. Save both runs and compare their JSON files in the [workspace](workspace.md).
+
+The candidate SDK and both apps compute the same readings. The [motion model](workspace.md#change-the-period-of-a-pendulum) accounts for damping. The simpler 1.2 s **Pendulum timer** below is a separate reference signal.
+
+```ts
+import { createDampedPendulumRun, measurePeriod } from "@anksharskarp/sensor-atlas-core";
+
+const trial = createDampedPendulumRun({ length: 0.9 });
+const period = measurePeriod(trial.samples.angle, { segment: 0 });
+console.log(period?.periodSeconds.toFixed(3)); // 1.914
+```
+
 ## Record the short and long runs
 
 1. In Pocket Lab, open **Gyroscope**. Move the pendulum gently and select the axis with the clearest alternating signal.

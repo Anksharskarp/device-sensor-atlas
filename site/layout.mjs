@@ -1,10 +1,11 @@
+import { icon } from './icons.mjs';
 import { navigation, project } from './config.mjs';
 
 export function page({ title, description = project.description, root = './', current, body, scripts = [], styles = [] }) {
-  const link = ([label, path]) => {
+  const link = ([label, path, symbol]) => {
     const url = path.startsWith('https://') ? path : root + path;
     const selected = current === label ? ' aria-current="page"' : '';
-    return `<a href="${url}"${selected}>${label}</a>`;
+    return `<a href="${url}"${selected}>${symbol ? icon(symbol) : ''}${label}</a>`;
   };
   const brand = `<a class="brand" href="${root}"><img src="${root}assets/mark.svg" alt="" width="31" height="31">${project.name}</a>`;
   return `<!doctype html>
@@ -17,9 +18,9 @@ export function page({ title, description = project.description, root = './', cu
 <link rel="stylesheet" href="${root}assets/palette.css"><link rel="stylesheet" href="${root}assets/tokens.css"><link rel="stylesheet" href="${root}assets/site.css">
 ${styles.map(file => `<link rel="stylesheet" href="${root}assets/${file}">`).join('')}
 </head>
-<body${title === project.name ? ' class="home"' : ''}>
+<body${current === 'Experiments' ? ' class="home"' : current === 'Workspace' ? ' class="studio"' : ''}>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="top"><div class="bar">${brand}<nav aria-label="Main">${navigation.map(link).join('')}</nav><a class="repository" href="${project.repository}">GitHub</a></div></header>
+<header class="top"><div class="bar">${brand}<nav aria-label="Main">${navigation.map(link).join('')}</nav><a class="repository" href="${project.repository}">GitHub ${icon('external')}</a></div></header>
 <main id="main" class="frame">${body}</main>
 <footer><div class="bar">${brand}<span>© ${project.author}</span></div></footer>
 ${scripts.map(script => `<script type="module" src="${root}assets/${script}"></script>`).join('')}

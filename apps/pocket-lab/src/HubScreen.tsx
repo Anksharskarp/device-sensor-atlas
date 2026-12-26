@@ -39,7 +39,7 @@ export function HubScreen({ lab }: { lab: Instrument }) {
           : enabled ? status[key] ?? "Checking…" : "Disconnected"}</Text>
       </View>;
     })}
-    <ActionButton label={enabled ? "Disconnect sensors" : "Connect sensors"} onPress={() => {
+    <ActionButton primary label={enabled ? "Disconnect sensors" : "Connect sensors"} onPress={() => {
       setStatus({});
       enable(!enabled);
     }} />

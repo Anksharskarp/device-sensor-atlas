@@ -18,11 +18,11 @@ export function showcase() {
         <h1>Your phone,<br>a sensor hub.</h1>
         <p>Record motion and magnetic fields, connect external probes, and measure each run with Pocket Lab and the Sensor Atlas SDK.</p>
         <div class="launch"><a href="#experiment">Explore instruments <span aria-hidden="true">↓</span></a>
-          <a href="docs/#run-pocket-lab">Get started <span aria-hidden="true">↗</span></a></div>
+          <a href="../docs/#run-pocket-lab">Get started <span aria-hidden="true">↗</span></a></div>
       </div>
       <figure class="device">
         <canvas width="720" height="610" aria-label="Model phone rolling about its long axis with a trace of the selected signal"></canvas>
-        <noscript><img src="assets/images/pendulum-rig.webp" alt="Suspended phone on a pendulum stand"></noscript>
+        <noscript><img src="../assets/images/pendulum-rig.webp" alt="Suspended phone on a pendulum stand"></noscript>
       </figure>
     </div>
     <div class="telemetry">
@@ -32,7 +32,7 @@ export function showcase() {
         <span>Phone roll model<small id="model-reading"></small></span>
       </div>
       <div class="signals" role="group" aria-label="Select a sensor">${signals.map(channel).join('')}</div>
-      <a id="open-model" href="workbench/inspect/?example=motion&amp;channel=${signals[0].key}">Inspect run <span aria-hidden="true">↗</span></a>
+      <a id="open-model" href="../workbench/inspect/?example=motion&amp;channel=${signals[0].key}">Inspect run <span aria-hidden="true">↗</span></a>
     </div>
   </section>`;
 }

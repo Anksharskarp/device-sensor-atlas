@@ -1,20 +1,26 @@
 import { useState } from "react";
-import { GateReport } from "./GateReport";
 import { Text, View } from "react-native";
-import { ActionButton, IntegralReport, PeriodReport, type SelectionProps } from "@anksharskarp/sensor-atlas-react-native";
+import { ActionButton, IntegralReport, PeriodReport, StatisticsReport, type SelectionProps } from "@anksharskarp/sensor-atlas-react-native";
+import { GateReport } from "./GateReport";
 import { measureEnergy } from "./instruments/power";
 
+const reports = { Summary, "Statistics and fit": StatisticsReport, "Timing gate": GateReport };
+
 export function SelectionReport(props: SelectionProps) {
-  const [gate, show] = useState(false);
+  const [report, show] = useState<keyof typeof reports>("Summary");
+  const Report = reports[report];
   return <View style={{ gap: 8 }}>
-    <ActionButton label={gate ? "Return to summary" : "Timing gate"} onPress={() => show(!gate)} />
-    {gate ? <GateReport {...props} /> : <Summary {...props} />}
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      {(Object.keys(reports) as (keyof typeof reports)[]).map(name =>
+        <ActionButton key={name} label={name} selected={report === name} onPress={() => show(name)} />)}
+    </View>
+    <Report {...props} />
   </View>;
 }
 
 function Summary(props: SelectionProps) {
   const { channel, readings, a, b } = props;
-  if (channel.quantity === "angularVelocity") return <PeriodReport {...props} />;
+  if (channel.quantity === "angularVelocity" || channel.quantity === "angle" && channel.clock === "model") return <PeriodReport {...props} />;
   if (channel.quantity !== "power" || channel.unit !== "W") return <IntegralReport {...props} />;
   const result = measureEnergy(readings, a.segment, a.t, b.t);
   return <View style={{ gap: 4 }}>

@@ -34,6 +34,8 @@ Call `lab.gap("light")` when the probe disconnects or its clock resets. A pulse 
 - Time oscillations with `measurePeriod` and compare two runs with `comparePeriods`.
 - Measure tilt from two stationary accelerometer positions with `measureTilt`.
 - Integrate unevenly spaced readings with `integrateInterval`. Choose linear interpolation or hold the previous value.
+- Model a swing with `createDampedPendulumRun({ length: 0.8, degrees: 25, damping: 0.14 })`. The model accepts lengths from 0.25 to 1.2 m, release angles from −45° to 45° and damping from 0 to 0.5 s⁻¹. It returns 12 seconds of angle (°) and angular velocity (rad/s) at 50 Hz.
+- `analyzeInterval(readings, segment, a, b)` returns the sample standard deviation, root mean square and a linear fit against source seconds. Both endpoints count. The fit weights each reading equally. A single sample has no fit or sample deviation. A constant signal has no R².
 - Save and reopen recordings with `serializeRun` and `parseRun`. Export one channel with `channelCsv`.
 
 For a WebSocket probe, import `bindSocket` from `@anksharskarp/sensor-atlas-core/websocket`. Send a reading such as `{"t":1,"value":3.6}`, a batch of readings or a custom frame with a decoder.

@@ -48,22 +48,22 @@ const experiments = [
   {
     id: 'pendulum', name: 'Pendulum', title: 'Time a swing',
     description: 'Lengthen the suspension and watch the peaks move apart. Compare the 40 cm and 80 cm recordings to measure the change in period.',
-    href: 'workbench/', link: 'Compare recordings', guide: 'pendulum', figure: apparatus,
+    href: '../workbench/', link: 'Compare recordings', guide: 'pendulum', figure: apparatus,
   },
   {
     id: 'tilt', name: 'Static tilt', title: 'Measure a slope',
     description: 'Rest the phone on a level surface, then on the incline. Pocket Lab averages each set of accelerometer readings and finds the angle between the two gravity vectors.',
-    href: 'docs/tilt/', link: 'Set a reference', figure: tiltBench,
+    href: '../docs/tilt/', link: 'Set a reference', figure: tiltBench,
   },
   {
     id: 'power', name: 'Power meter', title: 'Track energy use',
     description: 'A 60 W load runs for one minute at full power. Move the cursor to see how much energy the ramps add to that first watt-hour.',
-    href: 'workbench/inspect/?example=power', link: 'Inspect full run', guide: 'power', figure: powerBench,
+    href: '../workbench/inspect/?example=power', link: 'Inspect full run', guide: 'power', figure: powerBench,
   },
   {
     id: 'gate', name: 'Timing gate', title: 'Time a passing object',
     description: 'Raise the voltage threshold to narrow the first pulse. Open the recording to find the entry and exit times for both passes.',
-    href: 'workbench/inspect/?example=gate', link: 'Inspect both pulses', guide: 'sensor-hub', figure: gateBench,
+    href: '../workbench/inspect/?example=gate', link: 'Inspect both pulses', guide: 'sensor-hub', figure: gateBench,
   },
 ];
 
@@ -71,19 +71,19 @@ export function home() {
   const links = experiments.map(e => `<a id="tab-${e.id}" href="#${e.id}" data-instrument="${e.id}">${e.name}</a>`).join('');
   const panels = experiments.map(e => `<section class="experiment-sheet" id="${e.id}" aria-labelledby="tab-${e.id}">
   <div class="sheet-copy"><h3>${e.title}</h3><p>${e.description}</p><div class="sheet-links"><a href="${e.href}">${e.link} ↗</a>
-    ${e.guide ? `<a href="docs/${e.guide}/">Field guide</a>` : '<a id="save-tilt" hidden>Save model JSON</a>'}</div></div>${e.figure()}</section>`).join('');
+    ${e.guide ? `<a href="../docs/${e.guide}/">Field guide</a>` : '<a id="save-tilt" hidden>Save model JSON</a>'}</div></div>${e.figure()}</section>`).join('');
   return `${showcase()}
   <section class="section instrument-library" id="experiment"><div class="section-title"><h2>Instrument bench</h2>
     <nav class="instrument-tabs" aria-label="Choose an experiment">${links}</nav></div>${panels}
   </section>
   <section class="section embed"><div><p class="eyebrow">React Native SDK</p><h2>Build your own instrument</h2>
     <p>Feed a sensor callback into the panel. Your report receives the original samples between the cursors, even when a long trace fills the screen.</p>
-    <a href="docs/custom-instruments/">Build a flow meter ↗</a></div>
+    <a href="../docs/custom-instruments/">Build a flow meter ↗</a></div>
     <figure class="code-window"><figcaption>FlowMeter.tsx</figcaption><pre><code>&lt;InstrumentPanel
   instrument={lab}
   runName=<span class="literal">"Pump test"</span>
   analysis={VolumeReport}
   threshold
 /&gt;</code></pre></figure></section>
-  <section class="section journal"><header class="section-title"><h2>Development journal</h2><a href="journal/">All entries</a></header>${postList('journal/')}</section>`;
+  <section class="section journal"><header class="section-title"><h2>Development journal</h2><a href="../journal/">All entries</a></header>${postList('../journal/')}</section>`;
 }

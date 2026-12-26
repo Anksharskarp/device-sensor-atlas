@@ -29,3 +29,18 @@
   --code-muted: #bcbdc1;
   --code-literal: #ffcf8b;
 }
+
+.studio {
+  color-scheme: dark;
+  --width: 100rem;
+  --gutter: clamp(1rem, 4.3vw, 4.75rem);
+  --paper: var(--atlas-graphite);
+  --surface: var(--atlas-panel);
+  --inset: #22252a;
+  --ink: var(--atlas-light);
+  --muted: var(--atlas-dim);
+  --line: var(--atlas-divider);
+  --accent: var(--atlas-amber);
+  --pad: clamp(1rem, 1.85vw, 2rem);
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}

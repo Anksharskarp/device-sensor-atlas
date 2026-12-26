@@ -2,16 +2,21 @@ import { Directory, File, Paths } from "expo-file-system";
 import { channelCsv, parseRun, serializeRun } from "@anksharskarp/sensor-atlas-core";
 import type { Run } from "@anksharskarp/sensor-atlas-core";
 
-function runDirectory() {
-  const dir = new Directory(Paths.document, "runs");
+function runDirectory(archived = false) {
+  const dir = new Directory(Paths.document, archived ? "archive" : "runs");
   dir.create({ idempotent: true });
   return dir;
 }
 
-export function savedRuns() {
-  return runDirectory().list()
+export function savedRuns(archived: boolean) {
+  return runDirectory(archived).list()
     .filter((entry): entry is File => entry instanceof File && entry.name.endsWith(".json"))
     .sort((a, b) => b.name.localeCompare(a.name));
+}
+
+export async function moveRun(file: File, archived: boolean) {
+  const destination = new File(runDirectory(archived), file.name);
+  await new File(file).move(destination, { overwrite: false });
 }
 
 export async function saveRun(run: Run) {

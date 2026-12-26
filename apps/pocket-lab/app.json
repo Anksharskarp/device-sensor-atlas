@@ -3,20 +3,43 @@
     "name": "Pocket Lab",
     "slug": "sensor-atlas-pocket-lab",
     "version": "0.1.0",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "plugins": [
       [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#101214",
+          "image": "./assets/foreground.png",
+          "imageWidth": 192
+        }
+      ],
+      [
         "expo-sensors",
         {
-          "motionPermission": "Allow Pocket Lab to measure acceleration, rotation, tilt and magnetic field."
+          "motionPermission": "Pocket Lab uses motion readings to measure acceleration, rotation, tilt and magnetic field during your experiments."
         }
       ]
     ],
     "ios": {
-      "bundleIdentifier": "org.sensoratlas.pocketlab"
+      "bundleIdentifier": "org.sensoratlas.pocketlab",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Pocket Lab connects to the probe or wattmeter address you enter to receive readings over your local network."
+      }
     },
     "android": {
-      "package": "org.sensoratlas.pocketlab"
+      "package": "org.sensoratlas.pocketlab",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/foreground.png",
+        "backgroundColor": "#101214"
+      },
+      "blockedPermissions": [
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     }
   }
 }

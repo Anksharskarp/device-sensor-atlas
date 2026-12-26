@@ -6,6 +6,7 @@ import { InstrumentPanel, useInstrumentRevision } from "@anksharskarp/sensor-atl
 import { connectGyroscope, type Axis } from "./gyroscope";
 
 import { SaveRun } from "./SavedRuns";
+import { SelectionReport } from "./SelectionReport";
 
 const channel = { quantity: "angularVelocity", unit: "rad/s", clock: "phone" };
 
@@ -44,7 +45,7 @@ export function GyroscopeScreen({ lab }: { lab: Instrument<Axis> }) {
   }, [lab]);
   return <View>
     {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-    <InstrumentPanel threshold analysis="period" instrument={lab} runName="Gyroscope" />
+    <InstrumentPanel threshold analysis={SelectionReport} instrument={lab} runName="Gyroscope" />
     <SaveRun run={lab.lastRun} />
   </View>;
 }

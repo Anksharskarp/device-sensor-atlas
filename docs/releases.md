@@ -26,17 +26,18 @@ CORE="$OUT/anksharskarp-sensor-atlas-core-$VERSION.tgz"
 NATIVE="$OUT/anksharskarp-sensor-atlas-react-native-$VERSION.tgz"
 tar -tzf "$CORE"
 tar -tzf "$NATIVE"
+npm run check:packages -- "$OUT"
 npm publish "$CORE" --access public --tag alpha --dry-run
 npm publish "$NATIVE" --access public --tag alpha --dry-run
 ```
 
-Install these exact archives together in a fresh Expo app with the peers listed in the manifests. Use absolute paths from that app. Reproduce the bundled pendulum result and resolve `@anksharskarp/sensor-atlas-core/websocket`. The [integration guide](integration.md) covers bare React Native and Expo setup. Record which environments you actually built or ran.
+Passing the release directory to `check:packages` checks both SHA-512 integrity values against `pack.json` before installing those exact bytes in the temporary consumers. It verifies the v1 schema export, both pendulum models, a linear fit and the WebSocket probe before bundling the app. The [integration guide](integration.md) covers bare React Native and Expo setup. Record which environments you actually built or ran.
 
-## First public npm release
+## Publish the npm candidate
 
 Use the variables from the rehearsal in the same shell. Confirm that the maintainer controls the `@anksharskarp` scope and can create or update **both** package names. Check the target registry with `npm config get registry` and the signed-in account with `npm whoami --registry=https://registry.npmjs.org/`. Inspect existing versions and dist-tags for each name. A missing package is expected on a first publication and says nothing about scope ownership.
 
-After William approves the candidate, publish the inspected archives in dependency order. These commands write to the public registry. Use the account’s interactive authentication for the initial manual release. [npm publish](https://docs.npmjs.com/cli/v11/commands/npm-publish/)
+After William approves the candidate, publish the inspected archives in dependency order. These commands write to the public registry. Use the account’s interactive authentication for a manual release. [npm publish](https://docs.npmjs.com/cli/v11/commands/npm-publish/)
 
 ```sh
 npm publish "$CORE" --registry=https://registry.npmjs.org/ --access public --tag alpha

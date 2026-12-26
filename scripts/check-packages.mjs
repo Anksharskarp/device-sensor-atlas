@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,13 +22,22 @@ try {
   const manifest = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
   const core = "@anksharskarp/sensor-atlas-core";
   const native = "@anksharskarp/sensor-atlas-react-native";
-  npm(root, "pack", "-w", core, "-w", native, "--pack-destination", consumer);
+  const release = process.argv[2];
+  const records = release ? JSON.parse(readFileSync(join(release, "pack.json"), "utf8")) : [];
+  if (!release) npm(root, "pack", "-w", core, "-w", native, "--pack-destination", consumer);
   const version = manifest.dependencies[core];
   assert.equal(manifest.dependencies[native], version, "Pocket Lab must pin both SDKs to the same version");
-  const tarballs = readdirSync(consumer);
+  const tarballs = readdirSync(release || consumer);
   for (const name of [core, native]) {
     const file = name.replace(/^@/, "").replace("/", "-") + "-" + version + ".tgz";
     if (!tarballs.includes(file)) throw new Error("Missing tarball for " + name);
+    if (release) {
+      const entry = records.find(item => item.name === name && item.version === version && item.filename === file);
+      const archive = readFileSync(join(release, file));
+      const integrity = "sha512-" + createHash("sha512").update(archive).digest("base64");
+      assert.equal(entry?.integrity, integrity, "Check pack.json and the archive for " + name);
+      writeFileSync(join(consumer, file), archive);
+    }
     manifest.dependencies[name] = "file:./" + file;
   }
   const nodeConsumer = join(scratch, "probe");
@@ -50,7 +60,7 @@ try {
   const workspace = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   manifest.devDependencies.typescript = workspace.devDependencies.typescript;
   writeFileSync(join(consumer, "package.json"), JSON.stringify(manifest));
-  for (const file of ["index.js", "App.tsx", "app.json", "tsconfig.json", "src"]) {
+  for (const file of ["index.js", "App.tsx", "app.json", "tsconfig.json", "src", "assets"]) {
     cpSync(join(app, file), join(consumer, file), { recursive: true });
   }
   npm(consumer, "install", "--prefer-offline", "--no-audit", "--no-fund");
@@ -59,6 +69,9 @@ try {
     const installed = join(consumer, "node_modules", name);
     const metadata = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
     assert.equal(metadata.name, name);
+    assert.equal(metadata.author, workspace.author);
+    assert.equal(metadata.publishConfig.access, "public");
+    assert.equal(metadata.publishConfig.tag, "alpha");
     assert.equal(metadata.version, version, metadata.name + " must match the Pocket Lab pin");
     if (metadata.name === native) {
       assert.equal(metadata.peerDependencies[core], version, "Native must pin the packed core version exactly");
@@ -69,7 +82,16 @@ try {
   execFileSync(process.execPath, ["--input-type=module", "--eval", `
     import assert from "node:assert/strict";
     import { bindSocket } from "@anksharskarp/sensor-atlas-core/websocket";
-    import { createInstrument, createPendulumRun, integrateInterval, measurePeriod, parseRun, serializeRun } from "@anksharskarp/sensor-atlas-core";
+    import schema from "@anksharskarp/sensor-atlas-core/schema/run-v1.json" with { type: "json" };
+    import {
+      analyzeInterval, createDampedPendulumRun, createInstrument, createPendulumRun,
+      integrateInterval, measurePeriod, parseRun, serializeRun,
+    } from "@anksharskarp/sensor-atlas-core";
+    assert.equal(schema.properties.version.const, 1);
+    const long = parseRun(serializeRun(createDampedPendulumRun({ length: 0.9 })));
+    assert.equal(measurePeriod(long.samples.angle, { segment: 0 }).periodSeconds.toFixed(3), "1.914");
+    const ramp = [0, 1, 2].map(t => ({ t, value: 2 * t + 3, segment: 0 }));
+    assert.deepEqual(analyzeInterval(ramp, 0, 0, 2).fit, { slope: 2, intercept: 3, rSquared: 1 });
     const run = parseRun(serializeRun(createPendulumRun()));
     const result = measurePeriod(run.samples.rotation, { segment: 0 });
     assert.equal(result.cycles, 9);

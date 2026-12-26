@@ -60,7 +60,7 @@ function update() {
 buttons.forEach((button, index) => button.onclick = () => {
   selected = signals[index];
   for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-  inspect.href = 'workbench/inspect/?example=motion&channel=' + selected.key;
+  inspect.href = '../workbench/inspect/?example=motion&channel=' + selected.key;
   draw();
 });
 play.disabled = false;

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import type { GestureResponderEvent } from "react-native";
 import Svg, { Circle, Line, Polyline } from "react-native-svg";
@@ -22,6 +22,7 @@ const inset = 4;
 
 export function TracePlot({ readings, segment, start, end, unit, cursors = [], onCursor }: TracePlotProps) {
   const [width, setWidth] = useState(1);
+  const gesture = useRef<{ x: number; y: number; direction?: "horizontal" | "vertical" }>({ x: 0, y: 0 });
   const points = useMemo(() => traceEnvelope(readings, segment, start, end, width), [readings, segment, start, end, width]);
   let min = points[0]?.value ?? 0;
   let max = min;
@@ -31,15 +32,22 @@ export function TracePlot({ readings, segment, start, end, unit, cursors = [], o
   }
   const x = (time: number) => inset + (time - start) / (end - start) * Math.max(1, width - 2 * inset);
   const y = (value: number) => max === min ? height / 2 : inset + (max - value) / (max - min) * (height - 2 * inset);
-  function touch(event: GestureResponderEvent) {
-    const fraction = (event.nativeEvent.locationX - inset) / Math.max(1, width - 2 * inset);
+  function touch({ nativeEvent }: GestureResponderEvent, released: boolean) {
+    const startPoint = gesture.current;
+    const dx = Math.abs(nativeEvent.pageX - startPoint.x);
+    const dy = Math.abs(nativeEvent.pageY - startPoint.y);
+    if (!startPoint.direction && Math.max(dx, dy) >= 6) startPoint.direction = dx > dy ? "horizontal" : "vertical";
+    if (startPoint.direction === "vertical" || (!released && !startPoint.direction)) return;
+    const fraction = (nativeEvent.locationX - inset) / Math.max(1, width - 2 * inset);
     onCursor?.(start + Math.max(0, Math.min(1, fraction)) * (end - start));
   }
   return (
     <View style={layout.scope}>
       <Text style={layout.scaleLabel}>{points.length ? min.toFixed(2) + " to " + max.toFixed(2) + " " + unit : "Waiting for samples"}</Text>
       <View onLayout={e => setWidth(Math.max(1, Math.floor(e.nativeEvent.layout.width)))}
-        onStartShouldSetResponder={() => !!onCursor} onResponderGrant={touch} onResponderMove={touch}>
+        onStartShouldSetResponder={() => !!onCursor}
+        onResponderGrant={({ nativeEvent }) => { gesture.current = { x: nativeEvent.pageX, y: nativeEvent.pageY }; }}
+        onResponderMove={event => touch(event, false)} onResponderRelease={event => touch(event, true)}>
         <View pointerEvents="none">
           <Svg width="100%" height={height}>
             {[0.25, 0.5, 0.75].map(fraction => <Line key={fraction} x1={width * fraction} x2={width * fraction}

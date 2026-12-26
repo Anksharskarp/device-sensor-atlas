@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert, BackHandler, Image, Linking, Pressable, StatusBar, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Line, Polyline } from "react-native-svg";
-import { createPendulumRun, measurePeriod } from "@anksharskarp/sensor-atlas-core";
-import { ActionButton, instrumentColors as c } from "@anksharskarp/sensor-atlas-react-native";
+import Svg, { Path } from "react-native-svg";
+import { SwingPreview, SwingScreen } from "./src/SwingScreen";
+import { instrumentColors as c } from "@anksharskarp/sensor-atlas-react-native";
 import { PendulumScreen } from "./src/PendulumScreen";
 import { createGyroscope, GyroscopeScreen } from "./src/GyroscopeScreen";
 import { createHub, sources } from "./src/hub";
@@ -12,64 +12,96 @@ import { TiltScreen } from "./src/TiltScreen";
 import { createPowerMeter, PowerScreen } from "./src/PowerScreen";
 import { ProbeScreen, type Probe } from "./src/ProbeScreen";
 import { SavedRuns } from "./src/SavedRuns";
+import { ManualScreen } from "./src/ManualScreen";
+import { emptyTable } from "./src/manual";
 
 const screens = {
-  home: "Pocket Lab", hub: "Sensor hub", model: "Pendulum timer", gyro: "Gyroscope", tilt: "Static tilt",
-  power: "Power meter", probe: "External probe", files: "Saved runs",
+  home: "Pocket Lab", swing: "Pendulum motion", hub: "Sensor hub", model: "Pendulum timer", gyro: "Gyroscope", tilt: "Static tilt",
+  power: "Power meter", probe: "External probe", manual: "Manual entry", files: "Saved runs",
 };
 type Screen = keyof typeof screens;
 const tools = [
-  ["hub", "Record acceleration, rotation and magnetic field together.", "XYZ"],
-  ["gyro", "Capture rotation on the x, y or z axis.", "rad/s"],
-  ["tilt", "Measure a slope against a reference surface.", "°"],
-  ["power", "Integrate readings from a wattmeter.", "Wh"],
-  ["probe", "Record a sensor in its own units.", "WS"],
-  ["files", "Reopen, import or share a recording.", "JSON"],
+  ["hub", "Acceleration, rotation and magnetic field", "M8 8h8v8H8zM4 4h16v16H4zM9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3"],
+  ["gyro", "Rotation about three axes", "M2 12a10 4 0 1 0 20 0 10 4 0 1 0-20 0M12 2a4 10 0 1 0 0 20 4 10 0 1 0 0-20"],
+  ["tilt", "Angle from a reference surface", "M21 19H3L19 5M10 13a9 9 0 0 1 2 6M17 11l4-3"],
+  ["power", "Power and energy over time", "M14 2 4 14h7l-1 8 10-13h-7z"],
+  ["probe", "Connect a WebSocket sensor", "M4 3v5m6-5v5M2 8h10v2a5 5 0 0 1-10 0zM7 15v2a4 4 0 0 0 8 0v-4a3 3 0 0 1 6 0v6"],
+  ["manual", "Build a table of readings", "M3 4h18v16H3zM3 10h18M3 15h18M10 4v16"],
+  ["model", "Replay a 1.200 s reference swing", "M12 6a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 6V2m-3 0h6m-3 12 4-4m2-2 2-2"],
 ] as const;
 
-const trace = createPendulumRun().samples.rotation;
-const result = measurePeriod(trace, { segment: 0 })!;
-const points = trace.map(s => (s.t * 30) + "," + (42 - s.value * 18)).join(" ");
+function Icon({ path, color = c.light, size = 22 }: { path: string; color?: string; size?: number }) {
+  return <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
+    <Path d={path} fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>;
+}
+
+function help(page: "privacy" | "support") {
+  const url = "https://anksharskarp.github.io/device-sensor-atlas/docs/" + page + "/";
+  Linking.openURL(url).catch(() => Alert.alert("Open this link in your browser", url));
+}
 
 function Catalog({ open }: { open: (screen: Screen) => void }) {
-  return <View style={{ gap: 18 }}>
-    <Pressable accessibilityRole="button" accessibilityLabel="Open the pendulum timer" onPress={() => open("model")}
-      style={({ pressed }) => [styles.feature, pressed && styles.pressed]}>
-      <Text style={styles.featureLabel}>GYROSCOPE MODEL</Text>
-      <Text style={styles.featureTitle}>{screens.model}</Text>
-      <Svg width="100%" height={84} viewBox="0 0 360 84" preserveAspectRatio="none" accessible={false}>
-        <Line x1={0} x2={360} y1={42} y2={42} stroke={c.grid}/>
-        <Polyline points={points} fill="none" stroke={c.signal} strokeWidth={2} />
-      </Svg>
-      <View style={styles.spread}><Text style={styles.featurePeriod}>{result.periodSeconds.toFixed(3)} s</Text>
-        <Text style={styles.featureLabel}>Open experiment</Text></View>
-    </Pressable>
-    <View style={styles.list}>{tools.map(([id, description, unit]) =>
-      <Pressable key={id} accessibilityRole="button" onPress={() => open(id)}
-        style={({ pressed }) => [styles.entry, pressed && styles.pressed]}>
-        <View style={styles.copy}><Text style={styles.name}>{screens[id]}</Text><Text style={styles.detail}>{description}</Text></View>
-        <Text style={styles.unit}>{unit}</Text>
-      </Pressable>)}</View>
-  </View>;
+  return <>
+    <SwingPreview open={() => open("swing")} />
+    <View>
+      <Text accessibilityRole="header" style={styles.heading}>Instruments</Text>
+      {tools.map(([id, description, path]) =>
+        <Pressable key={id} accessibilityRole="button" onPress={() => open(id)}
+          style={({ pressed }) => [styles.entry, pressed && styles.pressed]}>
+          <Icon path={path} />
+          <View style={styles.copy}><Text style={styles.name}>{screens[id]}</Text><Text style={styles.detail}>{description}</Text></View>
+          <Icon path="M9 5l7 7-7 7" size={17} color={c.dim} />
+        </Pressable>)}
+    </View>
+    <View style={styles.row}>
+      <Pressable accessibilityRole="link" onPress={() => help("privacy")} style={styles.link}><Text style={styles.detail}>Privacy policy</Text></Pressable>
+      <Pressable accessibilityRole="link" onPress={() => help("support")} style={styles.link}><Text style={styles.detail}>Help and support</Text></Pressable>
+    </View>
+  </>;
 }
 
 export default function App() {
   const [probe, setProbe] = useState<Probe>();
+  const [table, setTable] = useState(emptyTable);
   const [power] = useState(createPowerMeter);
   const [hub] = useState(() => createHub(sources));
   const [gyro] = useState(createGyroscope);
   const [screen, setScreen] = useState<Screen>("home");
-  return <SafeAreaProvider><SafeAreaView style={styles.page}>
-    <ScrollView key={screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={styles.spread}><Text style={styles.brand}>Sensor Atlas</Text>
-        {screen !== "home" && <ActionButton label="Instruments" onPress={() => setScreen("home")} />}</View>
-      <Text accessibilityRole="header" style={styles.title}>{screens[screen]}</Text>
-      {screen === "home" && <Catalog open={setScreen} />}
+  const home = screen === "home";
+  useEffect(() => {
+    if (home) return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      setScreen("home");
+      return true;
+    });
+    return () => back.remove();
+  }, [home]);
+  return <SafeAreaProvider><SafeAreaView style={[styles.page, home && { backgroundColor: c.graphite }]}>
+    <StatusBar barStyle={home ? "light-content" : "dark-content"} />
+    <ScrollView key={screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <View style={styles.row}>
+        {home ? <View style={styles.link}>
+          <Image source={require("./assets/foreground.png")} style={styles.mark} />
+          <Text style={styles.brand}>Sensor Atlas</Text>
+        </View> : <Pressable accessibilityRole="button" onPress={() => setScreen("home")} style={styles.link}>
+          <Icon path="M20 12H4m7-7-7 7 7 7" color={c.ink} size={19} />
+          <Text style={styles.nav}>Instruments</Text>
+        </Pressable>}
+        {screen !== "files" && <Pressable accessibilityRole="button" onPress={() => setScreen("files")} style={styles.link}>
+          <Icon path="M3 6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2z" color={home ? c.light : c.ink} size={19} />
+          <Text style={[styles.nav, home && { color: c.light }]}>Saved runs</Text>
+        </Pressable>}
+      </View>
+      <Text accessibilityRole="header" style={[styles.title, home && { color: c.light }]}>{screens[screen]}</Text>
+      {home && <Catalog open={setScreen} />}
+      {screen === "swing" && <SwingScreen />}
       {screen === "hub" && <HubScreen lab={hub} />}
       {screen === "gyro" && <GyroscopeScreen lab={gyro} />}
       {screen === "tilt" && <TiltScreen />}
       {screen === "power" && <PowerScreen lab={power} />}
       {screen === "probe" && <ProbeScreen probe={probe} setProbe={setProbe} />}
+      {screen === "manual" && <ManualScreen table={table} setTable={setTable} />}
       {screen === "files" && <SavedRuns />}
       {screen === "model" && <PendulumScreen />}
     </ScrollView>
@@ -78,20 +110,18 @@ export default function App() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: c.canvas },
-  content: { width: "100%", maxWidth: 760, alignSelf: "center", padding: 20, gap: 18 },
-  spread: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  brand: { color: c.secondary, fontSize: 16, fontWeight: "600" },
-  title: { fontSize: 40, fontWeight: "600", letterSpacing: -1.6, color: c.ink },
-  feature: { padding: 20, borderRadius: 18, gap: 10, backgroundColor: c.field },
-  featureLabel: { color: c.scale, fontSize: 14, letterSpacing: 0.35 },
-  featureTitle: { color: c.onField, fontSize: 29, fontWeight: "600", letterSpacing: -1 },
-  featurePeriod: { color: c.signal, fontSize: 23, fontVariant: ["tabular-nums"] },
-  list: { backgroundColor: c.paper, borderRadius: 16, overflow: "hidden" },
-  entry: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 16, gap: 12,
-    borderBottomColor: c.rule, borderBottomWidth: StyleSheet.hairlineWidth },
+  content: { width: "100%", maxWidth: 700, alignSelf: "center", paddingHorizontal: 20, paddingTop: 6, paddingBottom: 26, gap: 16 },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 12 },
+  link: { flexDirection: "row", alignItems: "center", minHeight: 44, gap: 7 },
+  mark: { width: 50, height: 50, margin: -11 },
+  brand: { color: c.light, fontSize: 18, fontWeight: "600", letterSpacing: -0.6 },
+  nav: { fontSize: 15, fontWeight: "500", color: c.ink },
+  title: { fontSize: 36, fontWeight: "600", letterSpacing: -1.4, color: c.ink },
+  heading: { fontSize: 19, fontWeight: "600", color: c.light, paddingVertical: 6, letterSpacing: -0.5 },
+  entry: { flexDirection: "row", alignItems: "center", paddingVertical: 12, gap: 15,
+    borderBottomColor: c.divider, borderBottomWidth: StyleSheet.hairlineWidth },
   copy: { flex: 1, gap: 3 },
-  name: { color: c.ink, fontSize: 18, fontWeight: "600" },
-  detail: { color: c.secondary, fontSize: 15, lineHeight: 21 },
-  unit: { color: c.secondary, fontSize: 14, fontWeight: "600" },
-  pressed: { opacity: 0.75 },
+  name: { color: c.light, fontSize: 17, fontWeight: "500" },
+  detail: { color: c.dim, fontSize: 14, lineHeight: 19 },
+  pressed: { opacity: 0.7 },
 });

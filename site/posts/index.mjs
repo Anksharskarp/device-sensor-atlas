@@ -1,5 +1,11 @@
 export const posts = [
   {
+    slug: 'aligning-two-runs',
+    title: 'Comparing a release at two different times',
+    description: 'Two markers put a pair of traces on one graph while preserving both source clocks.',
+    date: '2026-12-26',
+  },
+  {
     slug: 'timing-a-pass',
     title: 'How long did the gate stay open?',
     description: 'Four unevenly spaced samples give two crossing times and a test for interrupted runs.',

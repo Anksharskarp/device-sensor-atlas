@@ -1,5 +1,5 @@
 // A cursor time is meaningful only within its source clock and segment.
-function exact(samples, target) {
+export function exact(samples, target) {
   let low = 0, high = samples.length;
   while (low < high) {
     const mid = Math.floor((low + high) / 2);

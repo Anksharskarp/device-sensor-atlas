@@ -6,12 +6,40 @@ Pocket Lab is the Expo app in [apps/pocket-lab](../apps/pocket-lab). The SDK CI 
 
 1. Review [app.json](../apps/pocket-lab/app.json) with William. Both platform identifiers currently read `org.sensoratlas.pocketlab`. Verify ownership and the intended Expo, Apple and Google accounts before registering the identifiers or creating store records. Choose a user-facing app version and unique iOS build number and Android version code.
 2. Start from a clean candidate commit. Run `npm ci`, `npm run build` and `npm run check:packages` at the repository root. Record the source commit, SDK versions and Expo version. Inspect the requested permissions, motion explanation and file sharing behavior. Prepare the store descriptions, support contact, privacy disclosures and screenshots from the actual app.
-3. From `apps/pocket-lab`, link the approved EAS project using the EAS CLI and run `eas build:configure`. Review the generated app configuration and `eas.json` in a pull request. Define a `preview` profile for internal distribution and a `production` profile for stores. Keep signing and submission keys in the platform credential services. [EAS project setup](https://docs.expo.dev/build/setup/)
-4. Confirm the remote builder installs the root lockfile and builds both SDK workspaces before Metro resolves their `dist` exports. An app `postinstall` that runs the root build is one option for this monorepo. Exercise it in a fresh checkout with generated directories absent. Record the EAS CLI version and build IDs. [EAS monorepo builds](https://docs.expo.dev/build-reference/build-with-monorepos/)
+3. From `apps/pocket-lab`, run `npx expo install --check`. Link the approved project with `eas init` and review the resulting project ID before committing. [eas.json](../apps/pocket-lab/eas.json) uses internal distribution for preview and store distribution with automatic build increments for production. Check the remote build numbers before the first store build. Keep signing and submission keys in the platform credential services. [EAS project setup](https://docs.expo.dev/build/setup/) · [Remote versioning](https://docs.expo.dev/build-reference/app-versions/)
+4. The [app manifest](../apps/pocket-lab/package.json) runs `eas-build-post-install` to compile both SDKs before Metro resolves their `dist` exports. Rehearse with `npm ci` followed by `npm run eas-build-post-install -w pocket-lab` at the root of a fresh checkout. Verify the hook in the build log and record the EAS CLI version and build IDs. [EAS monorepo builds](https://docs.expo.dev/build-reference/build-with-monorepos/) · [Build hooks](https://docs.expo.dev/build-reference/npm-hooks/)
+
+## Store listing
+
+| Field | Candidate |
+| --- | --- |
+| Name | Pocket Lab |
+| Subtitle | Record and compare motion |
+| Short description | Record sensors, replay experiments and inspect individual measurements. |
+| Category | Education |
+| Support | [Pocket Lab support](https://anksharskarp.github.io/device-sensor-atlas/docs/support/) |
+| Privacy | [Pocket Lab privacy policy](https://anksharskarp.github.io/device-sensor-atlas/docs/privacy/) |
+
+**Description**
+
+Change the length of a simulated pendulum and watch the angle and rotation traces move together. Measure the period, then repeat the experiment with your phone's gyroscope.
+
+Record acceleration, rotation and magnetic field together on supported devices. Enter readings by hand or connect a compatible WebSocket probe. Use two cursors to inspect individual samples, time a pulse, fit a line or calculate energy from a wattmeter.
+
+Save runs on the device, find them by name or unit, and share a complete session as JSON or one channel as CSV. The built-in experiments work offline without an account.
+
+**Reviewer walkthrough**
+
+Open **Pendulum motion**, play the simulation and increase the length twice. Expect a period near 1.914 s. Save it, open **Saved runs**, select the run and tap **Data table**. In **Power meter**, inspect the example with the full interval for 1.250 Wh. No account or external hardware is needed for these steps.
+
+**Assets and disclosures**
+
+- Use the [opaque iOS icon](../apps/pocket-lab/assets/icon.png) and [adaptive foreground](../apps/pocket-lab/assets/foreground.png) on the configured dark background. Capture the catalog, playback, cursors and table on a clean installation. Use original screenshots with sample data. Prepare a 512 × 512 Play icon and 1024 × 500 feature graphic. [Apple screenshot sizes](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Google Play preview assets](https://support.google.com/googleplay/android-developer/answer/9866151)
+- Verify both public links from inside the app. Confirm the developer name, support contact and privacy contact in the store account. Check the final binary and its SDKs against the [privacy policy](privacy.md) before completing the store forms. Include file imports, user-directed sharing, local network access and any future telemetry in the review. [Apple review guidelines](https://developer.apple.com/app-store/review/guidelines/) · [Google Play user data policy](https://support.google.com/googleplay/android-developer/answer/10144311)
 
 ## Put a preview on phones
 
-Once the profiles exist, run the following from the app directory under the approved Expo account. Internal Android distribution can produce an installable APK. For iOS ad hoc distribution, register the test devices and use a provisioning profile that includes them. Share the build link with the test group. [EAS internal distribution](https://docs.expo.dev/build/internal-distribution/)
+Run the following from the app directory under the approved Expo account. The Android preview produces an APK. For iOS ad hoc distribution, register the test devices and use a provisioning profile that includes them. Share the build link with the test group. [EAS internal distribution](https://docs.expo.dev/build/internal-distribution/)
 
 ```sh
 eas build --platform android --profile preview

@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "build": "npm run build -w @anksharskarp/sensor-atlas-core && npm run build -w @anksharskarp/sensor-atlas-react-native",
-    "test": "npm run build -w @anksharskarp/sensor-atlas-core && node --test packages/core/test/*.test.mjs apps/pocket-lab/test/*.test.mjs",
+    "test": "npm run build -w @anksharskarp/sensor-atlas-core && node --test packages/core/test/*.test.mjs apps/pocket-lab/test/*.test.mjs site/test/*.test.mjs",
     "site": "npm run build -w @anksharskarp/sensor-atlas-core && node site/build.mjs",
     "check:packages": "node scripts/check-packages.mjs",
     "meter:example": "node examples/power-meter.mjs"
