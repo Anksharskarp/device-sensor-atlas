@@ -12,10 +12,12 @@ import { TiltScreen } from "./src/TiltScreen";
 import { createPowerMeter, PowerScreen } from "./src/PowerScreen";
 import { ProbeScreen, type Probe } from "./src/ProbeScreen";
 import { SavedRuns } from "./src/SavedRuns";
+import { ManualScreen } from "./src/ManualScreen";
+import { emptyTable } from "./src/manual";
 
 const screens = {
   home: "Pocket Lab", hub: "Sensor hub", model: "Pendulum timer", gyro: "Gyroscope", tilt: "Static tilt",
-  power: "Power meter", probe: "External probe", files: "Saved runs",
+  power: "Power meter", probe: "External probe", manual: "Manual entry", files: "Saved runs",
 };
 type Screen = keyof typeof screens;
 const tools = [
@@ -24,7 +26,7 @@ const tools = [
   ["tilt", "Measure a slope against a reference surface.", "°"],
   ["power", "Integrate readings from a wattmeter.", "Wh"],
   ["probe", "Record a sensor in its own units.", "WS"],
-  ["files", "Reopen, import or share a recording.", "JSON"],
+  ["manual", "Enter a table of times and readings.", "t, y"],
 ] as const;
 
 const trace = createPendulumRun().samples.rotation;
@@ -55,14 +57,16 @@ function Catalog({ open }: { open: (screen: Screen) => void }) {
 
 export default function App() {
   const [probe, setProbe] = useState<Probe>();
+  const [table, setTable] = useState(emptyTable);
   const [power] = useState(createPowerMeter);
   const [hub] = useState(() => createHub(sources));
   const [gyro] = useState(createGyroscope);
   const [screen, setScreen] = useState<Screen>("home");
   return <SafeAreaProvider><SafeAreaView style={styles.page}>
-    <ScrollView key={screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView key={screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={styles.spread}><Text style={styles.brand}>Sensor Atlas</Text>
-        {screen !== "home" && <ActionButton label="Instruments" onPress={() => setScreen("home")} />}</View>
+        {screen === "home" ? <ActionButton label={screens.files} onPress={() => setScreen("files")} />
+          : <ActionButton label="Instruments" onPress={() => setScreen("home")} />}</View>
       <Text accessibilityRole="header" style={styles.title}>{screens[screen]}</Text>
       {screen === "home" && <Catalog open={setScreen} />}
       {screen === "hub" && <HubScreen lab={hub} />}
@@ -70,6 +74,7 @@ export default function App() {
       {screen === "tilt" && <TiltScreen />}
       {screen === "power" && <PowerScreen lab={power} />}
       {screen === "probe" && <ProbeScreen probe={probe} setProbe={setProbe} />}
+      {screen === "manual" && <ManualScreen table={table} setTable={setTable} />}
       {screen === "files" && <SavedRuns />}
       {screen === "model" && <PendulumScreen />}
     </ScrollView>
@@ -79,7 +84,7 @@ export default function App() {
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: c.canvas },
   content: { width: "100%", maxWidth: 760, alignSelf: "center", padding: 20, gap: 18 },
-  spread: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  spread: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 },
   brand: { color: c.secondary, fontSize: 16, fontWeight: "600" },
   title: { fontSize: 40, fontWeight: "600", letterSpacing: -1.6, color: c.ink },
   feature: { padding: 20, borderRadius: 18, gap: 10, backgroundColor: c.field },
