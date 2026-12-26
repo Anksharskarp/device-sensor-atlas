@@ -10,15 +10,19 @@ In the opening simulation, save the 80 cm run and increase the length to 1.20 m.
 
 ## Install the SDK
 
-Add the two alpha packages to a React Native app with React 19.3 and React Native 0.88.2.
+Add the two published alpha packages to a React Native app with React 19.3 and React Native 0.88.2.
 
 ```sh
 npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.2 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.2 react-native-svg@15.16.0
 ```
 
+This checkout prepares `0.1.0-alpha.3` with the adjustable model, interval statistics and table inspector. [Install the candidate from local archives](docs/integration.md#install-from-a-checkout) to use those features before publication.
+
 For Node.js, install [core](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-core) alone. The [React Native package](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-react-native) adds the instrument panel and recording inspector. See [installation and sources](docs/integration.md) for Expo setup and a first measurement.
 
 ## Run Pocket Lab
+
+![Pocket Lab on the iPhone simulator showing the instruments, the moving pendulum and a saved run](docs/images/pocket-lab.png)
 
 Use Node.js 24 and npm. From the repository root:
 
@@ -28,13 +32,19 @@ npm run build
 npm start -w pocket-lab
 ```
 
-Open the app in an Expo SDK 58 development build or a matching Expo Go client. Choose **Pendulum timer** to open the bundled model. Place cursor A at the first positive peak and B at the last. The ten cycles span 12 seconds, giving an average period of 1.2 seconds. Use **Previous sample** and **Next sample** to place a cursor precisely.
+Open the app in an Expo SDK 58 development build or a matching Expo Go client. Choose **Pendulum motion** to change length, release angle and damping while comparing angle and angular velocity. Save two different lengths and open either in **Saved runs**.
+
+Choose **Pendulum timer** to open the reference recording. Place cursor A at the first positive peak and B at the last. The ten cycles span 12 seconds, giving an average period of 1.2 seconds. Use **Previous sample** and **Next sample** to place a cursor precisely.
 
 Choose **Replay and collect** to feed the same samples through the live panel at their original pace. For a phone reading, choose **Gyroscope**, grant motion access and select an axis.
 
 For a hands-free start, choose **Set threshold trigger**, enter a level in rad/s and arm a rising or falling crossing. **Inspect last run** reports the mean period and cycle range between the cursors.
 
-After collection, name the run and tap **Save run**. In **Saved runs**, search by name, channel, quantity or unit. Open a recording to inspect it, share its JSON, export a channel as CSV or move it to **Archived**. A teammate can use **Import session JSON** to reopen the original readings.
+After collection, name the run and tap **Save run**. In **Saved runs**, search by name, channel, quantity or unit. Open a recording to inspect it, share its JSON, export a channel as CSV or move it to **Archived**. A teammate can use **Import session JSON** to reopen the original readings. From **Archived**, restore a run or confirm permanent deletion.
+
+Move the cursors to select an interval. Tap **Zoom to A–B** to expand it, or **Data table** to read the exact values. Select **Statistics and fit** for a slope, sample standard deviation and RMS.
+
+[Help and support](docs/support.md) · [Privacy policy](docs/privacy.md)
 
 | Experiment | Source | Result |
 | --- | --- | --- |

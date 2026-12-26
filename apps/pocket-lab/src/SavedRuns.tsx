@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, BackHandler, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { getDocumentAsync } from "expo-document-picker";
 import { shareAsync } from "expo-sharing";
 import { File } from "expo-file-system";
@@ -35,7 +35,7 @@ export function SaveRun({ run, editName = true }: { run?: Run; editName?: boolea
       <TextInput style={styles.input} accessibilityLabel="Run name" value={name} editable={!saving}
         onChangeText={text => setEdit({ run, name: text })} />
     </>}
-    <ActionButton label={saving ? "Saving…" : "Save run"} disabled={disabled} onPress={save} />
+    <ActionButton primary label={saving ? "Saving…" : saved ? "Saved" : "Save run"} disabled={disabled} onPress={save} />
     {saved && <Text accessibilityLiveRegion="polite">Saved on this device.</Text>}
     {error && <Text accessibilityRole="alert">{error}</Text>}
   </View>;
@@ -51,6 +51,14 @@ export function SavedRuns() {
   const [opened, setOpened] = useState<{ run: Run; file: File }>();
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
+  useEffect(() => {
+    if (!opened) return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!pending.current) { setOpened(undefined); setError(""); }
+      return true;
+    });
+    return () => back.remove();
+  }, [opened]);
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -120,6 +128,17 @@ export function SavedRuns() {
       setOpened(undefined);
     });
   }
+  function remove() {
+    if (!opened || !archived) return;
+    Alert.alert("Delete this run permanently?", opened.run.name + " will be removed from this device. Shared copies will stay where you sent them.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: () => perform(async () => {
+        await opened.file.delete();
+        setEntries(previous => previous.filter(entry => entry.file !== opened.file));
+        setOpened(undefined);
+      }) },
+    ]);
+  }
   function share(key?: string) {
     if (!opened) return;
     perform(async () => {
@@ -139,6 +158,7 @@ export function SavedRuns() {
     {Object.keys(opened.run.channels).map(key =>
       <ActionButton key={key} label={"Share " + key + " CSV"} disabled={busy} onPress={() => share(key)} />)}
     <ActionButton label={archived ? "Restore run" : "Archive run"} disabled={busy} onPress={move} />
+    {archived && <ActionButton label="Delete permanently" disabled={busy} onPress={remove} />}
     {error ? <Text accessibilityRole="alert">{error}</Text> : null}
   </View>;
   const results = findRuns(entries, query, sort);

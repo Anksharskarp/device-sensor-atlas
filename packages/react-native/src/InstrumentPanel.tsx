@@ -21,7 +21,7 @@ export function CaptureControls<K extends string>({ instrument, runName, duratio
 }) {
   useInstrumentRevision(instrument);
   if (instrument.armed) return <Button label="Disarm" onPress={() => instrument.disarm()} />;
-  return <Button label={instrument.collecting ? "Stop" : "Collect"} selected={instrument.collecting}
+  return <Button primary label={instrument.collecting ? "Stop" : "Collect"} selected={instrument.collecting}
     onPress={() => instrument.collecting ? instrument.stop() : instrument.start(runName, durationSeconds)} />;
 }
 

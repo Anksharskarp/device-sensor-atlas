@@ -11,4 +11,11 @@ export const instrumentColors = {
   grid: "#404743",
   signal: "#ffd079",
   onSignal: "#24201a",
+  graphite: "#0c0d0f",
+  panel: "#15171a",
+  divider: "#2d3035",
+  light: "#f4f5f6",
+  dim: "#a3a9b2",
+  amber: "#ffb54e",
+  blue: "#80d4ff",
 } as const;

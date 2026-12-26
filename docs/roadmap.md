@@ -8,7 +8,7 @@ Both SDKs are [available on npm](integration.md#install-from-npm) at `0.1.0-alph
 
 The [irregular flow fixture and hand calculation](custom-instruments.md#reproduce-an-interrupted-flow-reading) exercise a custom volume report with a ten-second gap. The reproducible result is 0.600 L over nine covered seconds.
 
-Signed phone builds and hardware performance measurements remain open. The [original brief](../sensor-atlas-plan.md) sets the long-term targets. Track implementation in [GitHub Issues](https://github.com/Anksharskarp/device-sensor-atlas/issues) and link a merged change or a benchmark before marking a target complete.
+The `0.1.0-alpha.3` candidate adds the adjustable pendulum model, interval statistics and a native table with sample selection and zoom. Pocket Lab ran on the iOS 27.2 simulator and an Android emulator with simulated sensor input. The preview and production profiles are in [the mobile guide](pocket-lab-distribution.md). Signed phone builds and hardware performance measurements remain open. The [original brief](../sensor-atlas-plan.md) sets the long-term targets. Track implementation in [GitHub Issues](https://github.com/Anksharskarp/device-sensor-atlas/issues) and link a merged change or a benchmark before marking a target complete.
 
 ## Public alpha follow-up
 

@@ -67,7 +67,7 @@ export function ManualScreen({ table, setTable }: {
       ])} />
     </View>
     {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-    <ActionButton label="Inspect table" onPress={inspect} />
+    <ActionButton primary label="Inspect table" onPress={inspect} />
   </View>;
 }
 
