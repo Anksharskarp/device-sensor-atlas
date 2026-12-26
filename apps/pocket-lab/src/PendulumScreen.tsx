@@ -3,6 +3,7 @@ import { AppState, View } from "react-native";
 import { createInstrument, createPendulumRun, createReplay } from "@anksharskarp/sensor-atlas-core";
 import { ActionButton, InstrumentPanel, RunInspector, useInstrumentRevision } from "@anksharskarp/sensor-atlas-react-native";
 import { SaveRun } from "./SavedRuns";
+import { SelectionReport } from "./SelectionReport";
 
 export function PendulumScreen() {
   const [model] = useState(createPendulumRun);
@@ -42,7 +43,8 @@ export function PendulumScreen() {
   return <View style={{ gap: 8 }}>
     <ActionButton label={playing ? "End replay" : "Replay and collect"} onPress={playing ? () => setPlaying(false) : play} />
     {live && !playing && <ActionButton label="Inspect original model" onPress={() => setLive(false)} />}
-    {live ? <InstrumentPanel analysis="period" instrument={lab} runName="Pendulum replay" /> : <RunInspector analysis="period" run={model} />}
+    {live ? <InstrumentPanel analysis={SelectionReport} instrument={lab} runName="Pendulum replay" />
+      : <RunInspector analysis={SelectionReport} run={model} />}
     <SaveRun run={live ? lab.lastRun : model} />
   </View>;
 }

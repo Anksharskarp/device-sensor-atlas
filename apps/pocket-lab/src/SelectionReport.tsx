@@ -1,14 +1,38 @@
-import { useState } from "react";
-import { GateReport } from "./GateReport";
+import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
+import { analyzeInterval } from "@anksharskarp/sensor-atlas-core";
 import { ActionButton, IntegralReport, PeriodReport, type SelectionProps } from "@anksharskarp/sensor-atlas-react-native";
+import { GateReport } from "./GateReport";
 import { measureEnergy } from "./instruments/power";
 
+const reports = { Summary, "Statistics and fit": Statistics, "Timing gate": GateReport };
+
 export function SelectionReport(props: SelectionProps) {
-  const [gate, show] = useState(false);
+  const [report, show] = useState<keyof typeof reports>("Summary");
+  const Report = reports[report];
   return <View style={{ gap: 8 }}>
-    <ActionButton label={gate ? "Return to summary" : "Timing gate"} onPress={() => show(!gate)} />
-    {gate ? <GateReport {...props} /> : <Summary {...props} />}
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      {(Object.keys(reports) as (keyof typeof reports)[]).map(name =>
+        <ActionButton key={name} label={name} selected={report === name} onPress={() => show(name)} />)}
+    </View>
+    <Report {...props} />
+  </View>;
+}
+
+function Statistics({ readings, a, b, channel: { unit } }: SelectionProps) {
+  const result = useMemo(() => analyzeInterval(readings, a.segment, a.t, b.t), [readings, a, b]);
+  if (!result) return <Text>No samples between the cursors.</Text>;
+  const { rms, standardDeviation, fit } = result;
+  const format = (value: number) => Number(value.toPrecision(6));
+  return <View style={{ gap: 6 }}>
+    <Text>Root mean square {format(rms)} {unit}</Text>
+    {standardDeviation !== null && <Text>Sample standard deviation {format(standardDeviation)} {unit}</Text>}
+    <Text accessibilityRole="header">Linear fit against source time</Text>
+    {fit ? <>
+      <Text style={{ fontSize: 25, fontVariant: ["tabular-nums"] }}>Slope {format(fit.slope)} {unit} per second</Text>
+      <Text>Intercept at 0 s {format(fit.intercept)} {unit}</Text>
+      <Text>{fit.rSquared === null ? "R² is undefined for a constant signal." : "R² " + format(fit.rSquared)}</Text>
+    </> : <Text>{readings.length < 2 ? "Select two distinct sample times." : "The fit is outside the numeric range."}</Text>}
   </View>;
 }
 
