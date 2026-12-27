@@ -108,6 +108,7 @@ export function studio() {
     <p>Phone motion, USB, Bluetooth UART, WebSocket or manual entry.</p>
     <h3>Simulations</h3><div class="model-list">${[
       ['swing','Pendulum motion','Adjustable length, angle and damping'],
+      ['generator','Signal generator','Sine, triangle and square waves'],
       ['motion','Phone roll','Acceleration, rotation and magnetic field'],
       ['power','Load cycle','Power and energy'],
       ['gate','Light gate','Pulse duration and threshold'],

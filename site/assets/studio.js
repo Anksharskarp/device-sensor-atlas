@@ -1,5 +1,5 @@
 import {
-  channelCsv, createInstrument, createPendulumRun, parseRun, serializeRun,
+  channelCsv, createInstrument, createPendulumRun, createSignalRun, createReplay, parseRun, serializeRun,
   createDampedPendulumRun as swing, pendulumDefaults as defaults,
 } from './core/index.js';
 import { bindSocket } from './core/websocket.js';
@@ -374,7 +374,7 @@ get('toggle-settings').onclick = event => {
 };
 
 const capture = connectCapture(get('capture-dialog'), {
-  createInstrument, bindSocket,
+  createInstrument, createSignalRun, createReplay, bindSocket,
   onStart(key) {
     savedBeforeCapture = { entry, dirty, key };
     loading++;
@@ -386,11 +386,11 @@ const capture = connectCapture(get('capture-dialog'), {
     open({ run, key: savedBeforeCapture.key, source: 'Live preview' });
     status(message);
   },
-  onFinish(run, message) {
+  onFinish(run, message, source = 'Manual entry') {
     const before = savedBeforeCapture;
     savedBeforeCapture = null;
     setLive(false);
-    open(run ? { run, key: run.trigger?.channel ?? before.key, segment: run.trigger?.segment, source: message === 'Manual entry' ? message : 'Recording' } : before.entry);
+    open(run ? { run, key: run.trigger?.channel ?? before.key, segment: run.trigger?.segment, source } : before.entry);
     dirty = run ? true : before.dirty;
     status(message);
   },
@@ -418,6 +418,7 @@ for (const button of all('[data-model]')) button.onclick = async () => {
   if (!discard()) return;
   const model = button.dataset.model;
   get('models').close();
+  if (model === 'generator') return capture.open('generator');
   if (model === 'swing') return showSwing(defaults);
   const ticket = ++loading;
   try {

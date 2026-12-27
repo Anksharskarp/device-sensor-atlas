@@ -147,7 +147,21 @@ export function captureStream(lab, { name, trigger, durationSeconds, motion, soc
   return finish;
 }
 
-export function connectCapture(dialog, { createInstrument, bindSocket, onStart, onUpdate, onFinish }) {
+export function signalSource(replay) {
+  let timer;
+  return {
+    start(sample, invalid, finish) {
+      const origin = performance.now();
+      timer = setInterval(() => {
+        for (const reading of replay.takeUntil((performance.now() - origin) / 1000)) sample(reading);
+        if (replay.done) finish('Simulation complete');
+      }, 20);
+    },
+    async close() { clearInterval(timer); },
+  };
+}
+
+export function connectCapture(dialog, { createInstrument, createSignalRun, createReplay, bindSocket, onStart, onUpdate, onFinish }) {
   const form = dialog.querySelector('form');
   const fields = form.elements;
   const error = form.querySelector('[role="alert"]');
@@ -160,12 +174,12 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
     const live = source !== 'manual';
     const trigger = live && !!fields.edge.value;
     const uart = source === 'serial' || source === 'bluetooth';
-    const show = { [source]: true, live, uart, hardware: uart || source === 'probe', scalar: source !== 'motion', trigger, axis: trigger && source === 'motion' };
+    const show = { [source]: true, live, uart, hardware: uart || source === 'probe', scalar: source !== 'motion' && source !== 'generator', trigger, axis: trigger && source === 'motion' };
     for (const block of form.querySelectorAll('[data-show]')) {
       block.hidden = !show[block.dataset.show];
       for (const field of block.querySelectorAll('input, select, textarea')) field.disabled = block.hidden;
     }
-    const unit = source === 'motion' ? motionChannels[fields.axis.value].unit : fields.unit.value.trim();
+    const unit = source === 'generator' ? 'V' : source === 'motion' ? motionChannels[fields.axis.value].unit : fields.unit.value.trim();
     form.querySelector('[data-level]').textContent = unit ? 'Level (' + unit + ')' : 'Level';
     fields.runName.placeholder = fields.source.selectedOptions[0].textContent;
     submit.textContent = !live ? 'Open readings' : trigger ? 'Arm trigger' : 'Start recording';
@@ -188,10 +202,10 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
     if (finish || submit.disabled) return;
     const ticket = ++request;
     const source = fields.source.value;
-    const name = fields.runName.value.trim() || fields.runName.placeholder;
-    const quantity = fields.quantity.value.trim();
+    let name = fields.runName.value.trim() || fields.runName.placeholder;
+    const quantity = source === 'generator' ? 'voltage' : fields.quantity.value.trim();
     const clock = source === 'manual' ? 'manual' : fields.clock.value.trim();
-    const channels = source === 'motion' ? motionChannels : { [quantity]: { quantity, clock, unit: fields.unit.value.trim() } };
+    let channels = source === 'motion' ? motionChannels : { [quantity]: { quantity, clock, unit: fields.unit.value.trim() } };
     const durationSeconds = fields.duration.value ? fields.duration.valueAsNumber : undefined;
     const trigger = fields.edge.value ? {
       channel: source === 'motion' ? fields.axis.value : quantity, edge: fields.edge.value,
@@ -202,7 +216,13 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
     let manual;
     error.textContent = '';
     try {
-      if (source === 'manual') {
+      if (source === 'generator') {
+        const model = createSignalRun({ shape: fields.shape.value, frequency: fields.frequency.valueAsNumber,
+          amplitude: fields.amplitude.valueAsNumber, offset: fields.offset.valueAsNumber });
+        name = fields.runName.value.trim() || model.name;
+        channels = model.channels;
+        port = signalSource(createReplay(model.samples.voltage, 0));
+      } else if (source === 'manual') {
         manual = { version: 1, name, channels, samples: { [quantity]: manualReadings(fields.readings.value) } };
       } else if (source === 'serial' || source === 'bluetooth') {
         submit.disabled = true;
@@ -242,13 +262,14 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
       name, durationSeconds, trigger, motion: window, socket, port, bindSocket, onUpdate,
       onFinish(run, status) {
         finish = undefined;
-        onFinish(run, status);
+        onFinish(run, status, source === 'generator' ? 'Simulation' : 'Recording');
       },
     });
   };
   return {
-    open() {
+    open(source) {
       if (finish) return;
+      if (source) fields.source.value = source;
       request++;
       submit.disabled = false;
       configure();

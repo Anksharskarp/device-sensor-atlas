@@ -16,7 +16,7 @@ Add the two published alpha packages to a React Native app with React 19.3 and R
 npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.2 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.2 react-native-svg@15.16.0
 ```
 
-This checkout prepares `0.1.0-alpha.3` with the adjustable model, interval statistics and table inspector. [Install the candidate from local archives](docs/integration.md#install-from-a-checkout) to use those features before publication.
+This checkout prepares `0.1.0-alpha.3` with the adjustable pendulum, signal generator, interval statistics and table inspector. [Install the candidate from local archives](docs/integration.md#install-from-a-checkout) to use those features before publication.
 
 For Node.js, install [core](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-core) alone. The [React Native package](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-react-native) adds the instrument panel and recording inspector. See [installation and sources](docs/integration.md) for Expo setup and a first measurement.
 
@@ -48,6 +48,7 @@ Move the cursors to select an interval. Tap **Zoom to A–B** to expand it, or *
 
 | Experiment | Source | Result |
 | --- | --- | --- |
+| [Signal generator](docs/workspace.md#rehearse-a-voltage-trigger) | Simulated voltage | Sine, triangle or square wave with adjustable frequency, amplitude and offset |
 | Manual entry | Time and value table | Integral, sample statistics and linear fit |
 | [Sensor hub](docs/sensor-hub.md) | Accelerometer, gyroscope and magnetometer | Three axes and magnitude per sensor |
 | [Timing gate](docs/sensor-hub.md#reproduce-the-gate-without-hardware) | Saved channel or live selection | Duration of each complete high or low pulse |

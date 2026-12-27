@@ -42,3 +42,9 @@ Under **Notes**, add an observation or label the sample at cursor A or B. Each m
 Open another run and select **Compare**. Choose a saved channel with the same quantity, unit, clock and timestamp kind. Select each start or a named marker to align the dashed trace. Only the plotted time changes. Measurements still use the solid trace. Saving keeps a reference to the comparison and the two alignment times. If the other run is deleted, the original still opens.
 
 **Export** downloads a [v1 session](sessions.md) for Pocket Lab or a CSV of the selected channel across all segments. **Print report** includes the graph, selected measurements, notes and marker times. The raw files omit browser annotations and settings. Export before clearing site data.
+
+## Rehearse a voltage trigger
+
+Choose **New experiment → Signal generator**. Select a square wave at 2 Hz, leave the peak amplitude at 2 V and the offset at zero. Choose a rising threshold at 1 V, 20 pre-trigger samples and a duration of 1.5 s. The generator produces one sample every 5 ms. Its first rising transition occurs at 0.5 s. The saved trace starts at 0.4 s and includes the trigger. Press **Stop** to end a run early.
+
+In Pocket Lab, choose **Signal generator**, select a waveform and check its original readings or use **Replay and collect**. The model produces a 12 s run at 200 Hz. Square waves switch between the offset plus and minus the peak amplitude.

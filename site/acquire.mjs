@@ -1,3 +1,4 @@
+import { signalShapes } from '@anksharskarp/sensor-atlas-core';
 import { historySize, motionChannels } from './assets/acquire.js';
 
 export function acquireForm() {
@@ -11,10 +12,18 @@ export function acquireForm() {
         <option value="serial">USB serial</option>
         <option value="bluetooth">Bluetooth UART</option>
         <option value="probe">WebSocket probe</option>
+        <option value="generator">Signal generator</option>
         <option value="manual">Manual entry</option>
       </select></label>
       <label>Run name<input name="runName" maxlength="120"></label>
     </div>
+    <div class="fields" data-show="generator">
+      <label>Waveform<select name="shape">${signalShapes.map(shape => `<option>${shape}</option>`).join('')}</select></label>
+      <label>Frequency (Hz)<input name="frequency" type="number" min="0.25" max="10" step="any" value="1" required></label>
+      <label>Peak amplitude (V)<input name="amplitude" type="number" min="0.001" step="any" value="2" required></label>
+      <label>Offset (V)<input name="offset" type="number" step="any" value="0" required></label>
+    </div>
+    <p data-show="generator">Simulated voltage · 200 Hz · 12 s</p>
     <p data-show="motion">Records acceleration with gravity (m/s²) and rotation (°/s) where available. Times follow the browser’s motion events.</p>
     <label data-show="serial">Baud rate<select name="baud">
       ${[9600, 19200, 38400, 57600, 115200, 230400].map(rate => `<option${rate === 115200 ? ' selected' : ''}>${rate}</option>`).join('')}

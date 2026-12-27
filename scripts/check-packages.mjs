@@ -84,12 +84,14 @@ try {
     import { bindSocket } from "@anksharskarp/sensor-atlas-core/websocket";
     import schema from "@anksharskarp/sensor-atlas-core/schema/run-v1.json" with { type: "json" };
     import {
-      analyzeInterval, createDampedPendulumRun, createInstrument, createPendulumRun,
+      analyzeInterval, createDampedPendulumRun, createInstrument, createPendulumRun, createSignalRun,
       integrateInterval, measurePeriod, parseRun, serializeRun,
     } from "@anksharskarp/sensor-atlas-core";
     assert.equal(schema.properties.version.const, 1);
     const long = parseRun(serializeRun(createDampedPendulumRun({ length: 0.9 })));
     assert.equal(measurePeriod(long.samples.angle, { segment: 0 }).periodSeconds.toFixed(3), "1.914");
+    const source = createSignalRun({ shape: "square", frequency: 2 });
+    assert.equal(measurePeriod(source.samples.voltage, { segment: 0 }).periodSeconds.toFixed(3), "0.500");
     const ramp = [0, 1, 2].map(t => ({ t, value: 2 * t + 3, segment: 0 }));
     assert.deepEqual(analyzeInterval(ramp, 0, 0, 2).fit, { slope: 2, intercept: 3, rSquared: 1 });
     const run = parseRun(serializeRun(createPendulumRun()));
