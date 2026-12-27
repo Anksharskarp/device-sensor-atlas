@@ -8,7 +8,7 @@ In an Expo SDK 58 project with React 19.3.0 and React Native 0.88.2, run the fol
 
 ```sh
 npx expo install react-native-svg
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.2 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.2
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.3 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.3
 ```
 
 For phone motion input, run `npx expo install expo-sensors` and follow the [gyroscope setup](#expo-gyroscope). The panel also accepts readings from your own callback.
@@ -44,7 +44,7 @@ For a bare React Native 0.88.2 app on React 19.3, install `react-native-svg@15.1
 In a separate directory with a `package.json`, install core and check the bundled pendulum period.
 
 ```sh
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.2
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.3
 node --input-type=module <<'JS'
 import { createPendulumRun, measurePeriod } from "@anksharskarp/sensor-atlas-core";
 const { rotation } = createPendulumRun().samples;

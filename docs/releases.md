@@ -42,6 +42,11 @@ After William approves the candidate, publish the inspected archives in dependen
 ```sh
 npm publish "$CORE" --registry=https://registry.npmjs.org/ --access public --tag alpha
 npm view "@anksharskarp/sensor-atlas-core@$VERSION" version dist.integrity --registry=https://registry.npmjs.org/
+```
+
+Wait for the registry to return the exact core version and its integrity from `pack.json` before publishing React Native. If `npm view` returns 404 just after an accepted upload, wait and repeat only `npm view`. The new version can take time to appear.
+
+```sh
 npm publish "$NATIVE" --registry=https://registry.npmjs.org/ --access public --tag alpha
 npm view "@anksharskarp/sensor-atlas-react-native@$VERSION" version dist.integrity peerDependencies --registry=https://registry.npmjs.org/
 ```

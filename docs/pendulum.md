@@ -6,7 +6,7 @@ Secure the phone in a pouch with room to swing clear of the floor. Keep the phon
 
 In **Pendulum motion**, tap **Play** to see the suspension move with the two traces. Amber shows angle in degrees. Blue shows angular velocity in rad/s. Each uses its own scale. Increase the length twice to go from 0.8 m to 0.9 m. The period over the whole run rises from about 1.805 s to 1.914 s with the initial release and damping settings. Save both runs and compare their JSON files in the [workspace](workspace.md).
 
-The candidate SDK and both apps compute the same readings. The [motion model](workspace.md#change-the-period-of-a-pendulum) accounts for damping. The simpler 1.2 s **Pendulum timer** below is a separate reference signal.
+The SDK and both apps compute the same readings. The [motion model](workspace.md#change-the-period-of-a-pendulum) accounts for damping. The simpler 1.2 s **Pendulum timer** below is a separate reference signal.
 
 ```ts
 import { createDampedPendulumRun, measurePeriod } from "@anksharskarp/sensor-atlas-core";
