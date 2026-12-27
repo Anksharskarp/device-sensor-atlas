@@ -8,19 +8,26 @@ export function acquireForm() {
     <div class="fields">
       <label>Source<select name="source">
         <option value="motion">Device motion</option>
+        <option value="serial">USB serial</option>
+        <option value="bluetooth">Bluetooth UART</option>
         <option value="probe">WebSocket probe</option>
         <option value="manual">Manual entry</option>
       </select></label>
       <label>Run name<input name="runName" maxlength="120"></label>
     </div>
     <p data-show="motion">Records acceleration with gravity (m/s²) and rotation (°/s) where available. Times follow the browser’s motion events.</p>
+    <label data-show="serial">Baud rate<select name="baud">
+      ${[9600, 19200, 38400, 57600, 115200, 230400].map(rate => `<option${rate === 115200 ? ' selected' : ''}>${rate}</option>`).join('')}
+    </select></label>
+    <p data-show="bluetooth">Choose a device advertising the Nordic UART Service.</p>
+    <p data-show="uart">Send <code>time_s,value</code> pairs, one per line. <a href="docs/probes/" target="_blank" rel="noopener">Probe setup</a></p>
     <label data-show="probe">WebSocket address<input type="url" name="address" required></label>
     <p data-show="probe">Send a JSON reading such as <code>{"t":1,"value":4}</code> or an array of readings. Use seconds for time.</p>
     <div class="fields" data-show="scalar">
       <label>Quantity<input name="quantity" required pattern=".*\\S.*" maxlength="64"></label>
       <label>Unit<input name="unit" required pattern=".*\\S.*" maxlength="32"></label>
     </div>
-    <label data-show="probe">Source clock<input name="clock" required pattern=".*\\S.*" maxlength="64"></label>
+    <label data-show="hardware">Source clock<input name="clock" required pattern=".*\\S.*" maxlength="64"></label>
     <label data-show="manual">Time (s), value
       <textarea name="readings" required rows="6" spellcheck="false" aria-describedby="entry-hint"></textarea>
     </label>

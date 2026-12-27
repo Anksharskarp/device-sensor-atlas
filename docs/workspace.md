@@ -15,6 +15,7 @@ The model integrates angular acceleration −(g/L) sin θ − bω using fourth-o
 Choose **New experiment**, then **Collect or enter data**.
 
 - **Device motion** uses [browser motion events](https://www.w3.org/TR/orientation-event/#devicemotion). Allow motion access on a device that provides these events. Acceleration includes gravity in m/s². Rotation uses degrees per second. The clock is the [event timestamp](https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp) in seconds and is marked as receipt time.
+- **USB serial** and **Bluetooth UART** read newline-delimited time and value pairs from [compatible probes](probes.md).
 - **WebSocket probe** accepts the [same numeric frames as Pocket Lab](integration.md#numeric-websocket-frames). Enter the quantity, unit and source clock. Use a trusted secure WebSocket address on the hosted site. A malformed frame starts a new segment. Check the status for rejected frames and out-of-order readings.
 - **Manual entry** accepts one time in seconds and one value per line. Separate them with a comma or tab. To restore segment breaks, paste the entire channel CSV including its header. Supply the original quantity and unit.
 

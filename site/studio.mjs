@@ -105,7 +105,7 @@ export function studio() {
   <p role="status" id="status"></p>
   <div class="console">${apparatus()}${scope()}</div>${analysis()}<div id="print-notes"></div>
   ${dialog('models','New experiment', `<button id="collect" class="primary">${icon('sensor')}Collect or enter data</button>
-    <p>Record phone motion, connect a WebSocket probe or enter readings by hand.</p>
+    <p>Phone motion, USB, Bluetooth UART, WebSocket or manual entry.</p>
     <h3>Simulations</h3><div class="model-list">${[
       ['swing','Pendulum motion','Adjustable length, angle and damping'],
       ['motion','Phone roll','Acceleration, rotation and magnetic field'],

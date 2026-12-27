@@ -1,3 +1,5 @@
+import { bluetoothProbe, serialProbe } from './ports.js';
+
 export const historySize = 4096;
 const eventClock = { clock: 'devicemotion', timestampKind: 'receipt' };
 export const motionChannels = {};
@@ -41,7 +43,7 @@ function populated(run) {
   return { ...run, channels: keep(run.channels), samples: keep(run.samples) };
 }
 
-export function captureStream(lab, { name, trigger, durationSeconds, motion, socket, bindSocket, onUpdate, onFinish }) {
+export function captureStream(lab, { name, trigger, durationSeconds, motion, socket, port, bindSocket, onUpdate, onFinish }) {
   const keys = Object.keys(lab.channels);
   // Write the trigger channel first so the rest of its motion event is recorded.
   if (trigger) {
@@ -87,7 +89,9 @@ export function captureStream(lab, { name, trigger, durationSeconds, motion, soc
     closed = true;
     clearInterval(refresh);
     clearTimeout(waiting);
-    if (socket) {
+    if (port) {
+      port.close().catch(() => { /* A disconnected device can reject the pending read. */ });
+    } else if (socket) {
       socket.removeEventListener('open', start);
       socket.removeEventListener('close', disconnect);
       socket.removeEventListener('error', failed);
@@ -116,7 +120,21 @@ export function captureStream(lab, { name, trigger, durationSeconds, motion, soc
     onUpdate(run, report(status));
   }, 100);
   let waiting;
-  if (socket) {
+  if (port) {
+    start();
+    let previous;
+    port.start(sample => {
+      if (closed) return;
+      if (sample.t < previous) lab.gap(first);
+      lab.write(first, sample);
+      previous = sample.t;
+    }, () => {
+      if (closed) return;
+      invalid++;
+      previous = undefined;
+      lab.gap(first);
+    }, finish);
+  } else if (socket) {
     detach = bindSocket(socket, lab, first, () => { invalid++; lab.gap(first); });
     socket.addEventListener('open', start);
     socket.addEventListener('close', disconnect);
@@ -141,7 +159,8 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
     const source = fields.source.value;
     const live = source !== 'manual';
     const trigger = live && !!fields.edge.value;
-    const show = { [source]: true, live, scalar: source !== 'motion', trigger, axis: trigger && source === 'motion' };
+    const uart = source === 'serial' || source === 'bluetooth';
+    const show = { [source]: true, live, uart, hardware: uart || source === 'probe', scalar: source !== 'motion', trigger, axis: trigger && source === 'motion' };
     for (const block of form.querySelectorAll('[data-show]')) {
       block.hidden = !show[block.dataset.show];
       for (const field of block.querySelectorAll('input, select, textarea')) field.disabled = block.hidden;
@@ -179,12 +198,16 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
       level: fields.level.valueAsNumber, preSamples: fields.history.valueAsNumber,
     } : undefined;
 
-    let socket;
+    let socket, port;
     let manual;
     error.textContent = '';
     try {
       if (source === 'manual') {
         manual = { version: 1, name, channels, samples: { [quantity]: manualReadings(fields.readings.value) } };
+      } else if (source === 'serial' || source === 'bluetooth') {
+        submit.disabled = true;
+        port = source === 'serial' ? await serialProbe(navigator.serial, Number(fields.baud.value))
+          : await bluetoothProbe(navigator.bluetooth);
       } else if (source === 'probe') {
         if (!/^wss?:\/\//i.test(fields.address.value)) throw new Error('Use a ws:// or wss:// address.');
         try {
@@ -206,13 +229,17 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
     } finally {
       if (request === ticket) submit.disabled = false;
     }
-    if (request !== ticket || !dialog.open) return;
+    if (request !== ticket || !dialog.open) {
+      await port?.close().catch(() => {});
+      socket?.close();
+      return;
+    }
     dialog.close();
     onStart(manual ? undefined : trigger?.channel);
     if (manual) return onFinish(manual, 'Manual entry');
     const lab = createInstrument({ channels, historySize });
     finish = captureStream(lab, {
-      name, durationSeconds, trigger, motion: window, socket, bindSocket, onUpdate,
+      name, durationSeconds, trigger, motion: window, socket, port, bindSocket, onUpdate,
       onFinish(run, status) {
         finish = undefined;
         onFinish(run, status);
