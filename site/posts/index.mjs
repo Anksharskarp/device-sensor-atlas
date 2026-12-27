@@ -1,5 +1,11 @@
 export const posts = [
   {
+    slug: 'offline-in-the-field',
+    title: 'Will the graph open without a signal?',
+    description: 'Reopening a saved pendulum run after the browser loses its network and its HTTP cache.',
+    date: '2026-12-27',
+  },
+  {
     slug: 'between-packets',
     title: 'When a reading arrives in two pieces',
     description: 'A USB cable and a Bluetooth probe can deliver the same voltage ramp in different chunks.',

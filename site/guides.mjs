@@ -43,7 +43,8 @@ export async function buildGuides(repo, render) {
         const entry = statSync(join(repo, file), { throwIfNoEntry: false });
         if (!entry) throw new Error(`Missing target in ${guide.file}: ${token.href}`);
         if (token.type === 'image') {
-          token.href = `${project.repository}/raw/refs/heads/main/${file}${suffix}`;
+          token.href = file.startsWith('docs/images/') ? root + file + suffix :
+            `${project.repository}/raw/refs/heads/main/${file}${suffix}`;
           return;
         }
         token.href = `${project.repository}/${entry.isDirectory() ? 'tree' : 'blob'}/main/${file}${suffix}`;
