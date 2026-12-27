@@ -425,7 +425,7 @@ for (const button of all('[data-model]')) button.onclick = async () => {
     let run;
     if (model === 'timer') run = createPendulumRun();
     else {
-      const response = await fetch('workbench/inspect/' + model + '.json');
+      const response = await fetch('../workbench/inspect/' + model + '.json');
       if (!response.ok) throw new Error();
       run = parseRun(await response.text());
     }
@@ -501,7 +501,7 @@ for (const dialog of all('dialog')) {
   if (close) close.onclick = () => dialog.close();
 }
 get('save').onclick = () => { stop(); notebook.save(); };
-const libraryLink = document.querySelector('a[href="./#library"]');
+const libraryLink = document.querySelector('nav a[href$="#library"]');
 libraryLink.onclick = event => {
   event.preventDefault();
   if (live()) return status('Stop recording before opening the run library.');
@@ -515,4 +515,7 @@ showSwing(defaults);
 if (location.hash === '#library') {
   history.replaceState(null, '', location.pathname + location.search);
   notebook.show();
+} else {
+  const source = new URLSearchParams(location.search).get('source');
+  if (['motion', 'serial', 'bluetooth', 'probe', 'manual', 'generator'].includes(source)) capture.open(source);
 }

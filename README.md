@@ -1,8 +1,8 @@
 # Sensor Atlas
 
-Record, inspect and compare experiments in the [browser workspace](https://anksharskarp.github.io/device-sensor-atlas/) or on a phone with Pocket Lab. The Sensor Atlas SDK provides the recorder, measurement functions and embeddable React Native instruments.
+Record, inspect and compare experiments in the [browser workspace](https://anksharskarp.github.io/device-sensor-atlas/workspace/) or on a phone with Pocket Lab. The Sensor Atlas SDK provides the recorder, measurement functions and embeddable React Native instruments.
 
-[![Adjust pendulum length and inspect the angle and angular velocity between two cursors](docs/images/workspace.png)](https://anksharskarp.github.io/device-sensor-atlas/)
+[![Adjust pendulum length and inspect the angle and angular velocity between two cursors](docs/images/workspace.png)](https://anksharskarp.github.io/device-sensor-atlas/workspace/)
 
 In the opening simulation, save the 80 cm run and increase the length to 1.20 m. The period rises from about 1.81 s to 2.21 s. Choose **Compare** to overlay your first run. Under **New experiment**, record motion, connect a probe or enter a table of readings.
 

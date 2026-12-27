@@ -1,6 +1,10 @@
 # Browser workspace
 
-[Open the workspace](https://anksharskarp.github.io/device-sensor-atlas/) to run a model or record your own readings. The plot, table and calculations all use the selected segment. Times on the cursors and in the data table belong to the source. The player shows elapsed time.
+[Open the workspace](https://anksharskarp.github.io/device-sensor-atlas/workspace/) to run a model or record your own readings. The plot, table and calculations all use the selected segment. Times on the cursors and in the data table belong to the source. The player shows elapsed time.
+
+[![Pocket Lab's motion, hardware and analysis scenes](images/tour.webp)](https://anksharskarp.github.io/device-sensor-atlas/)
+
+Use the three scene buttons on the [home page](https://anksharskarp.github.io/device-sensor-atlas/) or scroll through the demonstration. The phone and separated components illustrate the instruments. The waveform uses the same generated readings as the workspace. Choose **Workspace** at any point to open the instruments directly.
 
 ## Change the period of a pendulum
 
