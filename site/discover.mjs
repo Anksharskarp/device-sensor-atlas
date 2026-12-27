@@ -1,5 +1,6 @@
 import { demoFrequency, project } from './config.mjs';
 import { icon } from './icons.mjs';
+import { appLinks } from './offline.mjs';
 
 const scenes = [
   ['Motion', 'Pocket Lab', 'Record motion and magnetic fields. Replay every sample.', 'Open workspace', 'workspace/'],
@@ -14,6 +15,7 @@ export function discover() {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${project.name} · Pocket Lab</title>
 <meta name="description" content="${project.description}">
+${appLinks('./')}
 <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/palette.css"><link rel="stylesheet" href="./assets/tokens.css">
 <link rel="stylesheet" href="./assets/discover.css">

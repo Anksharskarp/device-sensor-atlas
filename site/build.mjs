@@ -16,6 +16,7 @@ import { discover } from './discover.mjs';
 import { studio } from './studio.mjs';
 import { home } from './home.mjs';
 import { page } from './layout.mjs';
+import { buildOffline } from './offline.mjs';
 import { postDate, postList, posts } from './posts/index.mjs';
 
 const site = dirname(fileURLToPath(import.meta.url));
@@ -32,7 +33,7 @@ await cp(resolve(site, 'assets'), resolve(output, 'assets'), { recursive: true }
 const colorRules = Object.entries(instrumentColors).map(([key, value]) => `  --atlas-${key}: ${value};`);
 await writeFile(resolve(output, 'assets', 'palette.css'), [':root {', ...colorRules, '}', ''].join('\n'));
 await writeFile(resolve(output, 'index.html'), discover());
-await render('workspace', { title: 'Workspace', current: 'Workspace', root: '../', body: studio(), styles: ['studio.css'], scripts: ['studio.js'] });
+await render('workspace', { title: 'Workspace', current: 'Workspace', root: '../', body: studio(), styles: ['studio.css'], scripts: ['studio.js', 'offline.js'] });
 await render('experiments', { title: 'Experiments', current: 'Experiments', root: '../', body: home(), styles: ['apparatus.css', 'showcase.css'], scripts: ['showcase.js', 'apparatus.js', 'bench.js'] });
 
 await render('experiments/ten-swings', {
@@ -74,3 +75,5 @@ for (const post of posts) {
 }
 
 await buildGuides(resolve(site, '..'), render);
+await cp(resolve(site, '../docs/images'), resolve(output, 'docs/images'), { recursive: true });
+await buildOffline(output);

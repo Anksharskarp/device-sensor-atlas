@@ -6,7 +6,7 @@ The next field trial should reproduce a saved measurement in a second app using 
 
 Both SDKs are [available on npm](integration.md#install-from-npm) at `0.1.0-alpha.3`. A fresh Expo project installed both packages from npm and exported iOS and Android bundles. The measured period was 0.500 s for a generated 2 Hz square wave and 1.914 s for the simulated 90 cm pendulum. A [standalone Node project](integration.md#install-core-in-a-node-project) reproduced a 2 V·s integral from a binary probe frame.
 
-Pocket Lab measures pulse width, period, static tilt and watt-hours. Its [sensor hub](sensor-hub.md) records up to three vector sources together. You can enter readings by hand, connect an external probe over WebSocket, archive and restore runs, or export session JSON and per-channel CSV. The [browser workspace](workspace.md) also supports [USB serial and Bluetooth UART probes](probes.md) in compatible browsers and can align saved runs at named markers.
+Pocket Lab measures pulse width, period, static tilt and watt-hours. Its [sensor hub](sensor-hub.md) records up to three vector sources together. You can enter readings by hand, connect an external probe over WebSocket, archive and restore runs, or export session JSON and per-channel CSV. The [browser workspace](workspace.md) also supports [USB serial and Bluetooth UART probes](probes.md) in compatible browsers. After the [first online visit](workspace.md#work-offline), you can reopen saved runs and align them at named markers offline.
 
 The [irregular flow fixture and hand calculation](custom-instruments.md#reproduce-an-interrupted-flow-reading) exercise a custom volume report with a ten-second gap. The reproducible result is 0.600 L over nine covered seconds.
 

@@ -1,6 +1,6 @@
 # Pocket Lab privacy policy
 
-Effective December 26, 2026. William Zhang maintains Pocket Lab and the Sensor Atlas browser workspace.
+Effective December 27, 2026. William Zhang maintains Pocket Lab and the Sensor Atlas browser workspace.
 
 ## What stays on your device
 
@@ -8,7 +8,7 @@ Pocket Lab works without an account. It has no advertising or analytics service.
 
 While the app is open, it can hold unsaved readings and your manual entry draft in memory. A saved session includes its name, channel descriptions, units, clocks, times, values, recording segments and any trigger. Pocket Lab stores saved runs in the app's files on the device. It stops sensor collection and disconnects probes when it goes into the background.
 
-The browser workspace saves runs, notes, markers and comparison settings in the current browser's site data. It does not sync them to another device.
+The browser workspace saves runs, notes, markers and comparison settings in the current browser's site data. It does not sync them to another device. For [offline access](workspace.md#work-offline), the browser caches public pages, guides and simulations separately from your recordings.
 
 ## When data leaves the device
 

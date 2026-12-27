@@ -266,6 +266,7 @@ footer .brand img { background: var(--cover); border-radius: .35rem; padding: .2
   .top nav a:nth-last-child(2) { margin-left: 0; }
 }
 @media (max-width: 31rem) {
+  .top .brand { white-space: normal; line-height: 1.15; }
   .top nav { gap: .35rem; }
   .top nav a { font-size: .81rem; }
   .top nav a:last-child { display: none; }

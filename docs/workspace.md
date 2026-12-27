@@ -6,6 +6,14 @@
 
 Use the three scene buttons on the [home page](https://anksharskarp.github.io/device-sensor-atlas/) or scroll through the demonstration. The phone and separated components illustrate the instruments. The waveform uses the same generated readings as the workspace. Choose **Workspace** at any point to open the instruments directly.
 
+## Work offline
+
+Open the workspace while connected and wait for **Ready offline** at the bottom of the page. Save a test run, disconnect and reopen **Run library** in the same browser. The simulations, guides and saved runs work offline. A WebSocket probe still needs a connection to its server.
+
+If your browser offers [installation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable), you can also launch the workspace from your home screen. Open the installed app once while online and check its library before going into the field. [Safari and a home screen app can have separate storage](https://webkit.org/blog/11338/).
+
+If the offline copy is unavailable, save your work, reconnect and reopen the workspace over HTTPS with site storage enabled. Export important readings before clearing site data. Clearing it removes both the offline files and the browser library.
+
 ## Change the period of a pendulum
 
 The opening simulation releases a pendulum from rest at 25° with a length of 0.80 m and damping of 0.14 per second. Move either cursor by dragging its letter or focusing it and pressing the arrow keys. The initial 1 to 10 s interval gives a period of about 1.81 s. The calculation uses complete cycles between rising crossings, so its cycle count can exclude partial swings at both ends.
