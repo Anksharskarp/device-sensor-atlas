@@ -5,9 +5,11 @@ export const project = {
   repository: 'https://github.com/Anksharskarp/device-sensor-atlas',
 };
 
+export const demoFrequency = 2;
+
 export const navigation = [
-  ['Workspace', '', 'workspace'],
-  ['Run library', '#library', 'library'],
+  ['Workspace', 'workspace/', 'workspace'],
+  ['Run library', 'workspace/#library', 'library'],
   ['Experiments', 'experiments/', 'experiments'],
   ['Docs', 'docs/'],
   ['Journal', 'journal/'],

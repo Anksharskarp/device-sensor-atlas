@@ -12,6 +12,7 @@ import { powerExample } from '../apps/pocket-lab/src/instruments/power.ts';
 import { inspect } from './inspect.mjs';
 import { motionRun } from './motion.mjs';
 import { gateModel } from './assets/gate-model.js';
+import { discover } from './discover.mjs';
 import { studio } from './studio.mjs';
 import { home } from './home.mjs';
 import { page } from './layout.mjs';
@@ -30,7 +31,8 @@ await rm(output, { recursive: true, force: true });
 await cp(resolve(site, 'assets'), resolve(output, 'assets'), { recursive: true });
 const colorRules = Object.entries(instrumentColors).map(([key, value]) => `  --atlas-${key}: ${value};`);
 await writeFile(resolve(output, 'assets', 'palette.css'), [':root {', ...colorRules, '}', ''].join('\n'));
-await render('.', { title: project.name, current: 'Workspace', body: studio(), styles: ['studio.css'], scripts: ['studio.js'] });
+await writeFile(resolve(output, 'index.html'), discover());
+await render('workspace', { title: 'Workspace', current: 'Workspace', root: '../', body: studio(), styles: ['studio.css'], scripts: ['studio.js'] });
 await render('experiments', { title: 'Experiments', current: 'Experiments', root: '../', body: home(), styles: ['apparatus.css', 'showcase.css'], scripts: ['showcase.js', 'apparatus.js', 'bench.js'] });
 
 await render('experiments/ten-swings', {

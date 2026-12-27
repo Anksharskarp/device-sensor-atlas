@@ -1,3 +1,5 @@
+import { bluetoothProbe, serialProbe } from './ports.js';
+
 export const historySize = 4096;
 const eventClock = { clock: 'devicemotion', timestampKind: 'receipt' };
 export const motionChannels = {};
@@ -41,7 +43,7 @@ function populated(run) {
   return { ...run, channels: keep(run.channels), samples: keep(run.samples) };
 }
 
-export function captureStream(lab, { name, trigger, durationSeconds, motion, socket, bindSocket, onUpdate, onFinish }) {
+export function captureStream(lab, { name, trigger, durationSeconds, motion, socket, port, bindSocket, onUpdate, onFinish }) {
   const keys = Object.keys(lab.channels);
   // Write the trigger channel first so the rest of its motion event is recorded.
   if (trigger) {
@@ -87,7 +89,9 @@ export function captureStream(lab, { name, trigger, durationSeconds, motion, soc
     closed = true;
     clearInterval(refresh);
     clearTimeout(waiting);
-    if (socket) {
+    if (port) {
+      port.close().catch(() => { /* A disconnected device can reject the pending read. */ });
+    } else if (socket) {
       socket.removeEventListener('open', start);
       socket.removeEventListener('close', disconnect);
       socket.removeEventListener('error', failed);
@@ -116,7 +120,21 @@ export function captureStream(lab, { name, trigger, durationSeconds, motion, soc
     onUpdate(run, report(status));
   }, 100);
   let waiting;
-  if (socket) {
+  if (port) {
+    start();
+    let previous;
+    port.start(sample => {
+      if (closed) return;
+      if (sample.t < previous) lab.gap(first);
+      lab.write(first, sample);
+      previous = sample.t;
+    }, () => {
+      if (closed) return;
+      invalid++;
+      previous = undefined;
+      lab.gap(first);
+    }, finish);
+  } else if (socket) {
     detach = bindSocket(socket, lab, first, () => { invalid++; lab.gap(first); });
     socket.addEventListener('open', start);
     socket.addEventListener('close', disconnect);
@@ -129,7 +147,21 @@ export function captureStream(lab, { name, trigger, durationSeconds, motion, soc
   return finish;
 }
 
-export function connectCapture(dialog, { createInstrument, bindSocket, onStart, onUpdate, onFinish }) {
+export function signalSource(replay) {
+  let timer;
+  return {
+    start(sample, invalid, finish) {
+      const origin = performance.now();
+      timer = setInterval(() => {
+        for (const reading of replay.takeUntil((performance.now() - origin) / 1000)) sample(reading);
+        if (replay.done) finish('Simulation complete');
+      }, 20);
+    },
+    async close() { clearInterval(timer); },
+  };
+}
+
+export function connectCapture(dialog, { createInstrument, createSignalRun, createReplay, bindSocket, onStart, onUpdate, onFinish }) {
   const form = dialog.querySelector('form');
   const fields = form.elements;
   const error = form.querySelector('[role="alert"]');
@@ -141,12 +173,13 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
     const source = fields.source.value;
     const live = source !== 'manual';
     const trigger = live && !!fields.edge.value;
-    const show = { [source]: true, live, scalar: source !== 'motion', trigger, axis: trigger && source === 'motion' };
+    const uart = source === 'serial' || source === 'bluetooth';
+    const show = { [source]: true, live, uart, hardware: uart || source === 'probe', scalar: source !== 'motion' && source !== 'generator', trigger, axis: trigger && source === 'motion' };
     for (const block of form.querySelectorAll('[data-show]')) {
       block.hidden = !show[block.dataset.show];
       for (const field of block.querySelectorAll('input, select, textarea')) field.disabled = block.hidden;
     }
-    const unit = source === 'motion' ? motionChannels[fields.axis.value].unit : fields.unit.value.trim();
+    const unit = source === 'generator' ? 'V' : source === 'motion' ? motionChannels[fields.axis.value].unit : fields.unit.value.trim();
     form.querySelector('[data-level]').textContent = unit ? 'Level (' + unit + ')' : 'Level';
     fields.runName.placeholder = fields.source.selectedOptions[0].textContent;
     submit.textContent = !live ? 'Open readings' : trigger ? 'Arm trigger' : 'Start recording';
@@ -169,22 +202,32 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
     if (finish || submit.disabled) return;
     const ticket = ++request;
     const source = fields.source.value;
-    const name = fields.runName.value.trim() || fields.runName.placeholder;
-    const quantity = fields.quantity.value.trim();
+    let name = fields.runName.value.trim() || fields.runName.placeholder;
+    const quantity = source === 'generator' ? 'voltage' : fields.quantity.value.trim();
     const clock = source === 'manual' ? 'manual' : fields.clock.value.trim();
-    const channels = source === 'motion' ? motionChannels : { [quantity]: { quantity, clock, unit: fields.unit.value.trim() } };
+    let channels = source === 'motion' ? motionChannels : { [quantity]: { quantity, clock, unit: fields.unit.value.trim() } };
     const durationSeconds = fields.duration.value ? fields.duration.valueAsNumber : undefined;
     const trigger = fields.edge.value ? {
       channel: source === 'motion' ? fields.axis.value : quantity, edge: fields.edge.value,
       level: fields.level.valueAsNumber, preSamples: fields.history.valueAsNumber,
     } : undefined;
 
-    let socket;
+    let socket, port;
     let manual;
     error.textContent = '';
     try {
-      if (source === 'manual') {
+      if (source === 'generator') {
+        const model = createSignalRun({ shape: fields.shape.value, frequency: fields.frequency.valueAsNumber,
+          amplitude: fields.amplitude.valueAsNumber, offset: fields.offset.valueAsNumber });
+        name = fields.runName.value.trim() || model.name;
+        channels = model.channels;
+        port = signalSource(createReplay(model.samples.voltage, 0));
+      } else if (source === 'manual') {
         manual = { version: 1, name, channels, samples: { [quantity]: manualReadings(fields.readings.value) } };
+      } else if (source === 'serial' || source === 'bluetooth') {
+        submit.disabled = true;
+        port = source === 'serial' ? await serialProbe(navigator.serial, Number(fields.baud.value))
+          : await bluetoothProbe(navigator.bluetooth);
       } else if (source === 'probe') {
         if (!/^wss?:\/\//i.test(fields.address.value)) throw new Error('Use a ws:// or wss:// address.');
         try {
@@ -206,22 +249,27 @@ export function connectCapture(dialog, { createInstrument, bindSocket, onStart, 
     } finally {
       if (request === ticket) submit.disabled = false;
     }
-    if (request !== ticket || !dialog.open) return;
+    if (request !== ticket || !dialog.open) {
+      await port?.close().catch(() => {});
+      socket?.close();
+      return;
+    }
     dialog.close();
     onStart(manual ? undefined : trigger?.channel);
     if (manual) return onFinish(manual, 'Manual entry');
     const lab = createInstrument({ channels, historySize });
     finish = captureStream(lab, {
-      name, durationSeconds, trigger, motion: window, socket, bindSocket, onUpdate,
+      name, durationSeconds, trigger, motion: window, socket, port, bindSocket, onUpdate,
       onFinish(run, status) {
         finish = undefined;
-        onFinish(run, status);
+        onFinish(run, status, source === 'generator' ? 'Simulation' : 'Recording');
       },
     });
   };
   return {
-    open() {
+    open(source) {
       if (finish) return;
+      if (source) fields.source.value = source;
       request++;
       submit.disabled = false;
       configure();

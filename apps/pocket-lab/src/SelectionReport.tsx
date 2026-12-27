@@ -20,7 +20,7 @@ export function SelectionReport(props: SelectionProps) {
 
 function Summary(props: SelectionProps) {
   const { channel, readings, a, b } = props;
-  if (channel.quantity === "angularVelocity" || channel.quantity === "angle" && channel.clock === "model") return <PeriodReport {...props} />;
+  if (channel.quantity === "angularVelocity" || (channel.quantity === "angle" || channel.quantity === "voltage") && channel.clock === "model") return <PeriodReport {...props} />;
   if (channel.quantity !== "power" || channel.unit !== "W") return <IntegralReport {...props} />;
   const result = measureEnergy(readings, a.segment, a.t, b.t);
   return <View style={{ gap: 4 }}>

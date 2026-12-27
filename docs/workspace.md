@@ -1,6 +1,10 @@
 # Browser workspace
 
-[Open the workspace](https://anksharskarp.github.io/device-sensor-atlas/) to run a model or record your own readings. The plot, table and calculations all use the selected segment. Times on the cursors and in the data table belong to the source. The player shows elapsed time.
+[Open the workspace](https://anksharskarp.github.io/device-sensor-atlas/workspace/) to run a model or record your own readings. The plot, table and calculations all use the selected segment. Times on the cursors and in the data table belong to the source. The player shows elapsed time.
+
+[![Pocket Lab's motion, hardware and analysis scenes](images/tour.webp)](https://anksharskarp.github.io/device-sensor-atlas/)
+
+Use the three scene buttons on the [home page](https://anksharskarp.github.io/device-sensor-atlas/) or scroll through the demonstration. The phone and separated components illustrate the instruments. The waveform uses the same generated readings as the workspace. Choose **Workspace** at any point to open the instruments directly.
 
 ## Change the period of a pendulum
 
@@ -15,6 +19,7 @@ The model integrates angular acceleration −(g/L) sin θ − bω using fourth-o
 Choose **New experiment**, then **Collect or enter data**.
 
 - **Device motion** uses [browser motion events](https://www.w3.org/TR/orientation-event/#devicemotion). Allow motion access on a device that provides these events. Acceleration includes gravity in m/s². Rotation uses degrees per second. The clock is the [event timestamp](https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp) in seconds and is marked as receipt time.
+- **USB serial** and **Bluetooth UART** read newline-delimited time and value pairs from [compatible probes](probes.md).
 - **WebSocket probe** accepts the [same numeric frames as Pocket Lab](integration.md#numeric-websocket-frames). Enter the quantity, unit and source clock. Use a trusted secure WebSocket address on the hosted site. A malformed frame starts a new segment. Check the status for rejected frames and out-of-order readings.
 - **Manual entry** accepts one time in seconds and one value per line. Separate them with a comma or tab. To restore segment breaks, paste the entire channel CSV including its header. Supply the original quantity and unit.
 
@@ -41,3 +46,9 @@ Under **Notes**, add an observation or label the sample at cursor A or B. Each m
 Open another run and select **Compare**. Choose a saved channel with the same quantity, unit, clock and timestamp kind. Select each start or a named marker to align the dashed trace. Only the plotted time changes. Measurements still use the solid trace. Saving keeps a reference to the comparison and the two alignment times. If the other run is deleted, the original still opens.
 
 **Export** downloads a [v1 session](sessions.md) for Pocket Lab or a CSV of the selected channel across all segments. **Print report** includes the graph, selected measurements, notes and marker times. The raw files omit browser annotations and settings. Export before clearing site data.
+
+## Rehearse a voltage trigger
+
+Choose **New experiment → Signal generator**. Select a square wave at 2 Hz, leave the peak amplitude at 2 V and the offset at zero. Choose a rising threshold at 1 V, 20 pre-trigger samples and a duration of 1.5 s. The generator produces one sample every 5 ms. Its first rising transition occurs at 0.5 s. The saved trace starts at 0.4 s and includes the trigger. Press **Stop** to end a run early.
+
+In Pocket Lab, choose **Signal generator**, select a waveform and check its original readings or use **Replay and collect**. The model produces a 12 s run at 200 Hz. Square waves switch between the offset plus and minus the peak amplitude.

@@ -1,22 +1,22 @@
 # Sensor Atlas
 
-Record, inspect and compare experiments in the [browser workspace](https://anksharskarp.github.io/device-sensor-atlas/) or on a phone with Pocket Lab. The Sensor Atlas SDK provides the recorder, measurement functions and embeddable React Native instruments.
+Record, inspect and compare experiments in the [browser workspace](https://anksharskarp.github.io/device-sensor-atlas/workspace/) or on a phone with Pocket Lab. The Sensor Atlas SDK provides the recorder, measurement functions and embeddable React Native instruments.
 
-[![Adjust pendulum length and inspect the angle and angular velocity between two cursors](docs/images/workspace.png)](https://anksharskarp.github.io/device-sensor-atlas/)
+[![Adjust pendulum length and inspect the angle and angular velocity between two cursors](docs/images/workspace.png)](https://anksharskarp.github.io/device-sensor-atlas/workspace/)
 
 In the opening simulation, save the 80 cm run and increase the length to 1.20 m. The period rises from about 1.81 s to 2.21 s. Choose **Compare** to overlay your first run. Under **New experiment**, record motion, connect a probe or enter a table of readings.
 
-[Workspace guide](docs/workspace.md) · [Phone sensor models](https://anksharskarp.github.io/device-sensor-atlas/experiments/) · [Write a measurement component](docs/custom-instruments.md)
+[Interactive tour](https://anksharskarp.github.io/device-sensor-atlas/) · [Workspace guide](docs/workspace.md) · [Phone sensor models](https://anksharskarp.github.io/device-sensor-atlas/experiments/) · [Connect a probe](docs/probes.md) · [Write a measurement component](docs/custom-instruments.md)
 
 ## Install the SDK
 
-Add the two published alpha packages to a React Native app with React 19.3 and React Native 0.88.2.
+In a React Native 0.88.2 app with React 19.3, install both SDKs at the same version.
 
 ```sh
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.2 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.2 react-native-svg@15.16.0
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.3 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.3 react-native-svg@15.16.0
 ```
 
-This checkout prepares `0.1.0-alpha.3` with the adjustable model, interval statistics and table inspector. [Install the candidate from local archives](docs/integration.md#install-from-a-checkout) to use those features before publication.
+The `alpha` release includes the adjustable pendulum, signal generator, interval statistics and table inspector. Use the versions above for these features. The npm `latest` tag still points to `0.1.0-alpha.2`.
 
 For Node.js, install [core](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-core) alone. The [React Native package](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-react-native) adds the instrument panel and recording inspector. See [installation and sources](docs/integration.md) for Expo setup and a first measurement.
 
@@ -48,6 +48,7 @@ Move the cursors to select an interval. Tap **Zoom to A–B** to expand it, or *
 
 | Experiment | Source | Result |
 | --- | --- | --- |
+| [Signal generator](docs/workspace.md#rehearse-a-voltage-trigger) | Simulated voltage | Sine, triangle or square wave with adjustable frequency, amplitude and offset |
 | Manual entry | Time and value table | Integral, sample statistics and linear fit |
 | [Sensor hub](docs/sensor-hub.md) | Accelerometer, gyroscope and magnetometer | Three axes and magnitude per sensor |
 | [Timing gate](docs/sensor-hub.md#reproduce-the-gate-without-hardware) | Saved channel or live selection | Duration of each complete high or low pulse |

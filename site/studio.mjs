@@ -73,7 +73,7 @@ function scope() {
       </div>
       <p id="compare-msg" role="status"></p>
       <div class="actions"><button id="remove-overlay">Clear overlay</button><button id="overlay-run" class="primary">Show overlay</button></div>
-      <a href="workbench/">Compare periods at rising crossings ${icon('external')}</a>
+      <a href="../workbench/">Compare periods at rising crossings ${icon('external')}</a>
     </div>
   </section>`;
 }
@@ -91,7 +91,7 @@ function analysis() {
 }
 
 export function studio() {
-  return `<noscript>Enable JavaScript to use the workspace, or <a href="docs/">read the guides</a>.</noscript>
+  return `<noscript>Enable JavaScript to use the workspace, or <a href="../docs/">read the guides</a>.</noscript>
   <div class="row title-row">
     <div><h1><button id="choose" aria-haspopup="dialog"><span id="title">Pendulum motion</span>${icon('down')}</button></h1><p id="metadata"></p></div>
     <div class="actions">
@@ -105,9 +105,10 @@ export function studio() {
   <p role="status" id="status"></p>
   <div class="console">${apparatus()}${scope()}</div>${analysis()}<div id="print-notes"></div>
   ${dialog('models','New experiment', `<button id="collect" class="primary">${icon('sensor')}Collect or enter data</button>
-    <p>Record phone motion, connect a WebSocket probe or enter readings by hand.</p>
+    <p>Phone motion, USB, Bluetooth UART, WebSocket or manual entry.</p>
     <h3>Simulations</h3><div class="model-list">${[
       ['swing','Pendulum motion','Adjustable length, angle and damping'],
+      ['generator','Signal generator','Sine, triangle and square waves'],
       ['motion','Phone roll','Acceleration, rotation and magnetic field'],
       ['power','Load cycle','Power and energy'],
       ['gate','Light gate','Pulse duration and threshold'],

@@ -7,6 +7,7 @@ export { analyzeInterval } from "./analysis.js";
 export { traceEnvelope } from "./envelope.js";
 export { parseRun, serializeRun, channelCsv } from "./session.js";
 export { createReplay } from "./replay.js";
+export { createSignalRun, signalShapes, type SignalShape } from "./signal.js";
 export { measurePeriod, type PeriodMeasurement, type PeriodOptions } from "./oscillation.js";
 export { comparePeriods, type RunSelection } from "./comparison.js";
 export { gravityAxes, gravityPose, measureTilt, type Axis } from "./tilt.js";

@@ -12,7 +12,7 @@ The browser workspace saves runs, notes, markers and comparison settings in the 
 
 ## When data leaves the device
 
-- Connecting a probe or meter contacts the server address you enter. That server receives connection information, including your IP address and any information in the URL. Pocket Lab receives readings from the connection. It does not send your saved runs to the probe. Use a trusted server and prefer an encrypted `wss://` connection.
+- Using USB serial or Bluetooth UART in the browser reads from a device you select in the system picker. Connecting by WebSocket contacts the server address you enter. That server receives connection information, including your IP address and any information in the URL. Pocket Lab receives readings from the connection. It does not send your saved runs to the probe. Use a trusted server and prefer an encrypted `wss://` connection.
 - Importing a file uses your system's document picker. Pocket Lab copies a valid session to its library. Sharing a JSON or CSV file sends the selected data to the destination you choose. Import and export can leave temporary files in the app cache. Your file provider, device backups and sharing destination have their own retention settings.
 - Opening the website, this policy or the [support page](support.md) contacts GitHub Pages. [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) explains how GitHub processes visits and public posts.
 

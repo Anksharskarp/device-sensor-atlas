@@ -1,5 +1,11 @@
 export const posts = [
   {
+    slug: 'between-packets',
+    title: 'When a reading arrives in two pieces',
+    description: 'A USB cable and a Bluetooth probe can deliver the same voltage ramp in different chunks.',
+    date: '2026-12-26',
+  },
+  {
     slug: 'aligning-two-runs',
     title: 'Comparing a release at two different times',
     description: 'Two markers put a pair of traces on one graph while preserving both source clocks.',
