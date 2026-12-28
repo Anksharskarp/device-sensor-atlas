@@ -2,6 +2,7 @@ import { channelCsv, integrateInterval, measureInterval, traceEnvelope } from '.
 import { channelOverview } from './channels.js';
 import { connectGate } from './gate.js';
 import { connectSource } from './source.js';
+import { nearestIndex } from './experiment.js';
 
 const get = id => document.getElementById(id);
 const cursors = [get('cursor-a'), get('cursor-b')];
@@ -88,6 +89,10 @@ function show(next) {
     input.value = i ? input.max : 0;
     input.disabled = trace.length === 1;
   });
+  const at = Number(query.get('at'));
+  if (next.isExample && example === 'motion' && next.channel === query.get('channel') && at >= first.t && at <= last.t) {
+    cursors[0].value = nearestIndex(trace, at);
+  }
   measure();
 }
 

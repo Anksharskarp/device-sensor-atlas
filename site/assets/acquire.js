@@ -267,9 +267,15 @@ export function connectCapture(dialog, { createInstrument, createSignalRun, crea
     });
   };
   return {
-    open(source) {
+    open(source, params) {
       if (finish) return;
       if (source) fields.source.value = source;
+      if (source === 'generator' && params) {
+        const shape = params.get('shape');
+        const hz = Number(params.get('frequency'));
+        if (Array.from(fields.shape.options).some(option => option.value === shape)) fields.shape.value = shape;
+        if (hz >= Number(fields.frequency.min) && hz <= Number(fields.frequency.max)) fields.frequency.value = hz;
+      }
       request++;
       submit.disabled = false;
       configure();

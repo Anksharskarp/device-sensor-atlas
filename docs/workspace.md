@@ -2,9 +2,11 @@
 
 [Open the workspace](https://anksharskarp.github.io/device-sensor-atlas/workspace/) to run a model or record your own readings. The plot, table and calculations all use the selected segment. Times on the cursors and in the data table belong to the source. The player shows elapsed time.
 
-[![Pocket Lab's motion, hardware and analysis scenes](images/tour.webp)](https://anksharskarp.github.io/device-sensor-atlas/)
+[![Gyroscope playback, probe connections and a simulated voltage signal](images/tour.webp)](https://anksharskarp.github.io/device-sensor-atlas/)
 
-Use the three scene buttons on the [home page](https://anksharskarp.github.io/device-sensor-atlas/) or scroll through the demonstration. The phone and separated components illustrate the instruments. The waveform uses the same generated readings as the workspace. Choose **Workspace** at any point to open the instruments directly.
+On the [home page](https://anksharskarp.github.io/device-sensor-atlas/), drag the gyroscope trace or focus it and use the arrow keys to move in steps of 20 ms. **Inspect run** puts cursor A on that sample of the [phone roll model](sensor-hub.md#try-the-phone-roll-model). The spinning wheel illustrates the instrument. The trace measures rotation about the phone’s y axis.
+
+Scroll down to choose a probe or try the signal generator. Set a shape and frequency, then choose **Record signal**. The workspace opens with those settings. Review the duration and trigger before starting. The generator runs for up to 12 seconds at 200 Hz.
 
 ## Work offline
 
