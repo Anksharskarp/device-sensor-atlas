@@ -29,6 +29,23 @@ lab.dispose();
 
 Call `lab.gap("light")` when the probe disconnects or its clock resets. A pulse needs both crossings in one segment.
 
+## Align two recordings
+
+Pick the same event in two traces. Here the rising steps occur at 0.5 s and 1 s.
+
+```js
+import { alignTraces, createSignalRun } from "@anksharskarp/sensor-atlas-core";
+
+const select = frequency => ({
+  run: createSignalRun({ shape: "square", frequency }),
+  channel: "voltage", segment: 0, origin: 1 / frequency,
+});
+const { reference, trial } = alignTraces(select(2), select(1));
+console.log(reference[100].t, trial[200].t, trial[200].sourceTime); // 0.5 0.5 1
+```
+
+Use an acquired timestamp for each origin or omit it to align the first readings. The channels must match in quantity, unit, clock and timestamp kind. Plot both segments against `t`. Each trial point keeps its original `sourceTime` in seconds. Sample intervals and both input runs stay intact.
+
 ## More measurements
 
 - Time oscillations with `measurePeriod` and compare two runs with `comparePeriods`.

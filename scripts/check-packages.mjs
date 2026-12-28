@@ -84,7 +84,7 @@ try {
     import { bindSocket } from "@anksharskarp/sensor-atlas-core/websocket";
     import schema from "@anksharskarp/sensor-atlas-core/schema/run-v1.json" with { type: "json" };
     import {
-      analyzeInterval, createDampedPendulumRun, createInstrument, createPendulumRun, createSignalRun,
+      alignTraces, analyzeInterval, createDampedPendulumRun, createInstrument, createPendulumRun, createSignalRun,
       integrateInterval, measurePeriod, parseRun, serializeRun,
     } from "@anksharskarp/sensor-atlas-core";
     assert.equal(schema.properties.version.const, 1);
@@ -92,6 +92,13 @@ try {
     assert.equal(measurePeriod(long.samples.angle, { segment: 0 }).periodSeconds.toFixed(3), "1.914");
     const source = createSignalRun({ shape: "square", frequency: 2 });
     assert.equal(measurePeriod(source.samples.voltage, { segment: 0 }).periodSeconds.toFixed(3), "0.500");
+    const select = frequency => ({
+      run: createSignalRun({ shape: "square", frequency }), channel: "voltage", segment: 0, origin: 1 / frequency,
+    });
+    const pair = alignTraces(select(2), select(1));
+    assert.equal(pair.reference[100].t, 0.5);
+    assert.equal(pair.trial[200].t, 0.5);
+    assert.equal(pair.trial[200].sourceTime, 1);
     const ramp = [0, 1, 2].map(t => ({ t, value: 2 * t + 3, segment: 0 }));
     assert.deepEqual(analyzeInterval(ramp, 0, 0, 2).fit, { slope: 2, intercept: 3, rSquared: 1 });
     const run = parseRun(serializeRun(createPendulumRun()));

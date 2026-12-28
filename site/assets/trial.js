@@ -1,5 +1,5 @@
 import { list, read } from './library.js';
-import { overlay } from './experiment.js';
+import { alignTraces } from './core/index.js';
 
 const get = id => document.getElementById(id);
 const message = text => { get('compare-msg').textContent = text; };
@@ -12,9 +12,9 @@ function origins(select, entry, key, segment) {
 }
 
 function aligned(entry, other, { key, segment, origin, reference }) {
-  const samples = overlay({ channel: entry.run.channels[entry.key], origin: reference },
-    { channel: other.run.channels[key], points: other.run.samples[key], origin, segment });
-  return { name: other.run.name, segment, samples, overlay: true };
+  const pair = alignTraces({ run: entry.run, channel: entry.key, segment: entry.segment, origin: reference },
+    { run: other.run, channel: key, segment, origin });
+  return { name: other.run.name, segment, samples: pair.trial, overlay: true };
 }
 
 export function connectComparison(current, show, status) {
