@@ -1,5 +1,11 @@
 export const posts = [
   {
+    slug: 'one-sample-later',
+    title: 'One sample later',
+    description: 'Following a gyroscope reading from a moving instrument to a row in the recording.',
+    date: '2026-12-28',
+  },
+  {
     slug: 'offline-in-the-field',
     title: 'Will the graph open without a signal?',
     description: 'Reopening a saved pendulum run after the browser loses its network and its HTTP cache.',

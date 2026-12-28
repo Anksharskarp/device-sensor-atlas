@@ -15,13 +15,14 @@ export function showcase() {
   return `<section class="showcase" aria-label="Pocket Lab">
     <div class="stage">
       <div class="intro">
-        <h1>Your phone,<br>a sensor hub.</h1>
-        <p>Record motion and magnetic fields, connect external probes, and measure each run with Pocket Lab and the Sensor Atlas SDK.</p>
+        <h1>Phone<br>sensors</h1>
+        <p>Follow one rotation through three sensors. Select a trace to inspect the simulated readings.</p>
         <div class="launch"><a href="#experiment">Explore instruments <span aria-hidden="true">↓</span></a>
-          <a href="../docs/#run-pocket-lab">Get started <span aria-hidden="true">↗</span></a></div>
+          <a href="../docs/#run-pocket-lab">Run Pocket Lab <span aria-hidden="true">↗</span></a></div>
       </div>
       <figure class="device">
         <canvas width="720" height="610" aria-label="Model phone rolling about its long axis with a trace of the selected signal"></canvas>
+        <label class="layers">Separate layers <input id="layers" type="range" min="0" max="1" value="0" step=".01" disabled></label>
         <noscript><img src="../assets/images/pendulum-rig.webp" alt="Suspended phone on a pendulum stand"></noscript>
       </figure>
     </div>

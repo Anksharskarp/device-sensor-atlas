@@ -9,6 +9,7 @@ const play = document.querySelector('#play-model');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const readout = document.querySelector('#model-reading');
 const inspect = document.querySelector('#open-model');
+const layers = document.querySelector('#layers');
 const traces = buttons.map(button => {
   const line = button.querySelector('polyline');
   return { dot: button.querySelector('circle'), points: line.points };
@@ -22,7 +23,8 @@ let frame;
 
 function draw() {
   const t = Math.round(elapsed * sampleRate) / sampleRate;
-  if (ctx) drawPhone(ctx, selected, t);
+  if (ctx) drawPhone(ctx, selected, t, layers.valueAsNumber);
+  inspect.href = '../workbench/inspect/?example=motion&channel=' + selected.key + '&at=' + t;
   readout.textContent = valueAt(selected.key, t).toFixed(selected.digits) + ' ' + selected.unit;
   timeline.value = t;
   timeline.setAttribute('aria-valuetext', t.toFixed(2) + ' seconds, ' + readout.textContent);
@@ -60,9 +62,10 @@ function update() {
 buttons.forEach((button, index) => button.onclick = () => {
   selected = signals[index];
   for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-  inspect.href = '../workbench/inspect/?example=motion&channel=' + selected.key;
   draw();
 });
+layers.disabled = false;
+layers.oninput = draw;
 play.disabled = false;
 play.onclick = () => {
   if (elapsed >= cycle * 2) elapsed = 0;

@@ -3,6 +3,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 var(--sans); }
 h1, h2, h3, p, figure { margin: 0; }
 h1, h2, h3 { line-height: 1.05; text-wrap: balance; }
+.brand, h1 { font-family: var(--display); }
 a { color: inherit; text-underline-offset: .19em; }
 a:hover { text-decoration: underline; }
 button, input { font: inherit; color: inherit; }
@@ -13,7 +14,7 @@ button, input { font: inherit; color: inherit; }
 footer { border-block: 1px solid var(--line); }
 .bar, .frame { width: min(100%, var(--width)); margin: auto; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem var(--gutter); }
-.brand { display: inline-flex; align-items: center; gap: .6rem; font-size: 1.13rem; font-weight: 650; letter-spacing: -.05em; text-decoration: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; font-size: 1.25rem; font-weight: 500; letter-spacing: -.036em; text-decoration: none; white-space: nowrap; }
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(.75rem, 3vw, 2rem); }
 footer span, .eyebrow { font: .875rem/1.4 var(--mono); }
 nav a { text-decoration: none; font-size: .94rem; font-weight: 550; }

@@ -516,6 +516,7 @@ if (location.hash === '#library') {
   history.replaceState(null, '', location.pathname + location.search);
   notebook.show();
 } else {
-  const source = new URLSearchParams(location.search).get('source');
-  if (['motion', 'serial', 'bluetooth', 'probe', 'manual', 'generator'].includes(source)) capture.open(source);
+  const params = new URLSearchParams(location.search);
+  const source = params.get('source');
+  if (['motion', 'serial', 'bluetooth', 'probe', 'manual', 'generator'].includes(source)) capture.open(source, params);
 }
