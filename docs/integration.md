@@ -8,7 +8,7 @@ In an Expo SDK 58 project with React 19.3.0 and React Native 0.88.2, run the fol
 
 ```sh
 npx expo install react-native-svg
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.4 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.4
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.5 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.5
 ```
 
 Open existing v1 sessions with [trace alignment](../packages/core/README.md#align-two-recordings) or the [React Native comparison view](../packages/react-native/README.md#compare-recordings).
@@ -34,7 +34,7 @@ In an Expo SDK 58 project using React Native 0.88.2 and React 19.3, install the 
 
 ```sh
 npx expo install react-native-svg expo-sensors
-npm install /path/to/atlas/dist/anksharskarp-sensor-atlas-core-0.1.0-alpha.4.tgz /path/to/atlas/dist/anksharskarp-sensor-atlas-react-native-0.1.0-alpha.4.tgz
+npm install /path/to/atlas/dist/anksharskarp-sensor-atlas-core-0.1.0-alpha.5.tgz /path/to/atlas/dist/anksharskarp-sensor-atlas-react-native-0.1.0-alpha.5.tgz
 ```
 
 For a development build, run `npx expo run:ios` or `npx expo run:android` after adding the sensor module. On iOS, configure the motion permission text with the Expo Sensors config plugin. Pocket Lab includes an [example configuration](../apps/pocket-lab/app.json). [Expo Gyroscope](https://docs.expo.dev/versions/latest/sdk/gyroscope/)
@@ -46,7 +46,7 @@ For a bare React Native 0.88.2 app on React 19.3, install `react-native-svg@15.1
 In a separate directory with a `package.json`, install core and check the bundled pendulum period.
 
 ```sh
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.4
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.5
 node --input-type=module <<'JS'
 import { createPendulumRun, measurePeriod } from "@anksharskarp/sensor-atlas-core";
 const { rotation } = createPendulumRun().samples;
