@@ -30,7 +30,7 @@ function gap(lab: Instrument, key: Source) {
 export function writeVector(lab: Instrument, key: Source, sample: GyroscopeMeasurement) {
   const { timestamp: t, x, y, z } = sample;
   const value = Math.hypot(x, y, z);
-  if (!Number.isFinite(t) || !Number.isFinite(value)) {
+  if (!Number.isFinite(t) || !Number.isFinite(value) || !axes.every(axis => Number.isFinite(sample[axis]))) {
     gap(lab, key);
     return false;
   }

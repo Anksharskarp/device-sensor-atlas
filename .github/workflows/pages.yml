@@ -7,6 +7,8 @@ on:
       - "site/**"
       - "packages/react-native/src/tokens.ts"
       - "apps/pocket-lab/src/hub.ts"
+      - "apps/pocket-lab/src/motionRun.js"
+      - "apps/pocket-lab/src/instruments/motion.js"
       - "apps/pocket-lab/src/instruments/power.ts"
       - "docs/**"
       - "README.md"

@@ -10,7 +10,7 @@ import { buildGuides } from './guides.mjs';
 import { exampleLengths, modelRun, workbench } from './workbench.mjs';
 import { powerExample } from '../apps/pocket-lab/src/instruments/power.ts';
 import { inspect } from './inspect.mjs';
-import { motionRun } from './motion.mjs';
+import { motionRun } from '../apps/pocket-lab/src/motionRun.js';
 import { gateModel } from './assets/gate-model.js';
 import { discover } from './discover.mjs';
 import { studio } from './studio.mjs';
@@ -30,6 +30,7 @@ async function render(route, content) {
 
 await rm(output, { recursive: true, force: true });
 await cp(resolve(site, 'assets'), resolve(output, 'assets'), { recursive: true });
+await cp(resolve(site, '../apps/pocket-lab/src/instruments/motion.js'), resolve(output, 'assets/motion.js'));
 const colorRules = Object.entries(instrumentColors).map(([key, value]) => `  --atlas-${key}: ${value};`);
 await writeFile(resolve(output, 'assets', 'palette.css'), [':root {', ...colorRules, '}', ''].join('\n'));
 await writeFile(resolve(output, 'index.html'), discover());

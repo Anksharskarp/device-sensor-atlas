@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nearestIndex, observePlayback, timeAxis } from '../assets/experiment.js';
 import { components, projection, transition } from '../assets/gyroscope.js';
-import { motionRun } from '../motion.mjs';
+import { motionRun } from '../../apps/pocket-lab/src/motionRun.js';
 import { signals, valueAt } from '../assets/motion.js';
 
 test('the tour and inspector agree at each sample of the phone roll', () => {

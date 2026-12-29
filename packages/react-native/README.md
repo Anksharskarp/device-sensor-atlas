@@ -32,6 +32,10 @@ For live data, create an instrument once, pass it to `InstrumentPanel` and write
 
 Select a cursor and drag on the plot, step one sample at a time or tap a row in **Data table**. **Zoom to A–B** narrows the view to the selected interval. **Full plot** restores the segment without moving the cursors.
 
+**Reset** restores both endpoints and the full plot. Changing recordings starts a fresh selection, even when the new trace uses the same channel and segment number.
+
+Pass `initialChannel="rotation.y"` to `RunInspector` or `InstrumentPanel` to open on a particular axis. With more than four channels, **Channels** opens the list. For a saved run, the inspector defaults to the trigger channel or the first populated channel. While a trace is frozen, live acquisition continues and the live meter is hidden.
+
 Pass `analysis={StatisticsReport}` to see the slope, intercept, R², sample standard deviation and root mean square. Use `IntegralReport` for area and time-weighted mean, or pass your own component. Both inspectors pass the original samples between the cursors to your report.
 
 ## Compare recordings

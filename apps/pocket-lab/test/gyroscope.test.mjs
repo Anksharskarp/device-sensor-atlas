@@ -41,3 +41,33 @@ test("leaving before permission resolves prevents a late subscription", async ()
   resolve({ granted: true });
   await setImmediate();
 });
+
+test("a damaged vector cannot partly update the gyro or trigger across missing motion", async () => {
+  const source = setup();
+  const stop = connectGyroscope(source.sensor, source.instrument, assert.fail);
+  await setImmediate();
+  source.instrument.arm({ channel: "x", level: 0, edge: "rising" });
+  source.send({ timestamp: 4, x: -1, y: 0, z: 1 });
+  source.send({ timestamp: 5, x: 1, y: 0, z: NaN });
+  source.send({ timestamp: Infinity, x: 1, y: 0, z: 0 });
+  source.send({ timestamp: 6, x: 1, y: 0, z: 0 });
+  assert.equal(source.instrument.collecting, false);
+  for (const key of ["x", "y", "z"]) {
+    assert.deepEqual(source.instrument.readings(key).map(s => [s.t, s.segment]), [[4, 0], [6, 1]]);
+  }
+  stop();
+});
+
+test("an unavailable gyro or refused permission does not start a listener", async () => {
+  for (const available of [false, true]) {
+    const source = setup();
+    source.sensor.isAvailableAsync = async () => available;
+    source.sensor.requestPermissionsAsync = available ? async () => ({ granted: false }) : assert.fail;
+    source.sensor.addListener = assert.fail;
+    let message;
+    const stop = connectGyroscope(source.sensor, source.instrument, error => { message = error; });
+    await setImmediate();
+    assert.match(message, available ? /permission/ : /no gyroscope/);
+    stop();
+  }
+});

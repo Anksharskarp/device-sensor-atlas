@@ -1,8 +1,10 @@
 # Sensor hub and timing gate
 
-How long does a magnet stay near the phone? Open **Sensor hub** in Pocket Lab and select **Connect sensors**. Rest the phone on a table. Choose **field** and watch the resting magnitude. Start a 10 s collection, move the magnet near the phone and away again, then wait for collection to stop. Keep a little quiet time on each side.
+How long does a magnet stay near the phone? Open **Sensor hub** in Pocket Lab and select **Connect sensors**. Rest the phone on a table. Open **Channels**, choose **field** and watch the resting magnitude. Start a 10 s collection, move the magnet near the phone and away again, then wait for collection to stop. Keep a little quiet time on each side.
 
 ## Try the phone roll model
+
+In Sensor Atlas, tap **Phone roll** or choose **Try simulated phone** in **Sensor hub**. The simulation runs offline without permissions. Tap **Jump to turning point**. At 1.50 s the gyroscope reads 0.00 rad/s. Step back to 1.48 s for +0.01 rad/s, or ahead to 1.52 s for −0.01 rad/s. Use **Channels** beneath the simulation to select an axis or magnitude. Save and reopen the run to inspect all twelve channels.
 
 On the [Experiments page](https://anksharskarp.github.io/device-sensor-atlas/experiments/), choose **Magnetometer** and pause the roll. Drag the timeline or press an arrow key to move one 20 ms sample. **Inspect run** opens the chosen axis with cursor A at that time. The recording contains two six-second rolls and 601 samples per channel. Open **All channels** below the plot to compare the components at either cursor.
 

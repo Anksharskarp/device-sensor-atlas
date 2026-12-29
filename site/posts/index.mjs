@@ -1,5 +1,11 @@
 export const posts = [
   {
+    slug: 'a-missing-frame',
+    title: 'Did the probe cross one volt?',
+    description: 'A broken message between two good readings used to start a recording.',
+    date: '2026-12-29',
+  },
+  {
     slug: 'one-sample-later',
     title: 'One sample later',
     image: 'flywheel.webp',

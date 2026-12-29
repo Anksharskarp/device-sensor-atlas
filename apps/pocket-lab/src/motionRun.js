@@ -1,5 +1,5 @@
-import { createHub, sources } from '../apps/pocket-lab/src/hub.ts';
-import { pose, cycle, sampleRate } from './assets/motion.js';
+import { createHub, sources } from './hub.ts';
+import { pose, cycle, sampleRate } from './instruments/motion.js';
 
 export function motionRun() {
   const hub = createHub(sources);
@@ -16,5 +16,7 @@ export function motionRun() {
       hub.write(key, { t, value });
     }
   }
-  return hub.stop();
+  const run = hub.stop();
+  if (!run) throw new Error("Phone model produced no samples");
+  return run;
 }
