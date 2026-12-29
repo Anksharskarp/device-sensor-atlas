@@ -58,7 +58,7 @@ export function explorer(canvas, motion, open, resume) {
       detail.querySelector('strong').textContent = part.name;
       detail.querySelector('p').textContent = part.detail;
       move(100, 1);
-      assemble.focus({ preventScroll: true });
+      assemble.focus({ preventScroll: !dialog.querySelector(':focus-visible') });
     }
   }
 
@@ -84,7 +84,7 @@ export function explorer(canvas, motion, open, resume) {
       move(100, 0, () => {
         select();
         paint();
-        button.focus({ preventScroll: true });
+        button.focus();
       });
     } else {
       orbit.value = 0;

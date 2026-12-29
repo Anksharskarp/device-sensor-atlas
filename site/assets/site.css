@@ -253,3 +253,13 @@ footer .brand img { background: var(--cover); border-radius: .35rem; padding: .2
   .feature-story > div { padding: .25rem .25rem 1rem; }
   .feature-story h2 { margin: .85rem 0; }
 }
+@media (width < 20rem) {
+  :root { --gutter: 5vw; }
+  .top .bar { column-gap: .7rem; padding-block: .55rem; }
+  .top .brand { min-height: 44px; }
+  .top #menu { margin-left: auto; }
+  .brand, .top .brand { font-size: 1rem; }
+  .article-heading h1, .journal-index h1, .exercise h1, .journal h2 { font-size: min(2.6rem, 14vw); }
+  .feature-story h2 { font-size: min(2.7rem, 18vw); }
+  .instrument-tabs { grid-template-columns: 1fr; }
+}

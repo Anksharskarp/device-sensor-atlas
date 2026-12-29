@@ -17,7 +17,7 @@ Pocket Lab ran on the iOS 27.2 simulator and an Android emulator with simulated 
 | Work item | First contribution | Acceptance |
 | --- | --- | --- |
 | Fresh-app installation | Pack the candidate commit and install the tarballs in a separate minimal Expo app and a bare React Native app. Document the peer versions, native install steps and one sensor callback. | Another developer can build the app, feed a known signal and recover the expected result using only the public imports. |
-| Accessible inspection | Browser cursors expose the acquired time, value and unit at each keyboard step. Check the remaining segment, trigger and export controls at large text sizes and with a keyboard. Track native screen-reader trials with the device work. | A user can select either endpoint, step one acquired sample and read the time, value and unit without dragging a marker. |
+| Accessible inspection | In Chromium at 320 px with a [32 px font](design.md#making-room-for-larger-text), keyboard checks covered triggering, changing segments, both cursors and both exports. Repeat on a phone with VoiceOver and TalkBack. | A user can select either endpoint, step one acquired sample and hear the time, value and unit without dragging a marker. |
 | Release artifacts | Follow the [SDK release guide](releases.md) to attach the inspected archives and integrity manifest to the GitHub prerelease. | The downloaded files match the versions and integrity values on npm. |
 
 ## Next milestone: recordings that survive interruptions

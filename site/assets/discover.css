@@ -75,14 +75,14 @@ h1 { white-space: nowrap; }
 html:has(#explorer[open]) { overflow: hidden; }
 #explorer { background: var(--cover); color: inherit; border: none; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0 var(--edge); }
 #explorer::backdrop { background: var(--cover); }
-#explorer[open] { display: grid; grid-template-rows: auto minmax(12rem,1fr) auto; }
+#explorer[open] { display: grid; grid-template-rows: auto minmax(12rem,1fr) auto; scroll-padding-block: .5rem; }
 .model-heading, .model-controls { display: flex; justify-content: space-between; align-items: center; gap: 3vw; }
 .model-heading { min-height: var(--top); }
 #model-title { font-size: clamp(1.2rem, 2vw, 2rem); letter-spacing: -.04em; }
 #close-model, #assemble { font-size: .95rem; min-height: 44px; }
 #close-model .icon, #assemble .icon { font-size: 1.2rem; }
 #assembly { position: relative; min-width: 0; user-select: none; }
-#assembly canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+#assembly canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 #assembly canvas:active { cursor: grabbing; }
 #assembly figcaption { visibility: hidden; }
 #assembly.separated figcaption { visibility: visible; }
@@ -220,4 +220,30 @@ footer span { color: var(--ash); font-size: .85rem; margin-top: 1rem; }
   #play, .trace input, .trace i, .wave, .controls { display: none; }
   .setup { grid-column: 1 / -1; }
   #generate { margin-top: 2rem; }
+}
+@media (width < 20rem) {
+  :root { --edge: 5vw; }
+  header { position: relative; height: auto; padding-block: .55rem; flex-wrap: wrap; column-gap: .7rem; }
+  #menu { margin-left: auto; }
+  .wordmark { font-size: 1rem; }
+  .instrument { display: block; }
+  .stage { position: relative; height: 86vw; }
+  #gimbal { top: 0; height: 100%; }
+  .hero { display: block; min-height: 0; padding-top: 0; }
+  .intro { padding-bottom: .65rem; }
+  h1 { font-size: 17vw; }
+  h2 { font-size: min(3.4rem, 19vw); }
+  .action { gap: .65rem; padding: .7rem .9rem; }
+  .playback { display: grid; grid-template-columns: auto 1fr auto; gap: .4rem; padding-block: .4rem 1.6rem; }
+  #explore { position: static; grid-column: 1/-1; justify-self: center; }
+  .trace { grid-column: 1/-1; grid-row: 3; }
+  #timestamp { left: clamp(2.2em, var(--x), 100% - 2.2em); }
+  .inputs span { display: none; }
+  footer { display: flex; gap: 1rem; }
+  .model-heading { flex-wrap: wrap; padding-block: .5rem; row-gap: .2rem; }
+  #model-title { font-size: 1rem; }
+  #assembly.vertical button { left: 60%; font-size: 5vw; }
+  #assembly.vertical button .icon { display: none; }
+  .model-controls { grid-template-columns: 1fr; }
+  #detail, #assemble { grid-column: auto; }
 }
