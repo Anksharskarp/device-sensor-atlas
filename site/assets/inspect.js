@@ -1,4 +1,5 @@
 import { channelCsv, integrateInterval, measureInterval, traceEnvelope } from './core/index.js';
+import { signals } from './motion.js';
 import { channelOverview } from './channels.js';
 import { connectGate } from './gate.js';
 import { connectSource } from './source.js';
@@ -115,7 +116,7 @@ function show(next) {
     input.disabled = trace.length === 1;
   });
   const at = Number(query.get('at'));
-  if (next.isExample && example === 'motion' && next.channel === query.get('channel') && at >= first.t && at <= last.t) {
+  if (next.isExample && example === 'motion' && next.channel === channel && at >= first.t && at <= last.t) {
     cursors[0].value = nearestIndex(trace, at);
   }
   measure();
@@ -166,4 +167,5 @@ const query = new URLSearchParams(location.search);
 const example = ['gate', 'motion'].includes(query.get('example')) ? query.get('example') : 'power';
 const file = example + '.json';
 document.querySelector('[data-source] a').href = file;
-get('restore').onclick = connectSource(document.querySelector('[data-source]'), file, show, query.get('channel'));
+const channel = query.get('channel') ?? (example === 'motion' ? signals[0].key : undefined);
+get('restore').onclick = connectSource(document.querySelector('[data-source]'), file, show, channel);

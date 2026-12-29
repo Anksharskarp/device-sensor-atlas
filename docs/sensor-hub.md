@@ -8,6 +8,8 @@ On the [Experiments page](https://anksharskarp.github.io/device-sensor-atlas/exp
 
 At zero seconds the field components are 30, 0 and 40 µT. Their length stays at 50 µT while the phone rolls. The model rotates about the y axis with a peak angle of 0.36 radians. The gyroscope reaches its greatest speed when the phone passes through level. The surrounding dots illustrate the motion. Only the traces and numeric readings represent model values.
 
+Choose [field magnitude](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/?example=motion&channel=field) and set the timing gate to 50 µT. The trace stays flat and the gate finds no pulses. Switch to **field.z** to see a component change as the phone turns. The same check works for gravity at 1 g.
+
 ## Inspect a pass
 
 Choose **Inspect last run**, then **Timing gate**. Enter a level above the resting field and below the peak, in µT. Choose **High pulse**. If the field dropped instead, put the level between the minimum and the resting value and choose **Low pulse**. Use the cursors to exclude unrelated motion. Check acceleration and rotation separately for signs that the phone moved.

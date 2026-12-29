@@ -7,3 +7,11 @@ The [inspector link](../../workbench/inspect/?example=motion&channel=rotation.y&
 Try [turning the flywheel](../../docs/design/) before opening the inspector. The model pauses at the selected sample. Rotating a part changes the view while the time stays at 0.02 s.
 
 The drawing can skip a frame on a slow display. The recording always has 601 readings per channel, including the endpoints at 0 and 12 seconds. You can check the time against the same row in the exported CSV.
+
+## A flat line with 69 pulses
+
+The phone turns in a constant gravitational field. Its acceleration components change, but their combined length stays at 1 g. Setting a timing gate at exactly 1 g once produced 69 high pulses in this twelve-second simulation.
+
+The calculated lengths ranged from 0.9999999999999998 to 1.0000000000000002 g. The plot stretched those last few digits to its full height. The timing gate saw real crossings in the numbers it received.
+
+The model now takes the length of the fixed vector before rotating it. [Inspect the magnitude](../../workbench/inspect/?example=motion&channel=acceleration) and switch to **acceleration.x**. The magnitude is flat, the component changes and the gate finds no pulses on the flat trace. A recording from a physical sensor still uses the length of each measured vector.
