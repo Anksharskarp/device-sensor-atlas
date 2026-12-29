@@ -1,5 +1,6 @@
 import { signals, cycle, valueAt, sampleRate } from './motion.js';
 import { drawPhone } from './phone.js';
+import { observePlayback } from './experiment.js';
 
 const canvas = document.querySelector('.device canvas');
 const ctx = canvas.getContext('2d');
@@ -81,7 +82,10 @@ timeline.oninput = () => {
 };
 motion.addEventListener('change', () => { if (motion.matches) { playing = false; update(); } });
 document.addEventListener('visibilitychange', update);
-new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(canvas);
+observePlayback(canvas, document.querySelector('.telemetry'), active => {
+  visible = active;
+  update();
+});
 new ResizeObserver(() => {
   canvas.width = Math.round(Math.min(2, devicePixelRatio) * canvas.clientWidth);
   canvas.height = Math.round(canvas.width * 610 / 720);

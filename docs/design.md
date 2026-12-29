@@ -44,6 +44,8 @@ The [inspector](workspace.md#inspect-a-recording) keeps its source controls besi
 
 These views use a 32 px browser font. The sensor names stack beside their traces and each measurement gets a full row. The time slider has its own space above the signals, so its focus outline stays clear of the next control.
 
+Scroll until only the controls are in view. The trace still plays and **Inspect run** opens the selected sample. Playback pauses once both the model and its controls leave the screen.
+
 In the 3D view, swipe sideways to turn a part and vertically to reach the controls. Selecting a part with the keyboard brings **All parts** into view. Press **Enter** to return to that part’s label.
 
 ## Reading at the bench
