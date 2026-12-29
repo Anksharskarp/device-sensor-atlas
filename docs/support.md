@@ -1,6 +1,8 @@
-# Pocket Lab support
+# Sensor Atlas support
 
 ## Check a measurement
+
+Open **Phone roll** and tap **Jump to turning point**. The simulated gyroscope reads 0.00 rad/s at 1.50 s. Tap **Next sample** and look for −0.01 rad/s at 1.52 s. The question mark on the home screen opens **Help and privacy**, where you can find your app version and build.
 
 Open **Pendulum motion** and tap **Play**. At 0.8 m and 25° with a damping rate of 0.14 s⁻¹, the full model gives a period of about 1.805 s. Increase the length to 0.9 m and check for about 1.914 s. Save the run and reopen it in **Saved runs**. Select **Data table** to inspect the original readings. These steps work offline without a sensor or account.
 

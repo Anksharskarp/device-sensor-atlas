@@ -1,9 +1,9 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
+import { memo, useMemo, useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Ellipse, G, Line, Path, Polyline } from "react-native-svg";
 import { createDampedPendulumRun, measurePeriod, pendulumDefaults } from "@anksharskarp/sensor-atlas-core";
 import { ActionButton, instrumentColors as c, RunInspector } from "@anksharskarp/sensor-atlas-react-native";
-import { playbackIndex } from "./playback";
+import { usePlayback } from "./Transport";
 import { SaveRun } from "./SavedRuns";
 import { SelectionReport } from "./SelectionReport";
 
@@ -78,58 +78,11 @@ export function useSwing() {
 
 type Swing = ReturnType<typeof useSwing>;
 
-function Timeline({ index, motion, seek }: { index: number; motion: Motion; seek: (index: number) => void }) {
-  const width = useRef(0);
-  const last = motion.angle.length - 1;
-  function move(event: GestureResponderEvent) {
-    if (width.current) seek(playbackIndex(event.nativeEvent.locationX, width.current, last));
-  }
-  return <View accessible accessibilityRole="adjustable" accessibilityLabel="Playback time"
-    accessibilityValue={{ min: 0, max: last, now: index, text: motion.angle[index].t.toFixed(2) + " seconds" }}
-    accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-    onAccessibilityAction={({ nativeEvent }) => {
-      if (nativeEvent.actionName === "increment") seek(index + 1);
-      if (nativeEvent.actionName === "decrement") seek(index - 1);
-    }}
-    style={styles.track} onLayout={event => { width.current = event.nativeEvent.layout.width; }}
-    onStartShouldSetResponder={() => true} onResponderGrant={move} onResponderMove={move}>
-    <View pointerEvents="none" style={styles.rail}>
-      <View style={[styles.fill, { width: `${100 * index / last}%` }]} />
-      <View style={styles.thumb} />
-    </View>
-  </View>;
-}
-
 export function Playback({ swing, open }: { swing: Swing; open?: () => void }) {
   const { values, run, position } = swing;
   const motion = run.samples;
-  const [index, setIndex] = useState(() => position.current);
-  const [playing, play] = useState(false);
+  const { index, controls } = usePlayback(motion.angle, position);
   const measured = useMemo(() => period(motion), [motion]);
-  const last = motion.angle.length - 1;
-
-  function show(next: number) {
-    position.current = next;
-    setIndex(next);
-  }
-  function seek(next: number) {
-    play(false);
-    show(Math.min(last, Math.max(0, next)));
-  }
-  useEffect(() => {
-    if (!playing) return;
-    const start = performance.now() - motion.angle[position.current].t * 1000;
-    let frame = requestAnimationFrame(tick);
-    function tick(time: number) {
-      const next = playbackIndex((time - start) / 1000, motion.angle[last].t, last);
-      show(next);
-      if (next === last) play(false);
-      else frame = requestAnimationFrame(tick);
-    }
-    const subscription = AppState.addEventListener("change", state => { if (state !== "active") play(false); });
-    return () => { cancelAnimationFrame(frame); subscription.remove(); };
-  }, [playing, motion, position, last]);
-
   const chart = <Diagram motion={motion} index={index} length={values.length} />;
   return <View style={open ? styles.preview : styles.stage}>
     {open ? <Pressable accessibilityRole="button" accessibilityLabel="Pendulum motion" onPress={open}
@@ -145,29 +98,7 @@ export function Playback({ swing, open }: { swing: Swing; open?: () => void }) {
       <Text style={[styles.number, { color: c.blue }]}>{motion.rotation[index].value.toFixed(2)} rad/s</Text>
       <Text style={styles.time}>{motion.angle[index].t.toFixed(2)} s</Text>
     </View>
-    <View style={styles.transport}>
-      <Pressable accessibilityRole="button" style={({ pressed }) => [styles.play, pressed && styles.pressed]}
-        accessibilityLabel={playing ? "Pause" : index === last ? "Replay" : "Play"}
-        onPress={() => {
-          if (index === last) show(0);
-          play(!playing);
-        }}>
-        <Svg width={20} height={20} viewBox="0 0 24 24" accessible={false}>
-          <Path fill={c.ink} d={playing ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3l15 9-15 9z"} />
-        </Svg>
-      </Pressable>
-      <Timeline index={index} motion={motion} seek={seek} />
-      {([-1, 1] as const).map(direction => {
-        const disabled = direction === -1 ? index === 0 : index === last;
-        return <Pressable key={direction} accessibilityRole="button" disabled={disabled}
-          accessibilityLabel={direction === -1 ? "Previous sample" : "Next sample"} accessibilityState={{ disabled }}
-          style={({ pressed }) => [styles.step, pressed && styles.pressed]} onPress={() => seek(index + direction)}>
-          <Svg width={21} height={21} viewBox="0 0 24 24" accessible={false}>
-            <Path fill={disabled ? c.grid : c.light} d={direction === -1 ? "M4 5h2v14H4zM19 5 8 12l11 7z" : "M18 5h2v14h-2zM5 5l11 7-11 7z"} />
-          </Svg>
-        </Pressable>;
-      })}
-    </View>
+    {controls}
     <View style={styles.row}>
       <Text style={styles.caption}>Simulation · {1 / motion.angle[1].t} Hz</Text>
       <Text style={styles.caption}>Period  <Text style={{ color: c.light }}>{measured}</Text></Text>
@@ -213,14 +144,7 @@ const styles = StyleSheet.create({
   caption: { fontSize: 14, color: c.dim, fontVariant: ["tabular-nums"] },
   number: { fontSize: 17, fontWeight: "600", color: c.amber, fontVariant: ["tabular-nums"] },
   time: { color: c.light, fontSize: 16, fontVariant: ["tabular-nums"] },
-  transport: { flexDirection: "row", alignItems: "center" },
   pressed: { opacity: 0.65 },
-  play: { backgroundColor: c.light, width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22 },
-  step: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  track: { flex: 1, height: 44, justifyContent: "center", marginLeft: 20, marginRight: 12 },
-  rail: { height: 2, backgroundColor: c.grid, flexDirection: "row", alignItems: "center" },
-  fill: { backgroundColor: c.amber, height: 2 },
-  thumb: { width: 12, height: 12, marginLeft: -6, borderRadius: 6, backgroundColor: c.light },
   label: { fontSize: 17, fontWeight: "500", color: c.ink },
   value: { minWidth: 84, textAlign: "center", fontSize: 16, color: c.ink, fontVariant: ["tabular-nums"] },
 });

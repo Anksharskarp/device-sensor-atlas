@@ -14,7 +14,7 @@ Pocket Lab is the Expo app in [apps/pocket-lab](../apps/pocket-lab). The SDK CI 
 | Field | Candidate |
 | --- | --- |
 | App Store name | Sensor Atlas |
-| Home screen name | Pocket Lab |
+| Home screen name | Sensor Atlas |
 | Subtitle | Record and compare motion |
 | Short description | Record sensors, replay experiments and inspect individual measurements. |
 | Category | Education |
@@ -31,7 +31,9 @@ Save runs on the device, find them by name or unit and align two traces at the s
 
 **Reviewer walkthrough**
 
-On the opening screen, advance one sample. Tap **Pendulum motion** and check that the time still reads 0.02 s. Play the simulation and save it. Increase the length twice. Expect a period near 1.914 s. Save that run too. In **Saved runs**, open the 0.8 m run, tap **Compare** and select the 0.9 m run. Check for +0.109 s. In **Power meter**, inspect the example with the full interval for 1.250 Wh. No account or external hardware is needed for these steps.
+Open **Phone roll** and tap **Jump to turning point**. Check for 0.00 rad/s at 1.50 s and −0.01 rad/s one sample later. The simulation uses no phone sensors. **Sensor hub** starts physical readings only after **Connect sensors**.
+
+Return to **Instruments**. On the opening screen, advance one sample. Tap **Pendulum motion** and check that the time still reads 0.02 s. Play the simulation and save it. Increase the length twice. Expect a period near 1.914 s. Save that run too. In **Saved runs**, open the 0.8 m run, tap **Compare** and select the 0.9 m run. Check for +0.109 s. In **Power meter**, inspect the example with the full interval for 1.250 Wh. No account or external hardware is needed for these steps.
 
 **Assets and disclosures**
 

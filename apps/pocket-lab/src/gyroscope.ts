@@ -6,8 +6,9 @@ export type Axis = typeof axes[number];
 
 type Sensor = Pick<typeof Gyroscope, "isAvailableAsync" | "requestPermissionsAsync" | "setUpdateInterval" | "addListener">;
 
-export function connectGyroscope(sensor: Sensor, lab: Instrument<Axis>, onError: (message: string) => void) {
+export function connectGyroscope(sensor: Sensor, lab: Instrument<Axis>, onError: (message: string) => void, onReady?: () => void) {
   let closed = false;
+  let live = false;
   let subscription: { remove(): void } | undefined;
 
   async function connect() {
@@ -20,7 +21,14 @@ export function connectGyroscope(sensor: Sensor, lab: Instrument<Axis>, onError:
     sensor.setUpdateInterval(20);
     subscription = sensor.addListener(sample => {
       if (closed) return;
+      if (!Number.isFinite(sample.timestamp) || !axes.every(axis => Number.isFinite(sample[axis]))) {
+        if (live) for (const axis of axes) lab.gap(axis);
+        live = false;
+        return;
+      }
       for (const axis of axes) lab.write(axis, { t: sample.timestamp, value: sample[axis] });
+      if (!live) onReady?.();
+      live = true;
     });
   }
   void connect().catch(error => {
@@ -31,6 +39,6 @@ export function connectGyroscope(sensor: Sensor, lab: Instrument<Axis>, onError:
     if (closed) return;
     closed = true;
     subscription?.remove();
-    for (const axis of axes) lab.gap(axis);
+    if (live) for (const axis of axes) lab.gap(axis);
   };
 }

@@ -1,6 +1,6 @@
-# Pocket Lab privacy policy
+# Sensor Atlas privacy policy
 
-Effective December 27, 2026. William Zhang maintains Pocket Lab and the Sensor Atlas browser workspace.
+Effective December 27, 2026. William Zhang maintains the Sensor Atlas mobile app (Pocket Lab) and its browser workspace.
 
 ## What stays on your device
 

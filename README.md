@@ -24,7 +24,7 @@ For Node.js, install [core](https://www.npmjs.com/package/@anksharskarp/sensor-a
 
 ## Run Pocket Lab
 
-![Pocket Lab on the iPhone simulator showing the instruments, the moving pendulum and a saved run](docs/images/pocket-lab.png)
+![Pocket Lab on the iPhone simulator showing the instruments, a simulated phone roll and two aligned pendulum runs](docs/images/pocket-lab.png)
 
 Use Node.js 24 and npm. From the repository root:
 
@@ -35,6 +35,8 @@ npm start -w pocket-lab
 ```
 
 Open the app in an Expo SDK 58 development build or a matching Expo Go client. Try **Next sample** on the home screen, then open **Pendulum motion**. The time stays at 0.02 s. Save the 80 cm run, increase the length twice and save again. In **Saved runs**, open the shorter pendulum, tap **Compare** and choose the longer one. The [period increases by 0.109 s](docs/pendulum.md#compare-saved-runs-on-the-phone).
+
+Open [Phone roll](docs/sensor-hub.md#try-the-phone-roll-model) and tap **Jump to turning point**. At 1.50 s the gyroscope reads 0.00 rad/s. Advance one sample to see the direction reverse. This simulation also works on a device without a gyroscope.
 
 Choose **Pendulum timer** to open the reference recording. Place cursor A at the first positive peak and B at the last. The ten cycles span 12 seconds, giving an average period of 1.2 seconds. Use **Previous sample** and **Next sample** to place a cursor precisely.
 

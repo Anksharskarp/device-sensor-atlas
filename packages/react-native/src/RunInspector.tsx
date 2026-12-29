@@ -2,6 +2,7 @@ import { useMemo, useState, type ComponentType } from "react";
 import { Pressable, Text, View } from "react-native";
 import { measureInterval, measurePeriod, nearestSample } from "@anksharskarp/sensor-atlas-core";
 import type { Channel, Reading, Run } from "@anksharskarp/sensor-atlas-core";
+import { ChannelPicker } from "./ChannelPicker.js";
 import { Button } from "./Button.js";
 import { TracePlot } from "./TracePlot.js";
 import { layout } from "./theme.js";
@@ -57,10 +58,9 @@ function CursorSelection({ trace, channelKey, channel, analysis }: InspectionPro
   const [active, select] = useState<"A" | "B">("A");
   const current = Math.min(active === "A" ? aIndex : bIndex, end);
   const [table, showTable] = useState(false);
-  const [window, setWindow] = useState<{ trace: readonly Reading[]; low: number; high: number }>();
-  const zoom = window?.trace === trace;
-  const low = zoom ? window.low : 0;
-  const high = zoom ? window.high : end;
+  const [window, setWindow] = useState<{ low: number; high: number }>();
+  const low = window?.low ?? 0;
+  const high = window?.high ?? end;
   const start = trace[low].t;
   const finish = trace[high].t;
   const padding = Math.max(1, Math.abs(start) * Number.EPSILON);
@@ -81,8 +81,10 @@ function CursorSelection({ trace, channelKey, channel, analysis }: InspectionPro
     <View style={layout.stack}>
       <View style={layout.row}>
         <Button label={table ? "Graph" : "Data table"} onPress={() => showTable(!table)} />
-        <Button label={zoom ? "Full plot" : "Zoom to A–B"} disabled={!zoom && (left === right || left === low && right === high)}
-          onPress={() => setWindow(zoom ? undefined : { trace, low: left, high: right })} />
+        <Button label={window ? "Full plot" : "Zoom to A–B"} disabled={!window && (left === right || left === low && right === high)}
+          onPress={() => setWindow(window ? undefined : { low: left, high: right })} />
+        <Button label="Reset" disabled={a === first && b === trace[end]} accessibilityLabel="Reset cursors and zoom"
+          onPress={() => { setA(0); setB(Infinity); select("A"); setWindow(undefined); }} />
       </View>
       {table ? <>
         <View style={layout.axis}>
@@ -122,29 +124,35 @@ function CursorSelection({ trace, channelKey, channel, analysis }: InspectionPro
 
 export function SampleInspector({ readings, ...inspection }: InspectionProps & { readings: readonly Reading[] }) {
   const segments = useMemo(() => Array.from(new Set(readings.map(s => s.segment))), [readings]);
-  const [chosen, choose] = useState<number>();
-  const segment = chosen !== undefined && segments.includes(chosen) ? chosen : segments[segments.length - 1];
+  const latest = segments[segments.length - 1];
+  const [selection, choose] = useState({ readings, segment: latest, revision: 0 });
+  // A replacement recording can reuse both the channel and segment number.
+  if (selection.readings !== readings) choose({ readings, segment: latest, revision: selection.revision + 1 });
+  const { segment } = selection;
   const trace = useMemo(() => readings.filter(s => s.segment === segment), [readings, segment]);
   if (!trace.length) return <Text style={layout.label}>No samples in this channel.</Text>;
   return (
     <View style={layout.stack}>
       {segments.length > 1 && <View style={layout.row}>{segments.map(s =>
-        <Button key={s} label={"Segment " + s} selected={s === segment} onPress={() => choose(s)} />)}</View>}
-      <CursorSelection key={segment} trace={trace} {...inspection} />
+        <Button key={s} label={"Segment " + s} selected={s === segment} onPress={() => choose({ ...selection, segment: s })} />)}</View>}
+      <CursorSelection key={selection.revision + ":" + segment} trace={trace} {...inspection} />
     </View>
   );
 }
 
-export function RunInspector<K extends string>({ run, analysis }: { run: Run<K>; analysis?: SelectionAnalysis }) {
+export function RunInspector<K extends string>({ run, analysis, initialChannel }: {
+  run: Run<K>; analysis?: SelectionAnalysis; initialChannel?: K;
+}) {
   const keys = Object.keys(run.channels) as K[];
-  const [chosen, choose] = useState(keys[0]);
-  const key = keys.includes(chosen) ? chosen : keys[0];
+  const [chosen, choose] = useState<{ run: Run<K>; key: K }>();
+  const preferred = initialChannel ?? run.trigger?.channel;
+  const first = preferred && run.samples[preferred]?.length ? preferred : keys.find(k => run.samples[k].length) ?? keys[0];
+  const key = chosen?.run === run ? chosen.key : first;
   return (
     <View style={layout.panel}>
       <Text accessibilityRole="header" style={layout.heading}>{run.name}</Text>
-      {keys.length > 1 && <View style={layout.row}>{keys.map(k =>
-        <Button key={k} label={k} selected={k === key} onPress={() => choose(k)} />)}</View>}
-      <Text style={layout.label}>{key} · {run.channels[key].unit}</Text>
+      <ChannelPicker channels={keys} selected={key} label={key + " · " + run.channels[key].unit}
+        onSelect={k => choose({ run, key: k })} />
       {run.trigger?.channel === key && <Text style={layout.label}>Triggered at {run.trigger.t.toFixed(3)} s · {run.trigger.edge} through {run.trigger.level} {run.channels[key].unit} · Segment {run.trigger.segment}</Text>}
       <SampleInspector key={key} analysis={analysis} readings={run.samples[key]} channelKey={key} channel={run.channels[key]} />
     </View>

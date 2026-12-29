@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { measurePulses, serializeRun, parseRun } from "@anksharskarp/sensor-atlas-core";
-import { motionRun } from "../../../site/motion.mjs";
-import { signals, valueAt, cycle } from "../../../site/assets/motion.js";
+import { motionRun } from "../src/motionRun.js";
+import { signals, valueAt, cycle } from "../src/instruments/motion.js";
 
 test("the phone model preserves the field and gravity as the axes rotate", () => {
   const run = parseRun(serializeRun(motionRun()));
@@ -22,4 +22,13 @@ test("the phone model preserves the field and gravity as the axes rotate", () =>
   }
   for (const reading of run.samples.field) assert.ok(Math.abs(reading.value - 50) < 1e-12);
   assert.equal(run.samples["rotation.y"][0].value, 0.36 * (2 * Math.PI / cycle));
+});
+
+test("the simulated phone reverses at the turning point shown in the app", () => {
+  const run = parseRun(serializeRun(motionRun()));
+  const rotation = run.samples["rotation.y"];
+  assert.equal(rotation[75].t, 1.5);
+  assert.ok(rotation[74].value > 0 && Math.abs(rotation[75].value) < 1e-12 && rotation[76].value < 0);
+  assert.equal(run.samples["acceleration.x"][75].value.toFixed(3), "-0.352");
+  assert.equal(rotation.at(-1).t, 12);
 });

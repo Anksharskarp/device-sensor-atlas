@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import type { Instrument, Reading } from "@anksharskarp/sensor-atlas-core";
+import { ChannelPicker } from "./ChannelPicker.js";
 import { Button } from "./Button.js";
 import { Meter } from "./Meter.js";
 import { SampleInspector, type SelectionAnalysis } from "./RunInspector.js";
@@ -25,14 +26,15 @@ export function CaptureControls<K extends string>({ instrument, runName, duratio
     onPress={() => instrument.collecting ? instrument.stop() : instrument.start(runName, durationSeconds)} />;
 }
 
-export function InstrumentPanel<K extends string>({ instrument, runName, durationSeconds, analysis, threshold = false }: {
+export function InstrumentPanel<K extends string>({ instrument, runName, durationSeconds, analysis, initialChannel, threshold = false }: {
   threshold?: boolean;
+  initialChannel?: K;
   analysis?: SelectionAnalysis;
   instrument: Instrument<K>; runName?: string; durationSeconds?: number;
 }) {
   const revision = useInstrumentRevision(instrument);
   const keys = Object.keys(instrument.channels) as K[];
-  const [chosen, choose] = useState(keys[0]);
+  const [chosen, choose] = useState(initialChannel ?? keys[0]);
   const key = keys.includes(chosen) ? chosen : keys[0];
   const [frozen, freeze] = useState<readonly Reading[] | null>(null);
   const [review, setReview] = useState(false);
@@ -46,10 +48,9 @@ export function InstrumentPanel<K extends string>({ instrument, runName, duratio
   const held = review ? instrument.lastRun?.samples[key] : frozen;
   return (
     <View style={layout.panel}>
-      {keys.length > 1 && <View style={layout.row}>{keys.map(k => <Button key={k} label={k} selected={k === key}
-        onPress={() => { choose(k); freeze(null); }} />)}</View>}
-      <Text style={layout.heading}>{key}{axis ? " · " + axis + " axis" : ""}</Text>
-      <Meter value={current?.value ?? null} unit={unit} />
+      <ChannelPicker channels={keys} selected={key} label={axis ? key + " · " + axis + " axis" : key}
+        onSelect={k => { choose(k); freeze(null); }} />
+      {!held && <Meter value={current?.value ?? null} unit={unit} />}
       <View style={layout.row}>
         <CaptureControls instrument={instrument} runName={runName} durationSeconds={durationSeconds} />
         <Button label={held ? "Return to live" : "Freeze plot"} onPress={() => {
@@ -64,7 +65,8 @@ export function InstrumentPanel<K extends string>({ instrument, runName, duratio
         <Text style={layout.label}>{review ? instrument.lastRun?.name : "Frozen history"}</Text>
         <SampleInspector analysis={analysis} key={key} readings={held} channelKey={key} channel={instrument.channels[key]} />
       </View> : <TracePlot readings={data} segment={segment} start={end - 15} end={end} unit={unit} />}
-      <Text style={layout.caption}>Live · Segment {segment} · {diagnostics.observedHz?.toFixed(1) ?? "?"} Hz · {diagnostics.outOfOrder} out of order</Text>
+      {!held && <Text style={layout.caption}>{current ? "Live" : "Waiting"} · Segment {segment}
+        {diagnostics.observedHz !== null && " · " + diagnostics.observedHz.toFixed(1) + " Hz"} · {diagnostics.outOfOrder} out of order</Text>}
     </View>
   );
 }

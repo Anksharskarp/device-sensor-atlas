@@ -47,7 +47,9 @@ test("skip malformed vectors as a unit and mark the break on all four channels",
   writeVector(lab, "field", vector);
   writeVector(lab, "field", { ...vector, x: NaN });
   writeVector(lab, "field", { ...vector, timestamp: 1 });
-  for (const key of Object.keys(lab.channels)) assert.deepEqual(lab.readings(key).map(s => s.segment), [0, 1]);
+  assert.equal(writeVector(lab, "field", { ...vector, z: null }), false);
+  writeVector(lab, "field", { ...vector, timestamp: 0 });
+  for (const key of Object.keys(lab.channels)) assert.deepEqual(lab.readings(key).map(s => s.segment), [0, 1, 2]);
 });
 
 test("partial hardware and cancellation during permission requests", async () => {

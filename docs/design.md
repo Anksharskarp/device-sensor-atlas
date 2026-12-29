@@ -26,11 +26,15 @@ The [explorer](../site/assets/explorer.js) moves the same canvas into a full-scr
 
 ## Pocket Lab on a phone
 
-![The instrument catalog, pendulum playback and saved recordings on iOS](images/pocket-lab.png)
+![The instrument catalog, phone at the turning point and pendulum comparison on iOS](images/pocket-lab.png)
 
 The opening instrument is playable. Its dial and traces share the same time cursor. Drag across the time bar for a broad move, then tap either step button for a single sample. The two readings stay above the controls so your finger leaves them visible.
 
 Opening **Pendulum motion** keeps the setting and the reading. The surrounding surface changes to paper to make room for adjustments and a report. Amber still means angle and blue still means angular velocity. Each curve has its own vertical scale. The [pendulum guide](pendulum.md) walks through the comparison.
+
+**Phone roll** uses the same transport. Each trace has a label, axis, color and value in the same order below the plot. The white cursor crosses all three traces at one sample. Tap **Jump to turning point** to pause at 1.50 s. This shortcut and the single-sample controls make the experiment usable without timing a tap or dragging a slider.
+
+The hub records twelve channels when all three sensors are available. **Channels** opens the full list on demand, leaving room to inspect a trace. The active channel and unit stay visible. On a device without a gyroscope, **Try simulated phone** leads to the same model without starting collection.
 
 ## From playback to inspection
 

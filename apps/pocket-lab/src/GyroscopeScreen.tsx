@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AppState, Text, View } from "react-native";
 import { Gyroscope } from "expo-sensors";
 import { createInstrument, type Instrument } from "@anksharskarp/sensor-atlas-core";
-import { InstrumentPanel, useInstrumentRevision } from "@anksharskarp/sensor-atlas-react-native";
+import { ActionButton, InstrumentPanel, RunInspector, useInstrumentRevision } from "@anksharskarp/sensor-atlas-react-native";
 import { connectGyroscope, type Axis } from "./gyroscope";
 
 import { SaveRun } from "./SavedRuns";
@@ -16,20 +16,23 @@ export function createGyroscope() {
   } });
 }
 
-export function GyroscopeScreen({ lab }: { lab: Instrument<Axis> }) {
+export function GyroscopeScreen({ lab, simulate }: { lab: Instrument<Axis>; simulate: () => void }) {
   useInstrumentRevision(lab);
   const [error, setError] = useState("");
+  const [ready, setReady] = useState(false);
+  const [attempt, retry] = useState(0);
   useEffect(() => {
     let disconnect: (() => void) | undefined;
     function update(state: string) {
       if (state === "active") {
         if (!disconnect) {
           setError("");
-          disconnect = connectGyroscope(Gyroscope, lab, setError);
+          disconnect = connectGyroscope(Gyroscope, lab, setError, () => setReady(true));
         }
       } else if (state === "background") {
         disconnect?.();
         disconnect = undefined;
+        setReady(false);
         lab.disarm();
         if (lab.collecting) lab.stop();
       }
@@ -42,10 +45,14 @@ export function GyroscopeScreen({ lab }: { lab: Instrument<Axis> }) {
       lab.disarm();
       if (lab.collecting) lab.stop();
     };
-  }, [lab]);
-  return <View>
-    {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-    <InstrumentPanel threshold analysis={SelectionReport} instrument={lab} runName="Gyroscope" />
-    <SaveRun run={lab.lastRun} />
+  }, [lab, attempt]);
+  return <View style={{ gap: 14 }}>
+    {ready ? <InstrumentPanel threshold analysis={SelectionReport} instrument={lab} runName="Gyroscope" /> : <>
+      <Text accessibilityLiveRegion="polite" style={{ fontSize: 17 }}>{error || "Waiting for motion readings…"}</Text>
+      {error && <ActionButton label="Try again" onPress={() => retry(n => n + 1)} />}
+      <ActionButton primary label="Try simulated phone" onPress={simulate} />
+      {lab.lastRun && <RunInspector run={lab.lastRun} analysis={SelectionReport} />}
+    </>}
+    {!lab.collecting && <SaveRun run={lab.lastRun} />}
   </View>;
 }
