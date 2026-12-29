@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nearestIndex } from '../assets/experiment.js';
+import { nearestIndex, timeAxis } from '../assets/experiment.js';
 import { components, projection, transition } from '../assets/gyroscope.js';
 import { motionRun } from '../motion.mjs';
 import { signals, valueAt } from '../assets/motion.js';
@@ -26,6 +26,19 @@ test('the tour and inspector agree at each sample of the phone roll', () => {
 test('a cursor snaps to an acquired sample, preferring the earlier time in a tie', () => {
   const trace = [12, 14, 21].map(t => ({ t }));
   assert.deepEqual([0, 13, 13.1, 17, 21, 31].map(t => nearestIndex(trace, t)), [0, 0, 1, 1, 2, 2]);
+});
+
+test('a drag follows source time on an uneven trace, including the plot margins', () => {
+  const trace = [20, 20.1, 20.2, 28, 30].map(t => ({ t }));
+  const axis = timeAxis(20, 30, 800, 4);
+  assert.equal(axis.x(20), 4);
+  assert.equal(axis.x(30), 796);
+  assert.equal(axis.time(400), 25);
+  assert.deepEqual([0, 400, 800].map(x => nearestIndex(trace, axis.time(x))), [0, 3, 4]);
+  for (const { t } of trace) assert.equal(axis.time(axis.x(t)), t);
+  const single = timeAxis(2, 2, 800, 4);
+  assert.equal(single.x(2), 400);
+  assert.equal(single.time(720), 2);
 });
 
 test('the gyroscope separates between the two sections and arrives whole at the probe links', () => {

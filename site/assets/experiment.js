@@ -7,3 +7,11 @@ export function nearestIndex(trace, time) {
   }
   return lo > 0 && time - trace[lo - 1].t <= trace[lo].t - time ? lo - 1 : lo;
 }
+
+export function timeAxis(start, end, width, inset) {
+  const span = width - 2 * inset;
+  return {
+    x: time => start === end ? width / 2 : inset + (time - start) / (end - start) * span,
+    time: x => start + (x - inset) / span * (end - start),
+  };
+}

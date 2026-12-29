@@ -22,7 +22,7 @@ ${appLinks(root)}
 <link rel="stylesheet" href="${root}assets/palette.css"><link rel="stylesheet" href="${root}assets/tokens.css"><link rel="stylesheet" href="${root}assets/site.css">
 ${styles.map(file => `<link rel="stylesheet" href="${root}assets/${file}">`).join('')}
 </head>
-<body${current === 'Experiments' ? ' class="home"' : current === 'Workspace' ? ' class="studio"' : ''}>
+<body${current === 'Experiments' ? ' class="home"' : ['Workspace', 'Workbench'].includes(current) ? ' class="studio"' : ''}>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="top"><div class="bar">${brand}<nav aria-label="Main">${navigation.map(link).join('')}</nav><a class="repository" href="${project.repository}">GitHub ${icon('external')}</a></div></header>
 <main id="main" class="frame">${body}</main>

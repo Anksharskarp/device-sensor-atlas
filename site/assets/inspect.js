@@ -2,24 +2,33 @@ import { channelCsv, integrateInterval, measureInterval, traceEnvelope } from '.
 import { channelOverview } from './channels.js';
 import { connectGate } from './gate.js';
 import { connectSource } from './source.js';
-import { nearestIndex } from './experiment.js';
+import { nearestIndex, timeAxis } from './experiment.js';
 
 const get = id => document.getElementById(id);
 const cursors = [get('cursor-a'), get('cursor-b')];
+const chart = get('single-trace');
 let selection;
 let trace;
-let x;
+let axis;
 let drawTrace;
 let y;
+let moving;
 const overview = channelOverview(get('channel-overview'), document.querySelector('[data-channel]'));
 const gate = connectGate(get('gate'), measure);
 
 function display(number) {
-  return new Intl.NumberFormat('en-US', { maximumSignificantDigits: 5 }).format(number);
+  return String(Number(number.toPrecision(6)));
+}
+
+function metric(id, value, unit) {
+  const suffix = document.createElement('small');
+  suffix.textContent = unit;
+  get(id).replaceChildren(display(value) + ' ', suffix);
 }
 
 function measure() {
   if (!trace?.length) return;
+  const { x } = axis;
   const { run, channel, segment } = selection;
   const { unit, quantity } = run.channels[channel];
   const endpoints = cursors.map(input => trace[Number(input.value)]);
@@ -31,22 +40,36 @@ function measure() {
   const stats = measureInterval(trace, segment, a, b);
   const watts = unit === 'W' && quantity === 'power';
   get('area-label').textContent = watts ? 'Energy' : 'Integral';
-  get('area').textContent = area ? display(watts ? area.area / 3600 : area.area) + (watts ? ' Wh' : ' ' + unit + '·s') : 'No interval';
-  get('time-mean').textContent = area ? display(area.timeMean) + ' ' + unit : 'No interval';
-  get('coverage').textContent = display(area?.coveredSeconds ?? 0) + ' s';
+  const integralUnit = unit === 'rad/s' ? 'rad' : unit + '·s';
+  if (area) {
+    metric('area', watts ? area.area / 3600 : area.area, watts ? 'Wh' : integralUnit);
+    metric('time-mean', area.timeMean, unit);
+  } else {
+    get('area').textContent = get('time-mean').textContent = 'No interval';
+  }
+  metric('coverage', area?.coveredSeconds ?? 0, 's');
   get('raw-stats').textContent = stats.count + ' samples · Min ' + display(stats.min) + ' · Max ' + display(stats.max) + ' · Sample mean ' + display(stats.sampleMean) + ' ' + unit;
   get('band').setAttribute('x', Math.min(x(a), x(b)));
   get('band').setAttribute('width', Math.abs(x(b) - x(a)));
   endpoints.forEach(({ t, value }, i) => {
     const key = i ? 'b' : 'a';
-    get('label-' + key).value = t + ' s · ' + value + ' ' + unit;
+    get('label-' + key).value = t + ' s · ' + display(value) + ' ' + unit;
+    get('label-' + key).title = t + ' s · ' + value + ' ' + unit;
     cursors[i].setAttribute('aria-valuetext', t + ' seconds, ' + value + ' ' + unit);
     const marker = document.querySelector('[data-marker="' + key + '"]');
     for (const attr of ['x1', 'x2']) marker.setAttribute(attr, x(t));
+    const tip = chart.querySelector('[data-tip="' + key + '"]');
+    tip.setAttribute('cx', x(t));
+    tip.setAttribute('cy', y(value));
   });
 }
 
 function show(next) {
+  moving = undefined;
+  for (const link of document.querySelectorAll('.examples a')) {
+    if (next?.isExample && link.search === '?example=' + example) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
   selection = next;
   overview.show(next?.run);
   trace = next?.run.samples[next.channel].filter(s => s.segment === next.segment);
@@ -57,10 +80,12 @@ function show(next) {
     return;
   }
   const first = trace[0], last = trace.at(-1);
-  const points = trace.length === 1 ? trace : traceEnvelope(trace, next.segment, first.t, last.t, 800);
+  const width = chart.viewBox.baseVal.width;
+  const points = trace.length === 1 ? trace : traceEnvelope(trace, next.segment, first.t, last.t, width);
   let min = first.value, max = min;
   for (const s of points) { min = Math.min(min, s.value); max = Math.max(max, s.value); }
-  x = t => first.t === last.t ? 400 : 4 + (t - first.t) / (last.t - first.t) * 792;
+  axis = timeAxis(first.t, last.t, width, 4);
+  const { x } = axis;
   const level = Number(query.get('level'));
   gate.reset(min, max, next.run.channels[next.channel].unit,
     next.isExample && example === 'gate' && level > min && level < max ? level : undefined);
@@ -97,6 +122,32 @@ function show(next) {
 }
 
 for (const input of cursors) input.oninput = measure;
+get('full-interval').onclick = () => {
+  cursors[0].value = 0;
+  cursors[1].value = cursors[1].max;
+  measure();
+};
+
+function placeCursor(event) {
+  const bounds = chart.getBoundingClientRect();
+  const px = (event.clientX - bounds.left) * chart.viewBox.baseVal.width / bounds.width;
+  const time = axis.time(px);
+  if (!moving) {
+    const [a, b] = cursors.map(input => trace[input.valueAsNumber].t);
+    moving = Math.abs(time - a) <= Math.abs(time - b) ? cursors[0] : cursors[1];
+  }
+  moving.value = nearestIndex(trace, time);
+  measure();
+}
+chart.onpointerdown = event => {
+  if (event.button !== 0 || !event.isPrimary || !trace?.length || trace[0].t === trace.at(-1).t) return;
+  chart.setPointerCapture(event.pointerId);
+  placeCursor(event);
+};
+chart.onpointermove = event => {
+  if (moving && chart.hasPointerCapture(event.pointerId)) placeCursor(event);
+};
+chart.onlostpointercapture = () => { moving = undefined; };
 get('interpolation').onchange = () => {
   if (!trace?.length) return;
   drawTrace();
@@ -112,7 +163,7 @@ get('csv').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 const query = new URLSearchParams(location.search);
-const example = query.get('example');
-const file = ['gate', 'motion'].includes(example) ? example + '.json' : 'power.json';
+const example = ['gate', 'motion'].includes(query.get('example')) ? query.get('example') : 'power';
+const file = example + '.json';
 document.querySelector('[data-source] a').href = file;
 get('restore').onclick = connectSource(document.querySelector('[data-source]'), file, show, query.get('channel'));

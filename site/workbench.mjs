@@ -1,3 +1,4 @@
+import { icon } from './icons.mjs';
 import { bench, pendulum } from './assets/apparatus.js';
 
 export function modelRun(length) {
@@ -23,20 +24,33 @@ export function source(label, example) {
       <label>Channel <select data-channel></select></label>
       <label>Segment <select data-segment></select></label>
     </div>
-    <label class="file-label">Open session JSON <input type="file" accept=".json,application/json" data-file></label>
-    <a href="${example}" download>Download example JSON</a>
+    <label class="file-label">${icon('import')} Open session JSON <input type="file" accept=".json,application/json" data-file></label>
+    <a href="${example}" download>Download example JSON ${icon('down')}</a>
     <p data-error role="alert"></p>
   </fieldset>`;
 }
 
+export function heading(inspect) {
+  const root = inspect ? '../' : './';
+  return `<header class="section-title">
+      <h1>${inspect ? 'Inspect a recording' : 'Compare recordings'}</h1>
+      <nav class="work-modes" aria-label="Workbench modes">
+        <a href="${root}inspect/"${inspect ? ' aria-current="page"' : ''}>${icon('graph')} Inspect</a>
+        <a href="${root}"${inspect ? '' : ' aria-current="page"'}>${icon('compare')} Compare periods</a>
+      </nav>
+    </header>`;
+}
+
 export function workbench() {
   return `<section class="section workbench">
-    <header class="section-title"><h1>Compare recordings</h1>
-    <p class="lead">The two example runs model a 40 cm and an 80 cm pendulum. To compare your own measurements, open two Pocket Lab sessions and select the oscillating axis from each. Files are read in this browser.</p></header>
-    <nav class="work-modes" aria-label="Workbench modes"><a aria-current="page" href="./">Compare periods</a><a href="inspect/">Inspect one recording</a></nav>
+    ${heading(false)}
     <noscript>Enable JavaScript to compare the recordings.</noscript>
-    <div class="run-pair">${source('Reference', 'model-0.json')}${source('Trial', 'model-1.json')}</div>
-    <button class="button" id="reset-models">Restore examples</button>
+    <aside class="sources">
+      ${source('Reference', 'model-0.json')}${source('Trial', 'model-1.json')}
+      <button class="button" id="reset-models">${icon('reset')} Restore examples</button>
+      <p>Session files stay in this browser.</p>
+    </aside>
+    <div class="analysis">
     <p role="status" id="comparison-status"></p>
     <section id="comparison" hidden aria-label="Comparison results">
       <dl class="comparison-metrics"><div><dt>Reference period</dt><dd id="reference-period"></dd></div><div><dt>Trial period</dt><dd id="trial-period"></dd></div><div><dt>Period change</dt><dd id="period-change"></dd></div></dl>
@@ -48,5 +62,6 @@ export function workbench() {
       <table><caption>Source measurements</caption><thead><tr><th>Run</th><th>Cycles</th><th>First crossing</th><th>Cycle range</th></tr></thead><tbody id="period-details"></tbody></table>
     </section>
     <p class="bench-method"><a href="../docs/pendulum/">How the SDK measures a period</a></p>
+    </div>
   </section>`;
 }
