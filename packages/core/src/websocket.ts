@@ -27,21 +27,29 @@ export function bindSocket<K extends string>(
   onInvalid: () => void,
   decode?: FrameDecoder,
 ) {
+  let state: "waiting" | "live" | "interrupted" = "waiting";
+  function reject() {
+    if (state === "live") {
+      instrument.gap(channel);
+      state = "interrupted";
+    }
+    onInvalid();
+  }
   function message(event: { data: unknown }) {
     let frame: unknown;
     try {
       if (decode) frame = decode(event.data);
       else frame = typeof event.data === "string" ? JSON.parse(event.data) : null;
     } catch {
-      onInvalid();
+      reject();
       return;
     }
     const samples: unknown[] = Array.isArray(frame) ? frame : [frame];
     if (!samples.length || !validSamples(samples)) {
-      onInvalid();
+      reject();
       return;
     }
-    instrument.writeBatch(channel, samples);
+    if (instrument.writeBatch(channel, samples)) state = "live";
   }
   let closed = false;
   function disconnect() {
@@ -49,7 +57,7 @@ export function bindSocket<K extends string>(
     closed = true;
     socket.removeEventListener("message", message);
     socket.removeEventListener("close", disconnect);
-    instrument.gap(channel);
+    if (state !== "interrupted") instrument.gap(channel);
   }
   socket.addEventListener("message", message);
   socket.addEventListener("close", disconnect);

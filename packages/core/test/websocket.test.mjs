@@ -60,3 +60,25 @@ test("an application decoder can reject a frame and recover on the same binding"
   send("bad");
   assert.equal(invalid, 3);
 });
+
+test("a rejected frame breaks continuity before a trigger or clock restart", () => {
+  const lab = createInstrument({ channels: { gate: { quantity: "voltage", unit: "V", clock: "board" } } });
+  const socket = new EventTarget();
+  const gaps = [];
+  const detach = bindSocket(socket, lab, "gate", () => gaps.push(lab.diagnostics("gate").segment));
+  const send = data => socket.dispatchEvent(new MessageEvent("message", { data }));
+  lab.arm({ channel: "gate", edge: "rising", level: 1, preSamples: 4 });
+  send('{"t":10,"value":0}');
+  send("{");
+  send("[]");
+  send('{"t":11,"value":2}');
+  assert.equal(lab.collecting, false);
+  send('[{"t":12,"value":0},{"t":13,"value":null}]');
+  send('[{"t":0,"value":0},{"t":1,"value":1}]');
+  const run = lab.stop();
+  assert.deepEqual(gaps, [1, 1, 2]);
+  assert.deepEqual(run.samples.gate, [{ t: 0, value: 0, segment: 2 }, { t: 1, value: 1, segment: 2 }]);
+  assert.equal(run.trigger.t, 1);
+  detach();
+  assert.equal(lab.diagnostics("gate").segment, 3);
+});
