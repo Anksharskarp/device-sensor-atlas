@@ -122,13 +122,18 @@ try {
     assert.ok(Math.abs(result.periodSeconds - 1.2) < 1e-6);
     const meter = createInstrument({ channels: { flow: { quantity: "volumeFlow", unit: "L/min", clock: "probe" } } });
     const socket = new EventTarget();
-    const detach = bindSocket(socket, meter, "flow", () => assert.fail("Invalid frame"));
+    let rejected = 0;
+    const detach = bindSocket(socket, meter, "flow", () => rejected++);
     meter.start("Dispensed volume");
     for (const t of [0, 5, 20]) {
       socket.dispatchEvent(new MessageEvent("message", { data: JSON.stringify({ t, value: 3 }) }));
     }
+    socket.dispatchEvent(new MessageEvent("message", { data: "{" }));
+    socket.dispatchEvent(new MessageEvent("message", { data: JSON.stringify({ t: 0, value: 1 }) }));
     detach();
     const saved = parseRun(serializeRun(meter.stop()));
+    assert.equal(rejected, 1);
+    assert.deepEqual(saved.samples.flow.map(s => s.segment), [0, 0, 0, 1]);
     const volume = integrateInterval(saved.samples.flow, 0, 0, 20, { interpolation: "previous" });
     assert.equal(volume.area / 60, 1);
     assert.equal(volume.timeMean, 3);
