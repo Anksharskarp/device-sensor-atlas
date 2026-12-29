@@ -9,6 +9,35 @@ function guideLink(from, to) {
   return path ? path + '/' : './';
 }
 
+function guideIndex(guides, current) {
+  const groups = [
+    ['The lab', ['docs', 'docs/workspace', 'docs/probes', 'docs/design']],
+    ['Experiments', ['docs/pendulum', 'docs/sensor-hub', 'docs/power', 'docs/tilt']],
+    ['Developers', ['docs/integration', 'docs/sessions', 'docs/custom-instruments', 'docs/contributing', 'docs/roadmap']],
+    ['Distribution', ['docs/pocket-lab-distribution', 'docs/releases', 'docs/support', 'docs/privacy']],
+  ];
+  const remaining = new Map(guides.map(entry => [entry.route, entry]));
+  const sections = groups.map(([title, routes]) => {
+    const links = routes.map(route => {
+      const entry = remaining.get(route);
+      if (!entry) throw new Error('Missing guide ' + route);
+      remaining.delete(route);
+      return entry;
+    });
+    return [title, links];
+  });
+  if (remaining.size) sections.push(['More guides', [...remaining.values()]]);
+  return sections.map(([title, links]) => {
+    const items = links.map(entry => {
+      const active = entry === current ? ' aria-current="page"' : '';
+      const terms = [...entry.markdown.matchAll(/^#{1,3} (.+)$/gm)].map(match => match[1])
+        .join(' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ');
+      return `<a href="${guideLink(current.route, entry.route)}" data-terms="${terms}"${active}>${entry.title}</a>`;
+    });
+    return `<section><h2>${title}</h2>${items.join('')}</section>`;
+  }).join('');
+}
+
 export async function buildGuides(repo, render) {
   const files = await readdir(resolve(repo, 'docs'), { recursive: true });
   const rootGuides = new Map([['README.md', 'docs'], ['CONTRIBUTING.md', 'docs/contributing']]);
@@ -24,10 +53,6 @@ export async function buildGuides(repo, render) {
 
   for (const guide of guides) {
     const root = '../'.repeat(guide.route.split('/').length);
-    const navigation = guides.map(entry => {
-      const active = entry === guide ? ' aria-current="page"' : '';
-      return `<a href="${guideLink(guide.route, entry.route)}"${active}>${entry.title}</a>`;
-    }).join('');
     const counts = new Map();
     const parser = new Marked({
       walkTokens(token) {
@@ -60,8 +85,12 @@ export async function buildGuides(repo, render) {
       },
     });
     await render(guide.route, {
-      title: guide.title, current: 'Docs', root,
-      body: `<div class="guide-layout"><aside><h2>Documentation</h2><nav aria-label="Guides">${navigation}</nav></aside>
+      title: guide.title, current: 'Docs', root, scripts: ['guides.js'],
+      body: `<div class="guide-layout"><aside>
+<details id="guide-index"><summary>Guide index</summary>
+<input type="search" aria-label="Find a guide" placeholder="Find a guide" hidden>
+<nav aria-label="Guides">${guideIndex(guides, guide)}</nav><span role="status"></span></details>
+</aside>
 <article class="guide prose">${parser.parse(guide.markdown)}</article></div>`,
     });
   }

@@ -24,9 +24,10 @@ ${styles.map(file => `<link rel="stylesheet" href="${root}assets/${file}">`).joi
 </head>
 <body${current === 'Experiments' ? ' class="home"' : ['Workspace', 'Workbench'].includes(current) ? ' class="studio"' : ''}>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="top"><div class="bar">${brand}<nav aria-label="Main">${navigation.map(link).join('')}</nav><a class="repository" href="${project.repository}">GitHub ${icon('external')}</a></div></header>
+<header class="top"><div class="bar">${brand}<button id="menu" aria-expanded="false" aria-controls="navigation" hidden>Menu ${icon('plus')}</button>
+<nav id="navigation" aria-label="Main">${navigation.map(link).join('')}<a class="repository" href="${project.repository}">GitHub ${icon('external')}</a></nav></div></header>
 <main id="main" class="frame">${body}</main>
 <footer><div class="bar">${brand}${offline}<span>© ${project.author}</span></div></footer>
-${scripts.map(script => `<script type="module" src="${root}assets/${script}"></script>`).join('')}
+${['navigation.js', ...scripts].map(script => `<script type="module" src="${root}assets/${script}"></script>`).join('')}
 </body></html>\n`;
 }

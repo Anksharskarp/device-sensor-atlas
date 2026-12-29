@@ -2,7 +2,7 @@ import { powerExample } from '../apps/pocket-lab/src/instruments/power.ts';
 import { gateModel } from './assets/gate-model.js';
 import { showcase } from './showcase.mjs';
 import { apparatus } from './apparatus.mjs';
-import { postList } from './posts/index.mjs';
+import { postList, posts } from './posts/index.mjs';
 
 function tiltBench() {
   return `<figure class="mini-bench"><figcaption>Static tilt model <span>Accelerometer</span></figcaption>
@@ -85,5 +85,5 @@ export function home() {
   analysis={VolumeReport}
   threshold
 /&gt;</code></pre></figure></section>
-  <section class="section journal"><header class="section-title"><h2>Development journal</h2><a href="../journal/">All entries</a></header>${postList('../journal/')}</section>`;
+  <section class="section journal"><header class="section-title"><h2>Development journal</h2><a href="../journal/">All entries</a></header>${postList('../journal/', posts.slice(0, 3))}</section>`;
 }

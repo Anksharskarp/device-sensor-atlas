@@ -17,7 +17,7 @@ import { studio } from './studio.mjs';
 import { home } from './home.mjs';
 import { page } from './layout.mjs';
 import { buildOffline } from './offline.mjs';
-import { postDate, postList, posts } from './posts/index.mjs';
+import { journal, postDate, posts } from './posts/index.mjs';
 
 const site = dirname(fileURLToPath(import.meta.url));
 const output = resolve(site, 'dist');
@@ -59,18 +59,19 @@ await writeFile(resolve(output, 'workbench/inspect/motion.json'), JSON.stringify
 
 await render('journal', {
   title: 'Development journal', current: 'Journal', root: '../',
-  body: `<section class="section"><header class="section-title"><p class="eyebrow">${project.author}</p>
-<h1>Development journal</h1></header>${postList('./')}</section>`,
+  body: journal(),
 });
 
-for (const post of posts) {
+for (const [i, post] of posts.entries()) {
+  const next = posts[i + 1];
   const source = await readFile(resolve(site, 'posts', post.slug + '.md'), 'utf8');
   await render('journal/' + post.slug, {
     ...post, current: 'Journal', root: '../../',
     body: `<article class="section article"><header class="article-heading"><p class="eyebrow"><a href="../">Journal</a></p>
 <h1>${post.title}</h1><p class="lead">${post.description}</p>
 <p class="eyebrow">${project.author} · <time datetime="${post.date}">${postDate(post.date)}</time></p></header>
-<div class="prose">${marked.parse(source)}</div><p class="article-tail"><a href="../">All journal entries</a></p></article>`,
+<div class="prose">${marked.parse(source)}</div><nav class="article-tail" aria-label="Journal entries"><a href="../">All entries</a>
+${next ? `<a href="../${next.slug}/">${next.title} →</a>` : ''}</nav></article>`,
   });
 }
 

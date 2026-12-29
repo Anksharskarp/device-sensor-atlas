@@ -2,6 +2,7 @@ export const posts = [
   {
     slug: 'one-sample-later',
     title: 'One sample later',
+    image: 'flywheel.webp',
     description: 'Following a gyroscope reading from a moving instrument to a row in the recording.',
     date: '2026-12-28',
   },
@@ -67,7 +68,21 @@ export function postDate(date) {
   }).format(new Date(date + 'T12:00:00Z'));
 }
 
-export function postList(prefix) {
-  return '<ul class="post-list">' + posts.map(post => `<li><a href="${prefix}${post.slug}/">
+export function journal() {
+  const [lead, ...rest] = posts;
+  return `<section class="section journal-index">
+    <h1>Development journal</h1>
+    <a class="feature-story" href="${lead.slug}/">
+      <div><time datetime="${lead.date}">${postDate(lead.date)}</time>
+      <h2>${lead.title}</h2><p>${lead.description}</p>
+      <span>Read entry <span aria-hidden="true">↗</span></span></div>
+      ${lead.image ? `<img src="../docs/images/${lead.image}" alt="">` : ''}
+    </a>
+    ${postList('./', rest)}
+  </section>`;
+}
+
+export function postList(prefix, entries) {
+  return '<ul class="post-list">' + entries.map(post => `<li><a href="${prefix}${post.slug}/">
 <time datetime="${post.date}">${postDate(post.date)}</time><div><h3>${post.title}</h3><p>${post.description}</p></div></a></li>`).join('') + '</ul>';
 }
