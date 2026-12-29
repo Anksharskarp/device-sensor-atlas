@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Alert, BackHandler, Image, Linking, Pressable, StatusBar, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Alert, BackHandler, Image, Linking, Pressable, StatusBar, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { SwingPreview, SwingScreen } from "./src/SwingScreen";
@@ -69,6 +69,8 @@ export default function App() {
   const [hub] = useState(() => createHub(sources));
   const [gyro] = useState(createGyroscope);
   const [screen, setScreen] = useState<Screen>("home");
+  const scroll = useRef<ScrollViewInstance>(null);
+  const scrollToTop = useCallback(() => scroll.current?.scrollTo({ y: 0, animated: false }), []);
   const home = screen === "home";
   useEffect(() => {
     if (home) return;
@@ -80,7 +82,7 @@ export default function App() {
   }, [home]);
   return <SafeAreaProvider><SafeAreaView style={[styles.page, home && { backgroundColor: c.graphite }]}>
     <StatusBar barStyle={home ? "light-content" : "dark-content"} />
-    <ScrollView key={screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <ScrollView ref={scroll} key={screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={styles.row}>
         {home ? <View style={styles.link}>
           <Image source={require("./assets/foreground.png")} style={styles.mark} />
@@ -103,7 +105,7 @@ export default function App() {
       {screen === "power" && <PowerScreen lab={power} />}
       {screen === "probe" && <ProbeScreen probe={probe} setProbe={setProbe} />}
       {screen === "manual" && <ManualScreen table={table} setTable={setTable} />}
-      {screen === "files" && <SavedRuns />}
+      {screen === "files" && <SavedRuns onNavigate={scrollToTop} />}
       {screen === "generator" && <SignalScreen />}
       {screen === "model" && <PendulumScreen />}
     </ScrollView>

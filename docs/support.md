@@ -9,6 +9,7 @@ Open **Pendulum motion** and tap **Play**. At 0.8 m and 25° with a damping rate
 - **No sensor readings.** Keep Pocket Lab in the foreground. In **Sensor hub**, tap **Connect sensors**. Check motion access in device settings and reconnect. A phone may lack a particular sensor. The [sensor guide](sensor-hub.md) explains each channel.
 - **A probe will not connect.** Check the host, port, network and local network permission. Use a trusted `wss://` endpoint. For the expected message format, see [external probes](integration.md#external-probe-in-pocket-lab). Try the example in [Power meter](power.md) to check the analysis separately.
 - **A run is missing.** Clear the search field and check **Archived**. Open a run there and tap **Restore run**. The native and browser libraries are separate. Share a session as JSON to move it between them. CSV contains just one channel.
+- **Two runs won’t overlay.** Open both from the same list, either **Active** or **Archived**. Use [Align A and Align B](pendulum.md#compare-saved-runs-on-the-phone) to match the quantity, unit, clock and timestamp kind. A probe timestamp and a receipt timestamp can describe different events.
 - **Two periods differ.** Select the same channel, segment and time interval in both tools. The browser opens the swing with a 1 to 10 s selection. The app starts with the full 12 s. Damping changes the period slightly as the swing decays. See [how cycles are counted](pendulum.md#how-the-sdk-counts-cycles).
 
 ## Contact

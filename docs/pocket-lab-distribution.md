@@ -26,11 +26,11 @@ Change the length of a simulated pendulum and watch the angle and rotation trace
 
 Record acceleration, rotation and magnetic field together on supported devices. Enter readings by hand or connect a compatible WebSocket probe. Use two cursors to inspect individual samples, time a pulse, fit a line or calculate energy from a wattmeter.
 
-Save runs on the device, find them by name or unit, and share a complete session as JSON or one channel as CSV. The built-in experiments work offline without an account.
+Save runs on the device, find them by name or unit and align two traces at the same event. Compare periods or average readings, then share a complete session as JSON or one channel as CSV. The built-in experiments work offline without an account.
 
 **Reviewer walkthrough**
 
-Open **Pendulum motion**, play the simulation and increase the length twice. Expect a period near 1.914 s. Save it, open **Saved runs**, select the run and tap **Data table**. In **Power meter**, inspect the example with the full interval for 1.250 Wh. No account or external hardware is needed for these steps.
+Open **Pendulum motion**, play the simulation and save it. Increase the length twice. Expect a period near 1.914 s. Save that run too. In **Saved runs**, open the 0.8 m run, tap **Compare** and select the 0.9 m run. Check for +0.109 s. In **Power meter**, inspect the example with the full interval for 1.250 Wh. No account or external hardware is needed for these steps.
 
 **Assets and disclosures**
 

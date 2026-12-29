@@ -6,3 +6,4 @@ export { Button as ActionButton } from "./Button.js";
 export { instrumentColors } from "./tokens.js";
 export { IntegralReport } from "./IntegralReport.js";
 export { StatisticsReport } from "./StatisticsReport.js";
+export { RunComparison } from "./RunComparison.js";
