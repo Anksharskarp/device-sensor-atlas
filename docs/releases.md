@@ -31,7 +31,7 @@ npm publish "$CORE" --access public --tag alpha --dry-run
 npm publish "$NATIVE" --access public --tag alpha --dry-run
 ```
 
-Passing the release directory to `check:packages` checks both SHA-512 integrity values against `pack.json` before installing those exact bytes in the temporary consumers. It verifies the v1 schema export, both pendulum models, a linear fit and the WebSocket probe before bundling the app. The [integration guide](integration.md) covers bare React Native and Expo setup. Record which environments you actually built or ran.
+Passing the release directory to `check:packages` checks both SHA-512 integrity values against `pack.json` before installing those exact bytes in the temporary consumers. It verifies the v1 schema export, both pendulum models, marker alignment, a linear fit and the WebSocket probe before bundling the app. The [integration guide](integration.md) covers bare React Native and Expo setup. Record which environments you actually built or ran.
 
 ## Publish the npm candidate
 

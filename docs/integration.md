@@ -19,6 +19,8 @@ The repository still resolves `@sensor-atlas/core` and `@sensor-atlas/react-nati
 
 ## Install from a checkout
 
+The `0.1.0-alpha.4` candidate adds [trace alignment](../packages/core/README.md#align-two-recordings) and a [React Native comparison view](../packages/react-native/README.md#compare-recordings). Both work with existing v1 sessions.
+
 Use Node.js 24. Build both packages before packing them so the panel can resolve core's declarations.
 
 ```sh
@@ -32,7 +34,7 @@ In an Expo SDK 58 project using React Native 0.88.2 and React 19.3, install the 
 
 ```sh
 npx expo install react-native-svg expo-sensors
-npm install /path/to/atlas/dist/anksharskarp-sensor-atlas-core-0.1.0-alpha.3.tgz /path/to/atlas/dist/anksharskarp-sensor-atlas-react-native-0.1.0-alpha.3.tgz
+npm install /path/to/atlas/dist/anksharskarp-sensor-atlas-core-0.1.0-alpha.4.tgz /path/to/atlas/dist/anksharskarp-sensor-atlas-react-native-0.1.0-alpha.4.tgz
 ```
 
 For a development build, run `npx expo run:ios` or `npx expo run:android` after adding the sensor module. On iOS, configure the motion permission text with the Expo Sensors config plugin. Pocket Lab includes an [example configuration](../apps/pocket-lab/app.json). [Expo Gyroscope](https://docs.expo.dev/versions/latest/sdk/gyroscope/)
