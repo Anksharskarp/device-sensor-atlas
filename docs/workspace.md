@@ -8,6 +8,12 @@ On the [home page](https://anksharskarp.github.io/device-sensor-atlas/), drag th
 
 Scroll down to choose a probe or try the signal generator. Set a shape and frequency, then choose **Record signal**. The workspace opens with those settings. Review the duration and trigger before starting. The generator runs for up to 12 seconds at 200 Hz.
 
+## Inspect a recording
+
+[Try the phone roll](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/?example=motion&channel=rotation.y&at=0.02) or choose **Open session JSON** to load your own data. Drag across the graph to move the closer cursor. It stays under your control even if you cross the other marker. Each step lands on an acquired sample. Use either slider and the arrow keys for fine adjustments.
+
+**Full interval** restores the endpoints of the current segment. **Export channel CSV** keeps the original readings. With **Power cycle** selected, the full segment gives 1.25 Wh. The **Compare periods** view opens a separate pair of recordings.
+
 ## Work offline
 
 Open the workspace while connected and wait for **Ready offline** at the bottom of the page. Save a test run, disconnect and reopen **Run library** in the same browser. The simulations, guides and saved runs work offline. A WebSocket probe still needs a connection to its server.

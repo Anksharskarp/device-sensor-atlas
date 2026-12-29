@@ -46,12 +46,12 @@ await render('experiments/ten-swings', {
 await cp(resolve(site, '../packages/core/dist'), resolve(output, 'assets/core'), {
   recursive: true, filter: path => !path.endsWith('.d.ts'),
 });
-await render('workbench', { title: 'Compare recordings', current: 'Workbench', root: '../', body: workbench(), scripts: ['compare.js'] });
+await render('workbench', { title: 'Compare recordings', current: 'Workbench', styles: ['workbench.css'], root: '../', body: workbench(), scripts: ['compare.js'] });
 for (const [index, length] of exampleLengths.entries()) {
   await writeFile(resolve(output, 'workbench', 'model-' + index + '.json'), JSON.stringify(modelRun(length)));
 }
 
-await render('workbench/inspect', { title: 'Inspect a recording', current: 'Workbench', root: '../../', body: inspect(), scripts: ['inspect.js'] });
+await render('workbench/inspect', { title: 'Inspect a recording', current: 'Workbench', styles: ['workbench.css'], root: '../../', body: inspect(), scripts: ['inspect.js'] });
 await writeFile(resolve(output, 'workbench/inspect/power.json'), JSON.stringify(powerExample()));
 await writeFile(resolve(output, 'workbench/inspect/gate.json'), JSON.stringify(gateModel()));
 

@@ -32,6 +32,12 @@ The opening instrument is playable. Its dial and traces share the same time curs
 
 Opening **Pendulum motion** keeps the setting and the reading. The surrounding surface changes to paper to make room for adjustments and a report. Amber still means angle and blue still means angular velocity. Each curve has its own vertical scale. The [pendulum guide](pendulum.md) walks through the comparison.
 
+## From playback to inspection
+
+![The phone roll recording with a source selector, a two-cursor chart and the interval measurements](images/inspector.webp)
+
+The [inspector](workspace.md#inspect-a-recording) keeps its source controls beside the reading on wide screens. Drag one cursor past the other. The active cursor follows your hand across the crossing. The shaded interval follows both endpoints. The plot can simplify a long trace for display while the cursors still snap to the original samples.
+
 ## Type, light and space
 
 | Element | Design choice |
