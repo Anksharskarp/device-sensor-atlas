@@ -4,6 +4,6 @@ The [workspace](../../workspace/) now downloads a copy of the instruments, model
 
 I repeated the test in Chromium. The saved run reopened with the same 1.81 s period. I could also open the load cycle for the first time offline and measure 1.25 Wh.
 
-![Load cycle over 120 seconds with 1.25 Wh on the energy meter and Ready offline in the footer](../../docs/images/offline.png)
+[![Load cycle over 120 seconds with 1.25 Wh on the energy meter and Ready offline in the footer](../../docs/images/offline.png)](../../docs/images/offline.png)
 
 To check the next update, I served a damaged copy of the load model during a recording. The browser kept the working version. A valid replacement waited for the tab to close. When I reopened the library offline, I could read both the earlier run and the one I had saved during the update.

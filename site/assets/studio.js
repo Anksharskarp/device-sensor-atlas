@@ -218,7 +218,7 @@ function draw() {
     const input = handle.querySelector('input');
     const sample = trace[entry[key]];
     handle.hidden = live() || (key === 'b' && trace.length === 1);
-    handle.style.left = scale.x(sample.t) + 'px';
+    handle.style.left = scale.left(sample.t);
     handle.style.setProperty('--dot', scale.y(sample.value) + 'px');
     input.min = lo;
     input.max = hi;
@@ -237,7 +237,7 @@ function position() {
   seek.setAttribute('aria-valuetext', format(elapsed, 7) + ' seconds');
   const head = get('playhead');
   head.hidden = !i || live() || (zoom && (i < zoom[0] || i > zoom[1]));
-  if (scale) head.style.left = scale.x(sample.t) + 'px';
+  if (scale) head.style.left = scale.left(sample.t);
   if (entry.settings) drawRig(get('bob'), entry.run.samples.angle[i].value, entry.settings);
   for (const line of lines) {
     const value = line.overlay ? null : exact(line.samples, sample);
