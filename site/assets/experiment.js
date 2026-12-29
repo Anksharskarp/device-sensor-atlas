@@ -15,3 +15,16 @@ export function timeAxis(start, end, width, inset) {
     time: x => start + (x - inset) / span * (end - start),
   };
 }
+
+export function observePlayback(model, controls, update) {
+  const visible = new Set();
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) visible.add(target);
+      else visible.delete(target);
+    }
+    update(visible.size > 0);
+  });
+  observer.observe(model);
+  observer.observe(controls);
+}

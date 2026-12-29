@@ -3,6 +3,7 @@ import { createSignalRun } from './core/index.js';
 import { cycle, pose, sampleRate } from './motion.js';
 import { gyroscope, transition } from './gyroscope.js';
 import { explorer } from './explorer.js';
+import { observePlayback } from './experiment.js';
 
 const get = id => document.getElementById(id);
 const clamp = v => Math.max(0, Math.min(1, v));
@@ -102,11 +103,11 @@ slider.oninput = () => {
 play.disabled = slider.disabled = false;
 motion.onchange = () => playback(!motion.matches);
 document.addEventListener('visibilitychange', () => { last = undefined; schedule(); });
-new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting;
+observePlayback(stage, playbackBar, active => {
+  visible = active;
   last = undefined;
   schedule();
-}).observe(stage);
+});
 window.addEventListener('resize', scroll);
 window.addEventListener('scroll', scroll, { passive: true });
 if (location.hash === '#library') location.replace('./workspace/#library');

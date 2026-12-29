@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nearestIndex, timeAxis } from '../assets/experiment.js';
+import { nearestIndex, observePlayback, timeAxis } from '../assets/experiment.js';
 import { components, projection, transition } from '../assets/gyroscope.js';
 import { motionRun } from '../motion.mjs';
 import { signals, valueAt } from '../assets/motion.js';
@@ -21,6 +21,27 @@ test('the tour and inspector agree at each sample of the phone roll', () => {
   const [a, b] = run.samples['rotation.y'];
   assert.notEqual(a.value, b.value);
   assert.equal(a.value.toFixed(3), b.value.toFixed(3));
+});
+
+test('playback stays active until both the model and its controls scroll away', t => {
+  let notify, active;
+  const watched = new Set();
+  globalThis.IntersectionObserver = class {
+    constructor(callback) { notify = callback; }
+    observe(target) { watched.add(target); }
+  };
+  t.after(() => { delete globalThis.IntersectionObserver; });
+  observePlayback('model', 'controls', value => { active = value; });
+  assert.deepEqual(watched, new Set(['model', 'controls']));
+  notify([{ target: 'model', isIntersecting: true }, { target: 'controls', isIntersecting: true }]);
+  notify([{ target: 'model', isIntersecting: false }]);
+  assert.equal(active, true);
+  notify([{ target: 'controls', isIntersecting: false }]);
+  assert.equal(active, false);
+  notify([{ target: 'controls', isIntersecting: true }]);
+  assert.equal(active, true);
+  notify([{ target: 'controls', isIntersecting: false }, { target: 'model', isIntersecting: true }]);
+  assert.equal(active, true);
 });
 
 test('a cursor snaps to an acquired sample, preferring the earlier time in a tie', () => {
