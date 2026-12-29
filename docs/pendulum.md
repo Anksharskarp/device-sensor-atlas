@@ -4,6 +4,8 @@ Secure the phone in a pouch with room to swing clear of the floor. Keep the phon
 
 ## Try the model first
 
+On the Pocket Lab home screen, tap the right step button to advance from 0.00 s to 0.02 s. Open **Pendulum motion** by tapping the drawing. The time stays at 0.02 s. Drag the time bar to jump, then use **Previous sample** or **Next sample** for a precise reading. Screen readers can adjust **Playback time** one sample at a time. Changing a parameter starts the new run at zero. **Save run** always saves the whole simulation.
+
 In **Pendulum motion**, tap **Play** to see the suspension move with the two traces. Amber shows angle in degrees. Blue shows angular velocity in rad/s. Each uses its own scale. Save the 0.8 m run. Increase the length twice to reach 0.9 m and save again. The period over the whole run rises from about 1.805 s to 1.914 s with the initial release and damping settings.
 
 The SDK and both apps compute the same readings. The [motion model](workspace.md#change-the-period-of-a-pendulum) accounts for damping. The simpler 1.2 s **Pendulum timer** below is a separate reference signal.

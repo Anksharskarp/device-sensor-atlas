@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, BackHandler, Image, Linking, Pressable, StatusBar, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { SwingPreview, SwingScreen } from "./src/SwingScreen";
+import { Playback, SwingScreen, useSwing } from "./src/SwingScreen";
 import { instrumentColors as c } from "@anksharskarp/sensor-atlas-react-native";
 import { PendulumScreen, SignalScreen } from "./src/PendulumScreen";
 import { createGyroscope, GyroscopeScreen } from "./src/GyroscopeScreen";
@@ -42,12 +42,29 @@ function help(page: "privacy" | "support") {
   Linking.openURL(url).catch(() => Alert.alert("Open this link in your browser", url));
 }
 
-function Catalog({ open }: { open: (screen: Screen) => void }) {
+const groups = {
+  All: tools.map(([id]) => id),
+  Phone: ["hub", "gyro", "tilt"],
+  Probes: ["probe", "power"],
+  Models: ["generator", "model"],
+  Manual: ["manual"],
+} satisfies Record<string, Screen[]>;
+
+function Catalog({ open, swing }: { open: (screen: Screen) => void; swing: ReturnType<typeof useSwing> }) {
+  const [group, select] = useState<keyof typeof groups>("All");
+  const active: Screen[] = groups[group];
   return <>
-    <SwingPreview open={() => open("swing")} />
+    <Playback swing={swing} open={() => open("swing")} />
     <View>
       <Text accessibilityRole="header" style={styles.heading}>Instruments</Text>
-      {tools.map(([id, description, path]) =>
+      <View style={styles.filters}>
+        {(Object.keys(groups) as (keyof typeof groups)[]).map(label =>
+          <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: group === label }}
+            style={[styles.filter, group === label && styles.selected]} onPress={() => select(label)}>
+            <Text style={[styles.detail, group === label && styles.active]}>{label}</Text>
+          </Pressable>)}
+      </View>
+      {tools.filter(([id]) => active.includes(id)).map(([id, description, path]) =>
         <Pressable key={id} accessibilityRole="button" onPress={() => open(id)}
           style={({ pressed }) => [styles.entry, pressed && styles.pressed]}>
           <Icon path={path} />
@@ -63,6 +80,7 @@ function Catalog({ open }: { open: (screen: Screen) => void }) {
 }
 
 export default function App() {
+  const swing = useSwing();
   const [probe, setProbe] = useState<Probe>();
   const [table, setTable] = useState(emptyTable);
   const [power] = useState(createPowerMeter);
@@ -96,9 +114,9 @@ export default function App() {
           <Text style={[styles.nav, home && { color: c.light }]}>Saved runs</Text>
         </Pressable>}
       </View>
-      <Text accessibilityRole="header" style={[styles.title, home && { color: c.light }]}>{screens[screen]}</Text>
-      {home && <Catalog open={setScreen} />}
-      {screen === "swing" && <SwingScreen />}
+      <Text accessibilityRole="header" style={[styles.title, home && styles.coverTitle]}>{screens[screen]}</Text>
+      {home && <Catalog open={setScreen} swing={swing} />}
+      {screen === "swing" && <SwingScreen swing={swing} />}
       {screen === "hub" && <HubScreen lab={hub} />}
       {screen === "gyro" && <GyroscopeScreen lab={gyro} />}
       {screen === "tilt" && <TiltScreen />}
@@ -121,7 +139,12 @@ const styles = StyleSheet.create({
   brand: { color: c.light, fontSize: 18, fontWeight: "600", letterSpacing: -0.6 },
   nav: { fontSize: 15, fontWeight: "500", color: c.ink },
   title: { fontSize: 36, fontWeight: "600", letterSpacing: -1.4, color: c.ink },
-  heading: { fontSize: 19, fontWeight: "600", color: c.light, paddingVertical: 6, letterSpacing: -0.5 },
+  coverTitle: { color: c.light, fontSize: 48, fontWeight: "500", letterSpacing: -2.1 },
+  heading: { fontSize: 21, fontWeight: "500", color: c.light, paddingTop: 4, letterSpacing: -0.6 },
+  filters: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", columnGap: 8, borderBottomColor: c.divider, borderBottomWidth: 1 },
+  filter: { minHeight: 46, justifyContent: "center", borderBottomWidth: 2, borderBottomColor: "transparent" },
+  selected: { borderBottomColor: c.amber },
+  active: { color: c.light, fontWeight: "600" },
   entry: { flexDirection: "row", alignItems: "center", paddingVertical: 12, gap: 15,
     borderBottomColor: c.divider, borderBottomWidth: StyleSheet.hairlineWidth },
   copy: { flex: 1, gap: 3 },
