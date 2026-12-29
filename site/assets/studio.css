@@ -179,6 +179,13 @@ th { background: var(--inset); position: sticky; top: 0; }
   dialog { padding: 1.15rem; }
   dialog input:not([type=range]), textarea, dialog select { font-size: 1rem; }
 }
+@media (width < 20rem) {
+  .studio { --gutter: 4vw; --pad: 4vw; }
+  .analysis h2 .icon { display: none; }
+  #results { grid-template-columns: minmax(0, 1fr); }
+  dialog { width: 92%; padding: 4vw; }
+  dialog h2 { font-size: 1.1rem; }
+}
 
 #sensors { overflow: hidden; }
 #sensor-list { overflow: auto; max-height: 24rem; }

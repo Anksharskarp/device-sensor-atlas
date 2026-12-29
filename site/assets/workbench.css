@@ -80,3 +80,11 @@
   .cursor-reading { flex-basis: 100%; }
   .workbench table { display: block; overflow-x: auto; }
 }
+@media (width < 20rem) {
+  .workbench h1 { font-size: min(2rem, 16vw); }
+  .run-source, .source-inputs, .comparison-metrics { grid-template-columns: minmax(0, 1fr); }
+  .run-source [data-name], .source-inputs, .run-source [data-error] { grid-column: auto; }
+  .run-source > a { justify-self: center; }
+  .overlay-axis span:nth-child(2) { order: 1; flex-basis: 100%; text-align: center; }
+  .comparison-metrics > div { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .2rem; }
+}

@@ -38,6 +38,14 @@ Opening **Pendulum motion** keeps the setting and the reading. The surrounding s
 
 The [inspector](workspace.md#inspect-a-recording) keeps its source controls beside the reading on wide screens. Drag one cursor past the other. The active cursor follows your hand across the crossing. The shaded interval follows both endpoints. The plot can simplify a long trace for display while the cursors still snap to the original samples.
 
+## Making room for larger text
+
+![The outer ring, the phone roll timeline and cursor A with keyboard focus on three 390-pixel screens](images/large-text.webp)
+
+These views use a 32 px browser font. The sensor names stack beside their traces and each measurement gets a full row. The time slider has its own space above the signals, so its focus outline stays clear of the next control.
+
+In the 3D view, swipe sideways to turn a part and vertically to reach the controls. Selecting a part with the keyboard brings **All parts** into view. Press **Enter** to return to that part’s label.
+
 ## Reading at the bench
 
 ![The journal pairs a close-up of the flywheel with an entry about two adjacent readings](images/journal.webp)
@@ -53,7 +61,7 @@ On a phone, **Guide index** opens above the article. On a wide screen it stays a
 | Stage | Use near black `#090a0b` behind the model and graphite `#0c0d0f` behind the workspace. Let the silhouette define the edge. |
 | Reading | Use amber `#ffb54e` for the primary signal on dark surfaces. A second trace uses blue `#80d4ff`. Label both quantities and keep their units in view. |
 | Text | Use Helvetica Neue or a system sans serif for titles. Set times, scales and changing readings in a fixed-width face or use tabular figures so digits stay put. |
-| Spacing | The opening gutter grows from 1.25 rem to 7.5 rem with the screen. Titles, rules and controls share that edge. Keep labels outside the moving parts. |
+| Spacing | Titles, rules and controls share the same edge. On narrow screens with enlarged text, leave 5% on either side. Keep labels outside the moving parts. |
 
 Change the [shared palette](../packages/react-native/src/tokens.ts) once for the web and native instruments. The [site tokens](../site/assets/tokens.css) define type and page widths. The [opening layout](../site/assets/discover.css) owns the stage proportions.
 
@@ -61,7 +69,7 @@ Change the [shared palette](../packages/react-native/src/tokens.ts) once for the
 
 1. Focus the trace. Press **Home**, then **Right Arrow**. Both values round to 0.377 rad/s. The time must change from 0.00 s to 0.02 s.
 2. Open the model, choose a part and use the arrow keys on **Rotation**. Press **Escape**, then **Inspect run**. Cursor A should show 0.02 s. At 50 Hz that is the second acquired sample.
-3. Repeat on a narrow phone. Tap a part, drag to rotate and return to the same place. Check that every label remains clear in landscape.
+3. Repeat at 320 px wide with the browser font set to 32 px. Check that you can reach every part, see the focused button and return to the same sample. Try landscape as well.
 4. Turn on reduced motion. Playback starts paused, the assembly opens directly and the page scrolls normally. Without WebGL, a still view replaces the drawing. Playback and inspection still work.
 5. Check the [offline path](workspace.md#work-offline) and reload the instrument without a network connection.
 
