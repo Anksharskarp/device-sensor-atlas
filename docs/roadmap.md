@@ -4,7 +4,9 @@ The next field trial should reproduce a saved measurement in a second app using 
 
 ## Starting point
 
-Both SDKs are [available on npm](integration.md#install-from-npm) at `0.1.0-alpha.4`. A fresh Expo project installed both packages from npm and exported iOS and Android bundles. Increasing the simulated pendulum length from 80 cm to 90 cm increased the period by 0.109 s. Aligning the second trace at 0.02 s preserved the original timestamp. A [standalone Node project](integration.md#install-core-in-a-node-project) reproduced a 2 V·s integral from a binary probe frame.
+Both SDKs are [available on npm](integration.md#install-from-npm) at `0.1.0-alpha.4`. The [GitHub release](https://github.com/Anksharskarp/device-sensor-atlas/releases/tag/v0.1.0-alpha.4) includes both archives and the integrity manifest. The [public package check](releases.md#github-releases-and-pages) matched both archives byte for byte with npm.
+
+A fresh Expo project installed both packages from npm and exported iOS and Android bundles. Increasing the simulated pendulum length from 80 cm to 90 cm increased the period by 0.109 s. Aligning the second trace at 0.02 s preserved the original timestamp. A [standalone Node project](integration.md#install-core-in-a-node-project) reproduced a 2 V·s integral from a binary probe frame.
 
 Pocket Lab measures pulse width, period, static tilt and watt-hours. Its [sensor hub](sensor-hub.md) records up to three vector sources together. You can enter readings by hand, connect an external probe over WebSocket, archive and restore runs, or export session JSON and per-channel CSV. The [browser workspace](workspace.md) also supports [USB serial and Bluetooth UART probes](probes.md) in compatible browsers. After the [first online visit](workspace.md#work-offline), you can reopen saved runs and align them at named markers offline.
 
@@ -18,7 +20,6 @@ Pocket Lab ran on the iOS 27.2 simulator and an Android emulator with simulated 
 | --- | --- | --- |
 | Fresh-app installation | Pack the candidate commit and install the tarballs in a separate minimal Expo app and a bare React Native app. Document the peer versions, native install steps and one sensor callback. | Another developer can build the app, feed a known signal and recover the expected result using only the public imports. |
 | Accessible inspection | In Chromium at 320 px with a [32 px font](design.md#making-room-for-larger-text), keyboard checks covered triggering, changing segments, both cursors and both exports. Repeat on a phone with VoiceOver and TalkBack. | A user can select either endpoint, step one acquired sample and hear the time, value and unit without dragging a marker. |
-| Release artifacts | Follow the [SDK release guide](releases.md) to attach the inspected archives and integrity manifest to the GitHub prerelease. | The downloaded files match the versions and integrity values on npm. |
 
 ## Next milestone: recordings that survive interruptions
 

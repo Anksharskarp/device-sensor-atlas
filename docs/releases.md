@@ -59,7 +59,15 @@ For repeat releases, configure a trusted publisher on each npm package, bound to
 
 ## GitHub Releases and Pages
 
-Tag the exact tested commit with `v<VERSION>` after confirming that the tag is unused. Push that tag and create a GitHub release targeting it. Mark alpha and beta versions as prereleases. Attach the two inspected tarballs and integrity manifest. Include the install command, supported peer versions, user-visible changes, schema changes or migration instructions, and the verification performed. Download an asset from the release and compare it with the candidate. [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+Tag the exact tested commit with `v<VERSION>` after confirming that the tag is unused. Push that tag and create a GitHub release targeting it. Mark alpha and beta versions as prereleases. Attach the two inspected tarballs and integrity manifest. Include the install command, supported peer versions, user-visible changes, schema changes or migration instructions, and the verification performed. [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+
+Download both archives and `pack.json` from the GitHub release into a fresh directory. From the matching checkout, set `OUT` to that directory and run the public package check.
+
+```sh
+npm run check:packages -- "$OUT" --published
+```
+
+The check uses [npm pack](https://docs.npmjs.com/cli/v11/commands/npm-pack/) to fetch the exact versions pinned by Pocket Lab. It verifies the manifest and compares each downloaded archive byte for byte with npm before installing either SDK. A mismatch names the file to investigate. The command leaves both registries and the download directory unchanged.
 
 Pages already deploys from matching changes on `main`. Build with `npm run site`, preview `site/dist` and check links under the repository subpath. After merge, inspect the **Project site** workflow for that commit and open the deployed guides and inspector. Update the README install example only when the registry version resolves. Correct a broken deployment in source and redeploy through the workflow. [Pages workflow](../.github/workflows/pages.yml) · [Live workbench](https://anksharskarp.github.io/device-sensor-atlas/workbench/)
 
