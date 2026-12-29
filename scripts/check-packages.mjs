@@ -5,6 +5,13 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+const { values, positionals } = parseArgs({ options: { published: { type: "boolean" } }, allowPositionals: true });
+const [release] = positionals;
+if (positionals.length > 1 || (values.published && !release)) {
+  throw new Error("Usage: npm run check:packages -- <release-directory> [--published]");
+}
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const app = join(root, "apps/pocket-lab");
@@ -22,13 +29,17 @@ try {
   const manifest = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
   const core = "@anksharskarp/sensor-atlas-core";
   const native = "@anksharskarp/sensor-atlas-react-native";
-  const release = process.argv[2];
+  const packages = [core, native];
   const records = release ? JSON.parse(readFileSync(join(release, "pack.json"), "utf8")) : [];
   if (!release) npm(root, "pack", "-w", core, "-w", native, "--pack-destination", consumer);
   const version = manifest.dependencies[core];
   assert.equal(manifest.dependencies[native], version, "Pocket Lab must pin both SDKs to the same version");
   const tarballs = readdirSync(release || consumer);
-  for (const name of [core, native]) {
+  if (values.published) {
+    npm(scratch, "pack", "--ignore-scripts", "--prefer-online", "--registry=https://registry.npmjs.org/",
+      ...packages.map(name => name + "@" + version));
+  }
+  for (const name of packages) {
     const file = name.replace(/^@/, "").replace("/", "-") + "-" + version + ".tgz";
     if (!tarballs.includes(file)) throw new Error("Missing tarball for " + name);
     if (release) {
@@ -36,6 +47,10 @@ try {
       const archive = readFileSync(join(release, file));
       const integrity = "sha512-" + createHash("sha512").update(archive).digest("base64");
       assert.equal(entry?.integrity, integrity, "Check pack.json and the archive for " + name);
+      if (values.published) {
+        assert.ok(archive.equals(readFileSync(join(scratch, file))), file + " differs from the archive on npm");
+        console.log(file + " matches npm");
+      }
       writeFileSync(join(consumer, file), archive);
     }
     manifest.dependencies[name] = "file:./" + file;
@@ -65,7 +80,7 @@ try {
   }
   npm(consumer, "install", "--prefer-offline", "--no-audit", "--no-fund");
   const license = readFileSync(join(root, "LICENSE"), "utf8");
-  for (const name of [core, native]) {
+  for (const name of packages) {
     const installed = join(consumer, "node_modules", name);
     const metadata = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
     assert.equal(metadata.name, name);
