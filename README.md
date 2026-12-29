@@ -15,10 +15,10 @@ Try the [interactive gyroscope](https://anksharskarp.github.io/device-sensor-atl
 In a React Native 0.88.2 app with React 19.3, install both SDKs at the same version.
 
 ```sh
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.3 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.3 react-native-svg@15.16.0
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.4 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.4 react-native-svg@15.16.0
 ```
 
-The `alpha` release includes the adjustable pendulum, signal generator, interval statistics and table inspector. Use the versions above for these features. The npm `latest` tag still points to `0.1.0-alpha.2`.
+The [alpha release](https://github.com/Anksharskarp/device-sensor-atlas/releases/tag/v0.1.0-alpha.4) lets you align two traces at a common event and compare their periods. The npm `latest` tag still points to `0.1.0-alpha.2`.
 
 For Node.js, install [core](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-core) alone. The [React Native package](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-react-native) adds the instrument panel and recording inspector. See [installation and sources](docs/integration.md) for Expo setup and a first measurement.
 
@@ -105,7 +105,7 @@ For a worked custom report, [measure 0.600 L from a saved flow recording](docs/c
 | [@anksharskarp/sensor-atlas-react-native](packages/react-native) | InstrumentPanel, TracePlot, Meter, CaptureControls, TimeCursor, RunInspector and RunComparison |
 | [Pocket Lab](apps/pocket-lab) | Expo reference app built with both packages |
 
-The SDKs share the [v1 recording format](docs/sessions.md). For `alignTraces` and `RunComparison`, [pack this checkout](docs/integration.md#install-from-a-checkout). These additions are in the `0.1.0-alpha.4` candidate.
+The SDKs share the [v1 recording format](docs/sessions.md). Use [`alignTraces`](packages/core/README.md#align-two-recordings) to keep the original timestamps or [`RunComparison`](packages/react-native/README.md#compare-recordings) to place the markers on a phone.
 
 ## Develop
 

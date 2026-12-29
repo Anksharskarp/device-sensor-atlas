@@ -8,8 +8,10 @@ In an Expo SDK 58 project with React 19.3.0 and React Native 0.88.2, run the fol
 
 ```sh
 npx expo install react-native-svg
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.3 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.3
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.4 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.4
 ```
+
+Open existing v1 sessions with [trace alignment](../packages/core/README.md#align-two-recordings) or the [React Native comparison view](../packages/react-native/README.md#compare-recordings).
 
 For phone motion input, run `npx expo install expo-sensors` and follow the [gyroscope setup](#expo-gyroscope). The panel also accepts readings from your own callback.
 
@@ -18,8 +20,6 @@ For phone motion input, run `npx expo install expo-sensors` and follow the [gyro
 The repository still resolves `@sensor-atlas/core` and `@sensor-atlas/react-native` as local development aliases. In a separate app, replace those imports with `@anksharskarp/sensor-atlas-core` and `@anksharskarp/sensor-atlas-react-native`. Keep any subpath, such as `/websocket`. Session files still use v1.
 
 ## Install from a checkout
-
-The `0.1.0-alpha.4` candidate adds [trace alignment](../packages/core/README.md#align-two-recordings) and a [React Native comparison view](../packages/react-native/README.md#compare-recordings). Both work with existing v1 sessions.
 
 Use Node.js 24. Build both packages before packing them so the panel can resolve core's declarations.
 
@@ -46,7 +46,7 @@ For a bare React Native 0.88.2 app on React 19.3, install `react-native-svg@15.1
 In a separate directory with a `package.json`, install core and check the bundled pendulum period.
 
 ```sh
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.3
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.4
 node --input-type=module <<'JS'
 import { createPendulumRun, measurePeriod } from "@anksharskarp/sensor-atlas-core";
 const { rotation } = createPendulumRun().samples;
