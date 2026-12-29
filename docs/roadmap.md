@@ -4,13 +4,13 @@ The next field trial should reproduce a saved measurement in a second app using 
 
 ## Starting point
 
-Both SDKs are [available on npm](integration.md#install-from-npm) at `0.1.0-alpha.3`. A fresh Expo project installed both packages from npm and exported iOS and Android bundles. The measured period was 0.500 s for a generated 2 Hz square wave and 1.914 s for the simulated 90 cm pendulum. A [standalone Node project](integration.md#install-core-in-a-node-project) reproduced a 2 V·s integral from a binary probe frame.
+Both SDKs are [available on npm](integration.md#install-from-npm) at `0.1.0-alpha.4`. A fresh Expo project installed both packages from npm and exported iOS and Android bundles. Increasing the simulated pendulum length from 80 cm to 90 cm increased the period by 0.109 s. Aligning the second trace at 0.02 s preserved the original timestamp. A [standalone Node project](integration.md#install-core-in-a-node-project) reproduced a 2 V·s integral from a binary probe frame.
 
 Pocket Lab measures pulse width, period, static tilt and watt-hours. Its [sensor hub](sensor-hub.md) records up to three vector sources together. You can enter readings by hand, connect an external probe over WebSocket, archive and restore runs, or export session JSON and per-channel CSV. The [browser workspace](workspace.md) also supports [USB serial and Bluetooth UART probes](probes.md) in compatible browsers. After the [first online visit](workspace.md#work-offline), you can reopen saved runs and align them at named markers offline.
 
 The [irregular flow fixture and hand calculation](custom-instruments.md#reproduce-an-interrupted-flow-reading) exercise a custom volume report with a ten-second gap. The reproducible result is 0.600 L over nine covered seconds.
 
-Pocket Lab ran on the iOS 27.2 simulator and an Android emulator with simulated sensor input. The preview and production profiles are in [the mobile guide](pocket-lab-distribution.md). Signed phone builds and hardware performance measurements remain open. The [original brief](../sensor-atlas-plan.md) sets the long-term targets. Track implementation in [GitHub Issues](https://github.com/Anksharskarp/device-sensor-atlas/issues) and link a merged change or a benchmark before marking a target complete.
+Pocket Lab ran on the iOS 27.2 simulator and an Android emulator with simulated sensor input. The preview and production profiles are in [the mobile guide](pocket-lab-distribution.md). The iOS distribution archive and Android upload bundle are signed. Store testing and physical sensor measurements remain open. The [original brief](../sensor-atlas-plan.md) sets the long-term targets. Track implementation in [GitHub Issues](https://github.com/Anksharskarp/device-sensor-atlas/issues) and link a merged change or a benchmark before marking a target complete.
 
 ## Public alpha follow-up
 
