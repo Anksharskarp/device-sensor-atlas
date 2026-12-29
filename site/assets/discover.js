@@ -1,3 +1,4 @@
+import './navigation.js';
 import { createSignalRun } from './core/index.js';
 import { cycle, pose, sampleRate } from './motion.js';
 import { gyroscope, transition } from './gyroscope.js';
@@ -18,20 +19,6 @@ const peak = pose(0).rotation.y;
 const inspect = document.querySelector('.inspect');
 const motionRun = inspect.href;
 const timestamp = get('timestamp');
-const menu = get('menu');
-menu.hidden = false;
-menu.onclick = () => menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true');
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
-    menu.setAttribute('aria-expanded', 'false');
-    menu.focus();
-  }
-});
-function dismiss(event) {
-  if (!event.target.closest('header')) menu.setAttribute('aria-expanded', 'false');
-}
-document.addEventListener('focusin', dismiss);
-document.addEventListener('pointerdown', dismiss);
 
 let frame, last, elapsed = .86, draw;
 let playing = !motion.matches;

@@ -38,6 +38,14 @@ Opening **Pendulum motion** keeps the setting and the reading. The surrounding s
 
 The [inspector](workspace.md#inspect-a-recording) keeps its source controls beside the reading on wide screens. Drag one cursor past the other. The active cursor follows your hand across the crossing. The shaded interval follows both endpoints. The plot can simplify a long trace for display while the cursors still snap to the original samples.
 
+## Reading at the bench
+
+![The journal pairs a close-up of the flywheel with an entry about two adjacent readings](images/journal.webp)
+
+The [journal](https://anksharskarp.github.io/device-sensor-atlas/journal/) opens with one question from an experiment. In the article, a wider line spacing and a serif face slow the pace. Links bring the reader back to the recording.
+
+On a phone, **Guide index** opens above the article. On a wide screen it stays alongside the text. Search for `offline` to find the workspace guide by a section heading. Use **Copy** on a code example to take the exact commands into a project.
+
 ## Type, light and space
 
 | Element | Design choice |
