@@ -96,7 +96,9 @@ A source can also send a nonempty JSON array in acquisition order:
 [{"t":12.4,"value":0.731},{"t":12.5,"value":0.744}]
 ```
 
-One malformed reading rejects the whole frame and calls `onInvalid` once. In a well-formed frame, duplicate and older times follow the instrument’s usual out-of-order policy. A threshold can fire between two readings in the same frame.
+One malformed reading rejects the whole frame and calls `onInvalid` once. Starting in alpha.5, the first rejection after a valid reading also ends that segment. A threshold cannot fire across the missing data. Remove any extra `lab.gap()` from your callback. Consecutive rejections share one gap and a restarted probe clock can resume at zero.
+
+In a well-formed frame, duplicate and older times follow the instrument’s usual out-of-order policy. A threshold can fire between two readings in the same frame.
 
 Import `bindSocket` from `@anksharskarp/sensor-atlas-core/websocket`. See the [probe example](../examples/websocket.ts). The sender supplies `t` in seconds on the declared clock. If only receipt time is available, timestamp frames on arrival and declare `timestampKind: "receipt"`.
 

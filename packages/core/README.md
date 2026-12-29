@@ -58,4 +58,6 @@ Use an acquired timestamp for each origin or omit it to align the first readings
 
 For a WebSocket probe, import `bindSocket` from `@anksharskarp/sensor-atlas-core/websocket`. Send a reading such as `{"t":1,"value":3.6}`, a batch of readings or a custom frame with a decoder.
 
+A rejected frame ends the current segment. Use `onInvalid` to count or report bad frames. The adapter already marks the gap so triggers and measurements stop at the interruption.
+
 [Connect a probe](https://anksharskarp.github.io/device-sensor-atlas/docs/integration/) · [Inspect a recording](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/)

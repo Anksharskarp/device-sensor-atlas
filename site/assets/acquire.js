@@ -135,7 +135,7 @@ export function captureStream(lab, { name, trigger, durationSeconds, motion, soc
       lab.gap(first);
     }, finish);
   } else if (socket) {
-    detach = bindSocket(socket, lab, first, () => { invalid++; lab.gap(first); });
+    detach = bindSocket(socket, lab, first, () => { invalid++; });
     socket.addEventListener('open', start);
     socket.addEventListener('close', disconnect);
     socket.addEventListener('error', failed);
