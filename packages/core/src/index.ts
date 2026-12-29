@@ -9,7 +9,7 @@ export { parseRun, serializeRun, channelCsv } from "./session.js";
 export { createReplay } from "./replay.js";
 export { createSignalRun, signalShapes, type SignalShape } from "./signal.js";
 export { measurePeriod, type PeriodMeasurement, type PeriodOptions } from "./oscillation.js";
-export { comparePeriods, type RunSelection } from "./comparison.js";
+export { alignTraces, comparePeriods, type RunSelection, type TraceSelection } from "./comparison.js";
 export { gravityAxes, gravityPose, measureTilt, type Axis } from "./tilt.js";
 export { integrateInterval, type IntegrationOptions } from "./integral.js";
 export { measurePulses, type GateOptions, type Pulse } from "./gate.js";

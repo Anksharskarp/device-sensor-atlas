@@ -34,7 +34,7 @@ npm run build
 npm start -w pocket-lab
 ```
 
-Open the app in an Expo SDK 58 development build or a matching Expo Go client. Choose **Pendulum motion** to change length, release angle and damping while comparing angle and angular velocity. Save two different lengths and open either in **Saved runs**.
+Open the app in an Expo SDK 58 development build or a matching Expo Go client. Choose **Pendulum motion**, save the 80 cm run, increase the length twice and save again. In **Saved runs**, open the shorter pendulum, tap **Compare** and choose the longer one. The [period increases by 0.109 s](docs/pendulum.md#compare-saved-runs-on-the-phone).
 
 Choose **Pendulum timer** to open the reference recording. Place cursor A at the first positive peak and B at the last. The ten cycles span 12 seconds, giving an average period of 1.2 seconds. Use **Previous sample** and **Next sample** to place a cursor precisely.
 
@@ -101,11 +101,11 @@ For a worked custom report, [measure 0.600 L from a saved flow recording](docs/c
 
 | Package | Contents |
 | --- | --- |
-| [@anksharskarp/sensor-atlas-core](packages/core) | Manual, timed and threshold capture, period comparison, pulse timing, static tilt, numerical integration, WebSocket input, session JSON and per-channel CSV |
-| [@anksharskarp/sensor-atlas-react-native](packages/react-native) | InstrumentPanel, TracePlot, Meter, CaptureControls, TimeCursor and RunInspector |
+| [@anksharskarp/sensor-atlas-core](packages/core) | Manual, timed and threshold capture, trace alignment, period comparison, pulse timing, static tilt, numerical integration, WebSocket input, session JSON and per-channel CSV |
+| [@anksharskarp/sensor-atlas-react-native](packages/react-native) | InstrumentPanel, TracePlot, Meter, CaptureControls, TimeCursor, RunInspector and RunComparison |
 | [Pocket Lab](apps/pocket-lab) | Expo reference app built with both packages |
 
-The SDKs share the [v1 recording format](docs/sessions.md).
+The SDKs share the [v1 recording format](docs/sessions.md). For `alignTraces` and `RunComparison`, [pack this checkout](docs/integration.md#install-from-a-checkout). These additions are in the `0.1.0-alpha.4` candidate.
 
 ## Develop
 

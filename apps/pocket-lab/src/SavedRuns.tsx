@@ -4,7 +4,8 @@ import { getDocumentAsync } from "expo-document-picker";
 import { shareAsync } from "expo-sharing";
 import { File } from "expo-file-system";
 import { gravityAxes, measureTilt, type Run } from "@anksharskarp/sensor-atlas-core";
-import { ActionButton, instrumentColors as c, RunInspector } from "@anksharskarp/sensor-atlas-react-native";
+import Svg, { Polyline } from "react-native-svg";
+import { ActionButton, instrumentColors as c, RunComparison, RunInspector } from "@anksharskarp/sensor-atlas-react-native";
 import { SelectionReport } from "./SelectionReport";
 import { savedRuns, openRun, saveRun, exportCsv, moveRun } from "./files";
 import { describeRun, findRuns, type RunEntry } from "./library";
@@ -41,7 +42,7 @@ export function SaveRun({ run, editName = true }: { run?: Run; editName?: boolea
   </View>;
 }
 
-export function SavedRuns() {
+export function SavedRuns({ onNavigate }: { onNavigate: () => void }) {
   const [entries, setEntries] = useState<RunEntry[]>([]);
   const [archived, setArchived] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -49,16 +50,24 @@ export function SavedRuns() {
   const [sort, setSort] = useState<"Newest" | "Name">("Newest");
   const [error, setError] = useState("");
   const [opened, setOpened] = useState<{ run: Run; file: File }>();
+  const [comparison, compare] = useState<"choose" | Run>();
+  const [filter, setFilter] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
+  useEffect(onNavigate, [onNavigate, opened, comparison]);
+  function back() {
+    setError("");
+    if (comparison) compare(comparison === "choose" ? undefined : "choose");
+    else setOpened(undefined);
+  }
   useEffect(() => {
     if (!opened) return;
-    const back = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (!pending.current) { setOpened(undefined); setError(""); }
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!pending.current) back();
       return true;
     });
-    return () => back.remove();
-  }, [opened]);
+    return () => subscription.remove();
+  }, [opened, comparison]);
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -107,7 +116,8 @@ export function SavedRuns() {
         const run = await openRun(file);
         const entry = describeRun(file, run);
         setEntries(previous => previous.map(item => item.file === file ? entry : item));
-        setOpened({ run, file });
+        if (comparison === "choose") compare(run);
+        else setOpened({ run, file });
       } else {
         const picked = await getDocumentAsync({ type: "application/json", copyToCacheDirectory: true });
         if (picked.canceled) return;
@@ -150,8 +160,18 @@ export function SavedRuns() {
     if (!opened || !gravityAxes(opened.run)) return null;
     try { return measureTilt(opened.run); } catch { return null; }
   }, [opened]);
-  if (opened) return <View style={{ gap: 10 }}>
-    <ActionButton label="Back to saved runs" disabled={busy} onPress={() => { setOpened(undefined); setError(""); }} />
+  if (opened && comparison && comparison !== "choose") return <View style={{ gap: 12 }}>
+    <View style={styles.row}>
+      <ActionButton label="Change run B" onPress={back} />
+      <ActionButton label="Done" onPress={() => compare(undefined)} />
+    </View>
+    <RunComparison reference={opened.run} trial={comparison} />
+  </View>;
+  if (opened && !comparison) return <View style={{ gap: 10 }}>
+    <View style={styles.row}>
+      <ActionButton label="Back to saved runs" disabled={busy} onPress={back} />
+      <ActionButton label="Compare" primary disabled={busy} onPress={() => { setFilter(""); setError(""); compare("choose"); }} />
+    </View>
     {tilt && <Text style={{ fontSize: 24 }}>Tilt between segments 0 and 1: {tilt.degrees.toFixed(1)}°</Text>}
     <RunInspector analysis={SelectionReport} run={opened.run} />
     <ActionButton label="Share session JSON" disabled={busy} onPress={() => share()} />
@@ -161,30 +181,41 @@ export function SavedRuns() {
     {archived && <ActionButton label="Delete permanently" disabled={busy} onPress={remove} />}
     {error ? <Text accessibilityRole="alert">{error}</Text> : null}
   </View>;
-  const results = findRuns(entries, query, sort);
+  const choices = opened ? entries.filter(entry => entry.file !== opened.file) : entries;
+  const results = findRuns(choices, opened ? filter : query, sort);
   return <View style={{ gap: 12 }}>
-    <View style={styles.row}>
+    {opened ? <>
+      <Text style={styles.name}>A · {opened.run.name}</Text>
+      <Text accessibilityRole="header" style={styles.detail}>Choose a second recording from {archived ? "Archived" : "Active"}.</Text>
+      <ActionButton label="Cancel comparison" disabled={busy} onPress={back} />
+    </> : <View style={styles.row}>
       <ActionButton label="Active" selected={!archived} disabled={busy} onPress={() => switchList(false)} />
       <ActionButton label="Archived" selected={archived} disabled={busy} onPress={() => switchList(true)} />
-    </View>
-    {!archived && <ActionButton label="Import session JSON" disabled={busy} onPress={() => open()} />}
+      {!archived && <ActionButton label="Import session JSON" disabled={busy} onPress={() => open()} />}
+    </View>}
     <TextInput accessibilityLabel="Search by run, channel, quantity or unit" placeholder="Search runs and sensors"
-      autoCapitalize="none" autoCorrect={false} style={styles.input} value={query} onChangeText={setQuery} />
+      autoCapitalize="none" autoCorrect={false} style={styles.input} value={opened ? filter : query} onChangeText={opened ? setFilter : setQuery} />
     <View style={styles.row}>
       <Text>Sort by</Text>
       {(["Newest", "Name"] as const).map(option =>
         <ActionButton key={option} label={option} selected={option === sort} onPress={() => setSort(option)} />)}
     </View>
     {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-    {!results.length && !loading && !error && <Text>{entries.length ? "No runs match your search."
+    {!results.length && !loading && !error && <Text>{choices.length ? "No runs match your search."
+      : opened ? "Save a second run in this list to compare the recordings."
       : archived ? "No archived runs." : "Save a completed run to reopen it here."}</Text>}
-    {results.map(({ file, name, savedAt, units, samples }) =>
+    {results.map(({ file, name, savedAt, units, samples, preview }) =>
       <Pressable key={file.uri} accessibilityRole="button" disabled={busy} onPress={() => open(file)}
         style={({ pressed }) => [styles.entry, pressed && { opacity: 0.7 }]}>
-        <Text style={styles.name}>{name}</Text>
-        <Text style={styles.detail}>{samples === null ? "Couldn’t read this file. Tap to retry."
-          : samples + (samples === 1 ? " sample · " : " samples · ") + units}</Text>
-        {savedAt !== null && <Text style={styles.detail}>{new Date(savedAt).toLocaleString()}</Text>}
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={styles.name}>{name}</Text>
+          <Text style={styles.detail}>{samples === null ? "Couldn’t read this file. Tap to retry."
+            : samples + (samples === 1 ? " sample · " : " samples · ") + units}</Text>
+          {savedAt !== null && <Text style={styles.detail}>{new Date(savedAt).toLocaleString()}</Text>}
+        </View>
+        {preview && <Svg accessible={false} width={80} height={32} viewBox="0 0 80 32">
+          <Polyline points={preview} stroke={c.ink} strokeWidth={1.5} fill="none" />
+        </Svg>}
       </Pressable>)}
     {loading && <Text accessibilityLiveRegion="polite">Reading saved runs…</Text>}
   </View>;
@@ -193,7 +224,8 @@ export function SavedRuns() {
 const styles = StyleSheet.create({
   input: { color: c.ink, padding: 12, backgroundColor: c.inset, borderRadius: 8, fontSize: 16 },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
-  entry: { paddingVertical: 12, gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.rule },
-  name: { fontSize: 18, fontWeight: "600", color: c.ink },
+  entry: { flexDirection: "row", alignItems: "center", paddingVertical: 17, gap: 14,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.rule },
+  name: { fontSize: 17, fontWeight: "600", letterSpacing: -0.25, color: c.ink },
   detail: { fontSize: 14, color: c.secondary, fontVariant: ["tabular-nums"] },
 });

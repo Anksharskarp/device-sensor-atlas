@@ -11,6 +11,7 @@ export function TimeCursor({ label, reading, unit, selected, onSelect }: {
   label: string; reading: Reading; unit: string; selected: boolean; onSelect: () => void;
 }) {
   return <Button label={label + "  " + reading.t.toFixed(3) + " s  ·  " + reading.value.toFixed(3) + " " + unit}
+    accessibilityLabel={"Cursor " + label + ", " + reading.t + " seconds, " + reading.value + " " + unit}
     selected={selected} onPress={onSelect} />;
 }
 

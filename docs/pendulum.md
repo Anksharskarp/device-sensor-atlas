@@ -4,7 +4,7 @@ Secure the phone in a pouch with room to swing clear of the floor. Keep the phon
 
 ## Try the model first
 
-In **Pendulum motion**, tap **Play** to see the suspension move with the two traces. Amber shows angle in degrees. Blue shows angular velocity in rad/s. Each uses its own scale. Increase the length twice to go from 0.8 m to 0.9 m. The period over the whole run rises from about 1.805 s to 1.914 s with the initial release and damping settings. Save both runs and compare their JSON files in the [workspace](workspace.md).
+In **Pendulum motion**, tap **Play** to see the suspension move with the two traces. Amber shows angle in degrees. Blue shows angular velocity in rad/s. Each uses its own scale. Save the 0.8 m run. Increase the length twice to reach 0.9 m and save again. The period over the whole run rises from about 1.805 s to 1.914 s with the initial release and damping settings.
 
 The SDK and both apps compute the same readings. The [motion model](workspace.md#change-the-period-of-a-pendulum) accounts for damping. The simpler 1.2 s **Pendulum timer** below is a separate reference signal.
 
@@ -15,6 +15,18 @@ const trial = createDampedPendulumRun({ length: 0.9 });
 const period = measurePeriod(trial.samples.angle, { segment: 0 });
 console.log(period?.periodSeconds.toFixed(3)); // 1.914
 ```
+
+## Compare saved runs on the phone
+
+Open the 0.8 m model in **Saved runs**. Tap **Compare** and select the 0.9 m model from the same list. The small previews show the first uninterrupted segment of the first channel with data.
+
+![Saved pendulum runs, their angle traces and the marker at 0.02 seconds on Android](images/compare.webp)
+
+The solid line shows run A. The dashed line shows B on the same scale. Look for a period difference of +0.109 s. **Compare sample means** gives a difference of about +0.478° over the full segments. If either trace has fewer than three rising crossings, the app shows only sample means.
+
+For recordings that started at different times, tap **Align A**. Pick a channel and segment, then tap the graph or step through samples to a recognizable event. Choose **Set marker A**. Repeat for **Align B** at the corresponding event. **Trigger** jumps to a recorded crossing when available. Use the same quantity, unit, clock and timestamp kind for both traces.
+
+The markers shift the display along A’s time axis. The calculations still use each complete segment. Closing the comparison leaves both recordings unchanged and clears the marker choices. To keep an alignment in a browser, import the sessions into the [workspace](workspace.md).
 
 ## Record the short and long runs
 

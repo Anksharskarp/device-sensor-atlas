@@ -13,6 +13,8 @@ export interface TracePlotProps {
   start: number;
   end: number;
   unit: string;
+  /** A second segment already aligned to the same time axis and unit. */
+  overlay?: { readings: readonly Reading[]; segment: number };
   cursors?: readonly number[];
   onCursor?: (time: number) => void;
 }
@@ -20,13 +22,18 @@ export interface TracePlotProps {
 const height = 152;
 const inset = 4;
 
-export function TracePlot({ readings, segment, start, end, unit, cursors = [], onCursor }: TracePlotProps) {
+export function TracePlot({ readings, segment, start, end, unit, overlay, cursors = [], onCursor }: TracePlotProps) {
   const [width, setWidth] = useState(1);
   const gesture = useRef<{ x: number; y: number; direction?: "horizontal" | "vertical" }>({ x: 0, y: 0 });
-  const points = useMemo(() => traceEnvelope(readings, segment, start, end, width), [readings, segment, start, end, width]);
-  let min = points[0]?.value ?? 0;
-  let max = min;
-  for (const sample of points) {
+  const lines = useMemo(() => {
+    const lines: { points: Reading[]; color: string }[] = [
+      { points: traceEnvelope(readings, segment, start, end, width), color: c.signal },
+    ];
+    if (overlay) lines.push({ points: traceEnvelope(overlay.readings, overlay.segment, start, end, width), color: c.blue });
+    return lines;
+  }, [readings, segment, start, end, width, overlay]);
+  let min = Infinity, max = -Infinity;
+  for (const { points } of lines) for (const sample of points) {
     min = Math.min(min, sample.value);
     max = Math.max(max, sample.value);
   }
@@ -43,7 +50,13 @@ export function TracePlot({ readings, segment, start, end, unit, cursors = [], o
   }
   return (
     <View style={layout.scope}>
-      <Text style={layout.scaleLabel}>{points.length ? min.toFixed(2) + " to " + max.toFixed(2) + " " + unit : "Waiting for samples"}</Text>
+      <View style={layout.row}>
+        <Text style={[layout.scaleLabel, { flexGrow: 1 }]}>{min <= max ? min.toFixed(2) + " to " + max.toFixed(2) + " " + unit : "Waiting for samples"}</Text>
+        {overlay && <>
+          <Text accessibilityLabel="A, solid line" style={[layout.scaleLabel, { color: c.signal }]}>━━ A</Text>
+          <Text accessibilityLabel="B, dashed line" style={[layout.scaleLabel, { color: c.blue }]}>┅┅ B</Text>
+        </>}
+      </View>
       <View onLayout={e => setWidth(Math.max(1, Math.floor(e.nativeEvent.layout.width)))}
         onStartShouldSetResponder={() => !!onCursor}
         onResponderGrant={({ nativeEvent }) => { gesture.current = { x: nativeEvent.pageX, y: nativeEvent.pageY }; }}
@@ -54,8 +67,10 @@ export function TracePlot({ readings, segment, start, end, unit, cursors = [], o
               y1={0} y2={height} stroke={c.grid} strokeDasharray="2 5" />)}
             <Line x1={0} x2={width} y1={height - 1} y2={height - 1} stroke={c.grid} />
             {min < 0 && max > 0 && <Line x1={0} x2={width} y1={y(0)} y2={y(0)} stroke={c.grid} />}
-            <Polyline fill="none" stroke={c.signal} strokeWidth={2} points={points.map(p => x(p.t) + "," + y(p.value)).join(" ")} />
-            {points.length === 1 && <Circle cx={x(points[0].t)} cy={y(points[0].value)} r={2} fill={c.signal} />}
+            {lines.map(({ points, color }, i) => points.length === 1
+              ? <Circle key={color} cx={x(points[0].t)} cy={y(points[0].value)} r={3} fill={color} />
+              : <Polyline key={color} fill="none" stroke={color} strokeWidth={2} strokeDasharray={i ? "6 3" : undefined}
+                points={points.map(p => x(p.t) + "," + y(p.value)).join(" ")} />)}
             {cursors.map((t, i) => <Line key={i} x1={x(t)} x2={x(t)} y1={0} y2={height} stroke={c.onField} strokeDasharray={i ? "2 3" : "7 3"} />)}
           </Svg>
         </View>
