@@ -111,5 +111,10 @@ export function drawScope(canvas, lines, start, end, guides, markers) {
     rule(px, top, px, bottom, '#acb5bc88');
     ctx.fillRect(px, top, 8, 6);
   }
-  return { x, y: v => y(v, shown[0].scale), time: px => start + (px - left) * (end - start) / span };
+  return {
+    x,
+    left: t => 100 * x(t) / width + '%',
+    y: v => y(v, shown[0].scale),
+    time: px => start + (px - left) * (end - start) / span
+  };
 }
