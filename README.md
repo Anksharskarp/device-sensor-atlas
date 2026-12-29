@@ -34,7 +34,7 @@ npm run build
 npm start -w pocket-lab
 ```
 
-Open the app in an Expo SDK 58 development build or a matching Expo Go client. Choose **Pendulum motion**, save the 80 cm run, increase the length twice and save again. In **Saved runs**, open the shorter pendulum, tap **Compare** and choose the longer one. The [period increases by 0.109 s](docs/pendulum.md#compare-saved-runs-on-the-phone).
+Open the app in an Expo SDK 58 development build or a matching Expo Go client. Try **Next sample** on the home screen, then open **Pendulum motion**. The time stays at 0.02 s. Save the 80 cm run, increase the length twice and save again. In **Saved runs**, open the shorter pendulum, tap **Compare** and choose the longer one. The [period increases by 0.109 s](docs/pendulum.md#compare-saved-runs-on-the-phone).
 
 Choose **Pendulum timer** to open the reference recording. Place cursor A at the first positive peak and B at the last. The ten cycles span 12 seconds, giving an average period of 1.2 seconds. Use **Previous sample** and **Next sample** to place a cursor precisely.
 

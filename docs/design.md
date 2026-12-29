@@ -24,6 +24,14 @@ The [renderer](../site/assets/gyroscope.js) revolves a cross section to form eac
 
 The [explorer](../site/assets/explorer.js) moves the same canvas into a full-screen dialog. Each part has one center shared by the drawing, its label and its touch target. A tall screen places the parts in a column. Select a label to bring that part to the center. **All parts** restores the layout and keyboard focus. **Reassemble** resets the view.
 
+## Pocket Lab on a phone
+
+![The instrument catalog, pendulum playback and saved recordings on iOS](images/pocket-lab.png)
+
+The opening instrument is playable. Its dial and traces share the same time cursor. Drag across the time bar for a broad move, then tap either step button for a single sample. The two readings stay above the controls so your finger leaves them visible.
+
+Opening **Pendulum motion** keeps the setting and the reading. The surrounding surface changes to paper to make room for adjustments and a report. Amber still means angle and blue still means angular velocity. Each curve has its own vertical scale. The [pendulum guide](pendulum.md) walks through the comparison.
+
 ## Type, light and space
 
 | Element | Design choice |

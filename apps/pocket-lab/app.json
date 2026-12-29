@@ -23,12 +23,14 @@
     ],
     "ios": {
       "bundleIdentifier": "org.sensoratlas.pocketlab",
+      "buildNumber": "2",
       "infoPlist": {
         "NSLocalNetworkUsageDescription": "Pocket Lab connects to the probe or wattmeter address you enter to receive readings over your local network."
       }
     },
     "android": {
       "package": "org.sensoratlas.pocketlab",
+      "versionCode": 2,
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/foreground.png",

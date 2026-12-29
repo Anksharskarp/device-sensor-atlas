@@ -1,13 +1,13 @@
-import { memo, useEffect, useMemo, useState } from "react";
-import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { AppState, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
 import Svg, { Circle, Ellipse, G, Line, Path, Polyline } from "react-native-svg";
 import { createDampedPendulumRun, measurePeriod, pendulumDefaults } from "@anksharskarp/sensor-atlas-core";
 import { ActionButton, instrumentColors as c, RunInspector } from "@anksharskarp/sensor-atlas-react-native";
+import { playbackIndex } from "./playback";
 import { SaveRun } from "./SavedRuns";
 import { SelectionReport } from "./SelectionReport";
 
-const initial = createDampedPendulumRun();
-type Motion = typeof initial.samples;
+type Motion = ReturnType<typeof createDampedPendulumRun>["samples"];
 const rad = Math.PI / 180;
 
 const Scale = memo(function Scale() {
@@ -54,60 +54,123 @@ function Diagram({ motion, index, length }: { motion: Motion; index: number; len
       </G>
     </G>
     <Traces motion={motion} />
-    {index > 0 && <Line x1={cursor} x2={cursor} y1={13} y2={110} stroke={c.light} />}
+    <Line x1={cursor} x2={cursor} y1={13} y2={110} stroke={c.light} strokeWidth={0.8} />
   </Svg>;
 }
 
 const period = (motion: Motion) => measurePeriod(motion.angle, { segment: 0 })!.periodSeconds.toFixed(3) + " s";
 
-export function SwingPreview({ open }: { open: () => void }) {
-  return <Pressable accessibilityRole="button" onPress={open} style={({ pressed }) => [styles.stage, pressed && { opacity: 0.8 }]}>
-    <View style={styles.row}>
-      <Text style={styles.title}>{initial.name}</Text>
-      <Svg width={23} height={23} viewBox="0 0 24 24"><Path d="M5 19 19 5M6 5h13v13" stroke={c.amber} strokeWidth={1.8} fill="none" /></Svg>
-    </View>
-    <Diagram motion={initial.samples} index={0} length={pendulumDefaults.length} />
-    <View style={styles.row}>
-      <Text style={styles.caption}>Simulation · 50 Hz</Text>
-      <Text style={styles.number}>{period(initial.samples)} period</Text>
-    </View>
-  </Pressable>;
+type Settings = { length: number; degrees: number; damping: number };
+
+export function useSwing() {
+  const [values, setValues] = useState<Settings>(pendulumDefaults);
+  const position = useRef(0);
+  const [revision, reset] = useState(0);
+  const name = parameters.map(([key, , , , , unit]) => values[key] + unit).join(" · ");
+  const run = useMemo(() => ({ ...createDampedPendulumRun(values), name: "Pendulum · " + name }), [values, name]);
+  function change(next: Settings) {
+    position.current = 0;
+    setValues(next);
+    reset(n => n + 1);
+  }
+  return { values, change, run, position, revision };
 }
 
-function Playback({ motion, length }: { motion: Motion; length: number }) {
-  const [index, setIndex] = useState(0);
+type Swing = ReturnType<typeof useSwing>;
+
+function Timeline({ index, motion, seek }: { index: number; motion: Motion; seek: (index: number) => void }) {
+  const width = useRef(0);
+  const last = motion.angle.length - 1;
+  function move(event: GestureResponderEvent) {
+    if (width.current) seek(playbackIndex(event.nativeEvent.locationX, width.current, last));
+  }
+  return <View accessible accessibilityRole="adjustable" accessibilityLabel="Playback time"
+    accessibilityValue={{ min: 0, max: last, now: index, text: motion.angle[index].t.toFixed(2) + " seconds" }}
+    accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+    onAccessibilityAction={({ nativeEvent }) => {
+      if (nativeEvent.actionName === "increment") seek(index + 1);
+      if (nativeEvent.actionName === "decrement") seek(index - 1);
+    }}
+    style={styles.track} onLayout={event => { width.current = event.nativeEvent.layout.width; }}
+    onStartShouldSetResponder={() => true} onResponderGrant={move} onResponderMove={move}>
+    <View pointerEvents="none" style={styles.rail}>
+      <View style={[styles.fill, { width: `${100 * index / last}%` }]} />
+      <View style={styles.thumb} />
+    </View>
+  </View>;
+}
+
+export function Playback({ swing, open }: { swing: Swing; open?: () => void }) {
+  const { values, run, position } = swing;
+  const motion = run.samples;
+  const [index, setIndex] = useState(() => position.current);
   const [playing, play] = useState(false);
   const measured = useMemo(() => period(motion), [motion]);
   const last = motion.angle.length - 1;
+
+  function show(next: number) {
+    position.current = next;
+    setIndex(next);
+  }
+  function seek(next: number) {
+    play(false);
+    show(Math.min(last, Math.max(0, next)));
+  }
   useEffect(() => {
     if (!playing) return;
-    const start = performance.now() - motion.angle[index].t * 1000;
-    const rate = last / motion.angle[last].t;
+    const start = performance.now() - motion.angle[position.current].t * 1000;
     let frame = requestAnimationFrame(tick);
     function tick(time: number) {
-      const next = Math.max(0, Math.min(last, Math.round((time - start) / 1000 * rate)));
-      setIndex(next);
+      const next = playbackIndex((time - start) / 1000, motion.angle[last].t, last);
+      show(next);
       if (next === last) play(false);
       else frame = requestAnimationFrame(tick);
     }
     const subscription = AppState.addEventListener("change", state => { if (state !== "active") play(false); });
     return () => { cancelAnimationFrame(frame); subscription.remove(); };
-  }, [playing, motion]);
-  return <View style={styles.stage}>
+  }, [playing, motion, position, last]);
+
+  const chart = <Diagram motion={motion} index={index} length={values.length} />;
+  return <View style={open ? styles.preview : styles.stage}>
+    {open ? <Pressable accessibilityRole="button" accessibilityLabel="Pendulum motion" onPress={open}
+      style={({ pressed }) => pressed && styles.pressed}>
+      <View style={styles.row}>
+        <Text style={styles.title}>Pendulum motion</Text>
+        <Svg width={23} height={23} viewBox="0 0 24 24"><Path d="M5 19 19 5M6 5h13v13" stroke={c.amber} strokeWidth={1.8} fill="none" /></Svg>
+      </View>
+      {chart}
+    </Pressable> : chart}
     <View style={styles.row}>
       <Text style={styles.number}>{motion.angle[index].value.toFixed(1)}°</Text>
       <Text style={[styles.number, { color: c.blue }]}>{motion.rotation[index].value.toFixed(2)} rad/s</Text>
-      <Text style={styles.caption}>{motion.angle[index].t.toFixed(2)} s</Text>
+      <Text style={styles.time}>{motion.angle[index].t.toFixed(2)} s</Text>
     </View>
-    <Diagram motion={motion} index={index} length={length} />
-    <View style={styles.row}>
-      <Pressable accessibilityRole="button" style={styles.play} onPress={() => {
-        if (index === last) setIndex(0);
-        play(!playing);
-      }}>
-        <Text style={styles.playLabel}>{playing ? "Pause" : index === last ? "Replay" : "Play"}</Text>
+    <View style={styles.transport}>
+      <Pressable accessibilityRole="button" style={({ pressed }) => [styles.play, pressed && styles.pressed]}
+        accessibilityLabel={playing ? "Pause" : index === last ? "Replay" : "Play"}
+        onPress={() => {
+          if (index === last) show(0);
+          play(!playing);
+        }}>
+        <Svg width={20} height={20} viewBox="0 0 24 24" accessible={false}>
+          <Path fill={c.ink} d={playing ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3l15 9-15 9z"} />
+        </Svg>
       </Pressable>
-      <Text style={styles.caption}>Period · {measured}</Text>
+      <Timeline index={index} motion={motion} seek={seek} />
+      {([-1, 1] as const).map(direction => {
+        const disabled = direction === -1 ? index === 0 : index === last;
+        return <Pressable key={direction} accessibilityRole="button" disabled={disabled}
+          accessibilityLabel={direction === -1 ? "Previous sample" : "Next sample"} accessibilityState={{ disabled }}
+          style={({ pressed }) => [styles.step, pressed && styles.pressed]} onPress={() => seek(index + direction)}>
+          <Svg width={21} height={21} viewBox="0 0 24 24" accessible={false}>
+            <Path fill={disabled ? c.grid : c.light} d={direction === -1 ? "M4 5h2v14H4zM19 5 8 12l11 7z" : "M18 5h2v14h-2zM5 5l11 7-11 7z"} />
+          </Svg>
+        </Pressable>;
+      })}
+    </View>
+    <View style={styles.row}>
+      <Text style={styles.caption}>Simulation · {1 / motion.angle[1].t} Hz</Text>
+      <Text style={styles.caption}>Period  <Text style={{ color: c.light }}>{measured}</Text></Text>
     </View>
   </View>;
 }
@@ -118,13 +181,10 @@ const parameters = [
   ["damping", "Damping", 0.02, 0, 0.5, " s⁻¹"],
 ] as const;
 
-export function SwingScreen() {
-  const [values, change] = useState<{ length: number; degrees: number; damping: number }>(pendulumDefaults);
-  const model = useMemo(() => createDampedPendulumRun(values), [values]);
-  const name = parameters.map(([key, , , , , unit]) => values[key] + unit).join(" · ");
-  const run = useMemo(() => ({ ...model, name: "Pendulum · " + name }), [model, name]);
+export function SwingScreen({ swing }: { swing: Swing }) {
+  const { values, change, run } = swing;
   return <View style={{ gap: 14 }}>
-    <Playback key={name} motion={model.samples} length={values.length} />
+    <Playback key={swing.revision} swing={swing} />
     {parameters.map(([key, label, step, min, max, unit]) => {
       const value = values[key];
       function adjust(delta: number) {
@@ -146,13 +206,21 @@ export function SwingScreen() {
 }
 
 const styles = StyleSheet.create({
-  stage: { backgroundColor: c.panel, borderRadius: 18, padding: 18, gap: 6 },
+  preview: { gap: 9, paddingVertical: 18, borderColor: c.divider, borderTopWidth: 1, borderBottomWidth: 1 },
+  stage: { backgroundColor: c.panel, borderRadius: 14, padding: 16, gap: 8 },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  title: { color: c.light, fontWeight: "600", fontSize: 21, letterSpacing: -0.6 },
+  title: { color: c.light, fontWeight: "500", fontSize: 21, letterSpacing: -0.65 },
   caption: { fontSize: 14, color: c.dim, fontVariant: ["tabular-nums"] },
-  number: { fontSize: 15, fontWeight: "600", color: c.amber, fontVariant: ["tabular-nums"] },
-  play: { backgroundColor: c.amber, minHeight: 44, paddingHorizontal: 22, justifyContent: "center", borderRadius: 10 },
-  playLabel: { color: c.ink, fontWeight: "600", fontSize: 16 },
+  number: { fontSize: 17, fontWeight: "600", color: c.amber, fontVariant: ["tabular-nums"] },
+  time: { color: c.light, fontSize: 16, fontVariant: ["tabular-nums"] },
+  transport: { flexDirection: "row", alignItems: "center" },
+  pressed: { opacity: 0.65 },
+  play: { backgroundColor: c.light, width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22 },
+  step: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  track: { flex: 1, height: 44, justifyContent: "center", marginLeft: 20, marginRight: 12 },
+  rail: { height: 2, backgroundColor: c.grid, flexDirection: "row", alignItems: "center" },
+  fill: { backgroundColor: c.amber, height: 2 },
+  thumb: { width: 12, height: 12, marginLeft: -6, borderRadius: 6, backgroundColor: c.light },
   label: { fontSize: 17, fontWeight: "500", color: c.ink },
   value: { minWidth: 84, textAlign: "center", fontSize: 16, color: c.ink, fontVariant: ["tabular-nums"] },
 });
