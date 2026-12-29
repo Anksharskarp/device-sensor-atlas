@@ -2,6 +2,7 @@ import { createSignalRun, signalShapes } from '@anksharskarp/sensor-atlas-core';
 import { demoFrequency, project } from './config.mjs';
 import { icon } from './icons.mjs';
 import { appLinks } from './offline.mjs';
+import { components } from './assets/gyroscope.js';
 import { cycle, signals, sampleRate, valueAt } from './assets/motion.js';
 
 const inputs = [
@@ -17,6 +18,7 @@ function recording() {
   const peak = Math.max(...values);
   const points = values.map((v, i) => i + ',' + (26 - v / peak * 20).toFixed(2));
   return `<div class="playback">
+    <button id="explore" aria-haspopup="dialog" hidden>${icon('cube')} Explore in 3D</button>
     <button id="play" aria-label="Play simulation" disabled>${icon('play')}${icon('pause')}</button>
     <div class="reading"><span>Gyroscope · Model</span><div><span id="rate">${peak.toFixed(3)}</span> ${unit}</div></div>
     <label class="trace">
@@ -24,11 +26,32 @@ function recording() {
         <path d="M0 26H${values.length-1}" stroke-dasharray="1 5"/>
         <polyline points="${points.join(' ')}"/>
       </svg>
-      <i></i>
+      <i></i><span id="timestamp" aria-hidden="true"></span>
       <input id="time" aria-label="Gyroscope playback time" type="range" min="0" max="${time}" value="0" step="${1/sampleRate}" disabled>
     </label>
     <a class="inspect" href="workbench/inspect/?example=motion&amp;channel=${key}">Inspect run ${icon('external')}</a>
   </div>`;
+}
+
+function explorer() {
+  return `<dialog id="explorer" aria-labelledby="model-title" aria-describedby="model-help">
+    <div class="model-heading">
+      <h2 id="model-title">Mechanical gyroscope</h2>
+      <button id="close-model" autofocus>Close ${icon('close')}</button>
+    </div>
+    <figure id="assembly">
+      <figcaption>${components.map(({ name, center }) => `<button style="--center:${center * 100}%">${name}${icon('plus')}</button>`).join('')}</figcaption>
+    </figure>
+    <div class="model-controls">
+      <p id="model-help">Drag to rotate<span>Three rings let the flywheel pivot inside the frame.</span></p>
+      <div id="detail" role="status" hidden><strong></strong><p></p></div>
+      <label id="spread-control">Separation <span id="spacing" aria-hidden="true"></span>
+        <input id="spread" type="range" min="0" max="100" value="100"></label>
+      <label>Rotation <span id="degrees" aria-hidden="true"></span>
+        <input id="orbit" type="range" min="-180" max="180" value="0"></label>
+      <button id="assemble">${icon('reset')} <span>Reassemble</span></button>
+    </div>
+  </dialog>`;
 }
 
 function generator() {
@@ -70,9 +93,10 @@ ${appLinks('./')}
 <a class="skip" href="#journey">Skip to the lab</a>
 <header>
   ${brand}
-  <nav aria-label="Main"><a href="experiments/">Experiments</a><a href="docs/">SDK docs</a>
-    <a href="journal/">Journal</a><a href="${project.repository}">GitHub ${icon('external')}</a></nav>
-  <a class="enter" href="workspace/#library">Run library ${icon('external')}</a>
+  <button id="menu" aria-expanded="false" aria-controls="navigation" hidden>Menu ${icon('plus')}</button>
+  <nav id="navigation" aria-label="Main"><a href="experiments/">Experiments</a><a href="docs/">SDK docs</a>
+    <a href="journal/">Journal</a><a href="${project.repository}">GitHub ${icon('external')}</a>
+    <a class="enter" href="workspace/#library">Run library ${icon('external')}</a></nav>
 </header>
 <main id="journey">
   <div class="instrument">
@@ -103,10 +127,11 @@ ${appLinks('./')}
   </div>
   ${generator()}
 </main>
+${explorer()}
 <footer>
   <div>${brand}<span>© ${project.author}</span></div>
   <div><a href="experiments/">Experiments</a><a href="workspace/#library">Run library</a><a href="docs/workspace/">Field guide</a></div>
-  <div><a href="docs/integration/">Install SDK</a><a href="journal/">Journal</a><a href="${project.repository}">GitHub ${icon('external')}</a></div>
+  <div><a href="docs/integration/">Install SDK</a><a href="docs/design/">Design</a><a href="journal/">Journal</a><a href="${project.repository}">GitHub ${icon('external')}</a></div>
   <div><a href="docs/privacy/">Privacy</a><a href="docs/support/">Support</a><a href="#journey">Back to top ↑</a></div>
 </footer>
 <script type="module" src="assets/discover.js"></script>

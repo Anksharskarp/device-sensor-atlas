@@ -1,6 +1,7 @@
 import { createSignalRun } from './core/index.js';
 import { cycle, pose, sampleRate } from './motion.js';
-import { gyroscope } from './gyroscope.js';
+import { gyroscope, transition } from './gyroscope.js';
+import { explorer } from './explorer.js';
 
 const get = id => document.getElementById(id);
 const clamp = v => Math.max(0, Math.min(1, v));
@@ -16,13 +17,34 @@ const rate = get('rate');
 const peak = pose(0).rotation.y;
 const inspect = document.querySelector('.inspect');
 const motionRun = inspect.href;
+const timestamp = get('timestamp');
+const menu = get('menu');
+menu.hidden = false;
+menu.onclick = () => menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true');
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    menu.setAttribute('aria-expanded', 'false');
+    menu.focus();
+  }
+});
+function dismiss(event) {
+  if (!event.target.closest('header')) menu.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('focusin', dismiss);
+document.addEventListener('pointerdown', dismiss);
+
 let frame, last, elapsed = .86, draw;
 let playing = !motion.matches;
 let visible = true;
+const model = explorer(canvas, motion, () => {
+  playback(false);
+  elapsed = slider.valueAsNumber;
+  return { draw, t: elapsed };
+}, schedule);
 
 function render(now) {
   frame = undefined;
-  if (document.hidden || !visible) return;
+  if (document.hidden || !visible || model.open) return;
   if (playing) frame = requestAnimationFrame(render);
   if (last && playing && now - last < 32) return;
   if (last && playing) elapsed = (elapsed + Math.min(100, now - last) / 1000) % (2 * cycle);
@@ -31,6 +53,7 @@ function render(now) {
   const { angle, rotation } = pose(t);
   const value = rotation.y.toFixed(3);
   rate.textContent = value;
+  if (!playing) timestamp.textContent = t.toFixed(2) + ' s';
   slider.value = t;
   inspect.href = motionRun + '&at=' + t;
   slider.setAttribute('aria-valuetext', t.toFixed(2) + ' seconds, ' + value + ' radians per second');
@@ -39,11 +62,12 @@ function render(now) {
 
   const sticky = getComputedStyle(stage).position === 'sticky';
   const p = motion.matches ? 0 : clamp(window.scrollY / stage.offsetHeight / (sticky ? .88 : 1));
-  const progress = p*p*(3-2*p);
-  if (sticky) gimbal.style.transform = 'translate(' + (-60.3 * progress) + '%, ' + (-50 + progress * 4) + '%)';
+  const { travel, spread } = transition(p);
+  if (sticky) gimbal.style.transform = 'translate(' + (-60.3 * travel) + '%, ' + (-50 + travel * 4) + '%) scale(' + (1 + spread * .35) + ')';
   else gimbal.style.transform = '';
   if (draw) {
-    draw(angle, progress, t * Math.PI / 2, gimbal.clientWidth < innerWidth ? .84 + progress * .055 : 1);
+    const zoom = gimbal.clientWidth < innerWidth ? .84 + travel * .055 : 1;
+    draw(angle, travel, t * Math.PI / 2, { zoom, spread: sticky ? spread : 0 });
     gimbal.classList.add('ready');
   }
 }
@@ -72,12 +96,15 @@ function playback(active) {
 }
 function prepare() {
   draw = gyroscope(canvas);
+  get('explore').hidden = !draw || !model.showModal;
   schedule();
 }
 canvas.addEventListener('webglcontextlost', event => {
   event.preventDefault();
   draw = null;
   gimbal.classList.remove('ready');
+  if (model.open) model.close();
+  get('explore').hidden = true;
 });
 canvas.addEventListener('webglcontextrestored', prepare);
 play.onclick = () => playback(!playing);

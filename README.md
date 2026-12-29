@@ -6,7 +6,7 @@ Record, inspect and compare experiments in the [browser workspace](https://anksh
 
 In the opening simulation, save the 80 cm run and increase the length to 1.20 m. The period rises from about 1.81 s to 2.21 s. Choose **Compare** to overlay your first run. Under **New experiment**, record motion, connect a probe or enter a table of readings. Before going [offline](docs/workspace.md#work-offline), check for **Ready offline** at the bottom of the workspace.
 
-Try the [interactive gyroscope](https://anksharskarp.github.io/device-sensor-atlas/). Pause the trace and choose **Inspect run** to open the same sample in the inspector. Scroll down to connect a probe or generate a voltage signal.
+Try the [interactive gyroscope](https://anksharskarp.github.io/device-sensor-atlas/). Pause the trace and choose **Inspect run** to open the same sample in the inspector. Choose **Explore in 3D** to take the gyroscope apart, or scroll down to connect a probe or generate a voltage signal. The [design guide](docs/design.md) shows how the model and the reading fit together.
 
 [Workspace guide](docs/workspace.md) · [Phone sensor models](https://anksharskarp.github.io/device-sensor-atlas/experiments/) · [Connect a probe](docs/probes.md) · [Write a measurement component](docs/custom-instruments.md)
 

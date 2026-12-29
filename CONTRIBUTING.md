@@ -43,7 +43,7 @@ Keep setup and the first working example in the README. Put protocols, schema de
 
 Use the clarity of Zed’s site and Expo’s developer tools as visual references. Give Sensor Atlas its own apparatus illustrations, interactive experiments, typography and copy. Build interest through motion that explains the experiment, a readable instrument scale, and useful controls. Avoid gradients, colored borders, decorative badges and generic dashboard cards. Keep units and results visible, provide keyboard and touch controls, respect reduced motion and check a narrow screen. [Zed](https://zed.dev/) · [Expo](https://expo.dev/)
 
-Use the [instrument palette](packages/react-native/src/tokens.ts) across native controls and the website. Keep site layout variables in [CSS tokens](site/assets/tokens.css), navigation and project metadata in [site configuration](site/config.mjs), and experiment constants with their model. Use the same model in the app, tests and demonstration when they describe the same apparatus.
+Check the [design guide](docs/design.md) for layout, motion and interaction examples. Use the [instrument palette](packages/react-native/src/tokens.ts) across native controls and the website. Keep site layout variables in [CSS tokens](site/assets/tokens.css), navigation and project metadata in [site configuration](site/config.mjs), and experiment constants with their model. Use the same model in the app, tests and demonstration when they describe the same apparatus.
 
 ## Checks before handoff
 

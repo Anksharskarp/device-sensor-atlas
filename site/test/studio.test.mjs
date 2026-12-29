@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nearestIndex } from '../assets/experiment.js';
+import { components, projection, transition } from '../assets/gyroscope.js';
 import { motionRun } from '../motion.mjs';
 import { signals, valueAt } from '../assets/motion.js';
 
@@ -25,4 +26,43 @@ test('the tour and inspector agree at each sample of the phone roll', () => {
 test('a cursor snaps to an acquired sample, preferring the earlier time in a tie', () => {
   const trace = [12, 14, 21].map(t => ({ t }));
   assert.deepEqual([0, 13, 13.1, 17, 21, 31].map(t => nearestIndex(trace, t)), [0, 0, 1, 1, 2, 2]);
+});
+
+test('the gyroscope separates between the two sections and arrives whole at the probe links', () => {
+  assert.deepEqual(transition(0), { travel: 0, spread: 0 });
+  assert.deepEqual(transition(.2), transition(0));
+  assert.deepEqual(transition(.6), { travel: .5, spread: 1 });
+  assert.deepEqual(transition(1), { travel: 1, spread: 0 });
+  for (let i = 1; i <= 100; i++) {
+    const { travel, spread } = transition(i / 100);
+    assert.ok(travel >= transition((i - 1) / 100).travel);
+    assert.ok(spread >= 0 && spread <= 1);
+  }
+});
+
+test('separated part bounds fit in order and each close-up isolates its part', () => {
+  for (const [width, height] of [[280, 370], [350, 650], [680, 210], [1320, 660]]) {
+    const vertical = height > width;
+    const layout = { spread: 1, vertical };
+    const axis = vertical ? height : width;
+    let edge = 0;
+    const parts = projection(width, height, layout);
+    for (const [i, { x, y, scale }] of parts.entries()) {
+      const center = (1 + (vertical ? -y : x)) * axis / 2;
+      const radius = scale * components[i].radius;
+      assert.ok(center - radius > edge);
+      edge = center + radius;
+      assert.ok(edge < axis);
+
+      const close = projection(width, height, { ...layout, selected: i, focus: 1 });
+      assert.equal(Math.hypot(close[i].x, close[i].y), 0);
+      const fraction = close[i].scale * components[i].radius * 2 / Math.min(width, height);
+      assert.ok(fraction > .8 && fraction < .9);
+      for (const [j, part] of close.entries()) {
+        if (i === j) continue;
+        const distance = Math.abs(vertical ? part.y : part.x) * axis / 2;
+        assert.ok(distance - part.scale * components[j].radius > axis / 2);
+      }
+    }
+  }
 });

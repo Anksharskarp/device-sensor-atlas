@@ -4,7 +4,7 @@
 
 [![Gyroscope playback, probe connections and a simulated voltage signal](images/tour.webp)](https://anksharskarp.github.io/device-sensor-atlas/)
 
-On the [home page](https://anksharskarp.github.io/device-sensor-atlas/), drag the gyroscope trace or focus it and use the arrow keys to move in steps of 20 ms. **Inspect run** puts cursor A on that sample of the [phone roll model](sensor-hub.md#try-the-phone-roll-model). The spinning wheel illustrates the instrument. The trace measures rotation about the phone’s y axis.
+On the [home page](https://anksharskarp.github.io/device-sensor-atlas/), drag the gyroscope trace or focus it and use the arrow keys to move in steps of 20 ms. **Inspect run** puts cursor A on that sample of the [phone roll model](sensor-hub.md#try-the-phone-roll-model). Choose **Explore in 3D** to pause at that sample. Select a part, drag to rotate it and choose **All parts** to return. The spinning wheel illustrates the instrument. The trace measures rotation about the phone’s y axis.
 
 Scroll down to choose a probe or try the signal generator. Set a shape and frequency, then choose **Record signal**. The workspace opens with those settings. Review the duration and trigger before starting. The generator runs for up to 12 seconds at 200 Hz.
 
