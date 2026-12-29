@@ -4,4 +4,6 @@ The phone rolls once every six seconds. Close to level its angular velocity bare
 
 The [inspector link](../../workbench/inspect/?example=motion&channel=rotation.y&at=0.02) carries the channel and the sample time. Cursor A lands on the reading at 0.02 s. Move it back one step to compare the full values.
 
+Try [turning the flywheel](../../docs/design/) before opening the inspector. The model pauses at the selected sample. Rotating a part changes the view while the time stays at 0.02 s.
+
 The drawing can skip a frame on a slow display. The recording always has 601 readings per channel, including the endpoints at 0 and 12 seconds. You can check the time against the same row in the exported CSV.

@@ -1,0 +1,48 @@
+# Designing Sensor Atlas
+
+[Open the instrument](https://anksharskarp.github.io/device-sensor-atlas/). Pause the trace, choose **Explore in 3D** and select the copper flywheel. Turn it over. When you close the model, the same sample is still under the cursor.
+
+[![The four parts of the gyroscope laid out from the outer ring to the copper flywheel, with controls for separation and rotation](images/gyroscope-assembly.webp)](https://anksharskarp.github.io/device-sensor-atlas/)
+
+## From the object to the reading
+
+The opening view has three anchors. The title sits at the left edge, the instrument occupies the open field on the right and a single trace spans the bottom. On a phone the trace sits directly under the model. It stays within reach of the thumb while the illustration fills the width.
+
+The mechanical assembly illustrates rotation. The [phone model](sensor-hub.md#try-the-phone-roll-model) supplies the readings. Its y-axis angular velocity drives the amber line and the number beside it. Turning the view changes the camera angle. Only moving the time cursor changes the selected sample.
+
+![The first view, the probe connections and the voltage generator](images/tour.webp)
+
+On a wide screen, scroll slowly from the opening to the probe links. The title clears before the frame crosses the center. The four pieces separate in order, hold briefly, then return to the frame on the left. That leaves the right side clear for the three ways to connect a sensor. Scrolling back reverses the move.
+
+The pale section marks the switch to a signal you can make yourself. Each fine line is a time-shifted copy of the voltage trace. The dark orange edge shows the samples. Set **Square** and **2 Hz**. The interval between rising edges is 0.500 s. **Record signal** carries both settings into the workspace.
+
+## Drawing the mechanism
+
+![Close-up of the rendered flywheel with a machined copper rim, twelve recesses and a marked hub](images/flywheel.webp)
+
+The [renderer](../site/assets/gyroscope.js) revolves a cross section to form each rim. Small changes in the profile cut the bevels, grooves and recessed faces. Long highlights make the metal legible as a surface turns away from the light. The engraved scale and lettering come from a canvas texture.
+
+The [explorer](../site/assets/explorer.js) moves the same canvas into a full-screen dialog. Each part has one center shared by the drawing, its label and its touch target. A tall screen places the parts in a column. Select a label to bring that part to the center. **All parts** restores the layout and keyboard focus. **Reassemble** resets the view.
+
+## Type, light and space
+
+| Element | Design choice |
+| --- | --- |
+| Stage | Use near black `#090a0b` behind the model and graphite `#0c0d0f` behind the workspace. Let the silhouette define the edge. |
+| Reading | Use amber `#ffb54e` for the primary signal on dark surfaces. A second trace uses blue `#80d4ff`. Label both quantities and keep their units in view. |
+| Text | Use Helvetica Neue or a system sans serif for titles. Set times, scales and changing readings in a fixed-width face or use tabular figures so digits stay put. |
+| Spacing | The opening gutter grows from 1.25 rem to 7.5 rem with the screen. Titles, rules and controls share that edge. Keep labels outside the moving parts. |
+
+Change the [shared palette](../packages/react-native/src/tokens.ts) once for the web and native instruments. The [site tokens](../site/assets/tokens.css) define type and page widths. The [opening layout](../site/assets/discover.css) owns the stage proportions.
+
+## Check a change
+
+1. Focus the trace. Press **Home**, then **Right Arrow**. Both values round to 0.377 rad/s. The time must change from 0.00 s to 0.02 s.
+2. Open the model, choose a part and use the arrow keys on **Rotation**. Press **Escape**, then **Inspect run**. Cursor A should show 0.02 s. At 50 Hz that is the second acquired sample.
+3. Repeat on a narrow phone. Tap a part, drag to rotate and return to the same place. Check that every label remains clear in landscape.
+4. Turn on reduced motion. Playback starts paused, the assembly opens directly and the page scrolls normally. Without WebGL, a still view replaces the drawing. Playback and inspection still work.
+5. Check the [offline path](workspace.md#work-offline) and reload the instrument without a network connection.
+
+## Design references
+
+Three entries in the Webby archive guided the review. [Vast](https://winners.webbyawards.com/2026/websites-and-mobile-sites/general-desktop-mobile-sites/science/365924/vast) prompted a closer look at the scale of a single object. [Breakthrough Energy](https://winners.webbyawards.com/2024/websites-and-mobile-sites/features-design/best-navigationstructure/284037/breakthrough-energy--the-state-of-the-transition) informed the transition between sections. [NASA’s Jet Propulsion Laboratory](https://winners.webbyawards.com/2023/websites-and-mobile-sites/general-websites-and-mobile-sites/science/249075/nasas-jet-propulsion-laboratory-website) prompted a practical question. Can someone follow the illustration all the way to the underlying observation?

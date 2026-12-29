@@ -1,5 +1,42 @@
 // A lathe profile is a section through a part, from its bore out to its rim.
 const tau = 2 * Math.PI;
+// Rim to hub, in the same order as the four draw calls.
+export const components = [
+  { name: 'Outer ring', center: .16, radius: 1, detail: 'The engraved scale gives the frame an angular reference.' },
+  { name: 'Middle ring', center: .45, radius: .795, detail: 'Two pivots let this ring tilt inside the outer ring.' },
+  { name: 'Inner ring', center: .68, radius: .597, detail: 'This ring carries the axle and pivots across the previous axis.' },
+  { name: 'Flywheel', center: .87, radius: .456, detail: 'The heavy rim carries angular momentum as the wheel spins.' },
+];
+
+export function transition(progress) {
+  function ease(start, end) {
+    const t = Math.max(0, Math.min(1, (progress - start) / (end - start)));
+    return t * t * (3 - 2 * t);
+  }
+  return {
+    travel: (ease(.21, .55) + ease(.68, 1)) / 2,
+    spread: ease(.33, .55) - ease(.68, .94),
+  };
+}
+
+// Positions are measured from the center in clip space. The scale is in pixels.
+export function projection(width, height, { zoom = 1, spread = 0, vertical = false, selected, focus = 0 } = {}) {
+  const short = Math.min(width, height);
+  const together = short * .44 * zoom;
+  const apart = vertical ? Math.min(height / 7.55, width * .29) : Math.min(width / 7.55, height * .34);
+  const size = together + (apart - together) * spread;
+  return components.map(({ center, radius }, i) => {
+    const axis = spread * (center * 2 - 1);
+    const along = selected === i ? axis * (1 - focus) : axis + Math.sign(i - (selected ?? i)) * focus * 2;
+    const across = (vertical ? -.32 : .08) * spread * (1 - focus);
+    return {
+      x: vertical ? across : along,
+      y: vertical ? -along : across,
+      scale: selected === i ? size + (short * .408 / radius - size) * focus : size,
+    };
+  });
+}
+
 const { sin, cos } = Math;
 const identity = [1,0,0, 0,1,0, 0,0,1];
 const xAxis = a => [1,0,0, 0,cos(a),sin(a), 0,-sin(a),cos(a)];
@@ -56,14 +93,15 @@ function assembly() {
       [b,-.038,steel],[b-.003,-.04,recess],[b-.003,-.043,steel],[b,-.047,surface],
       [b,-.067,steel],[b-.006,-.072,surface],[a+.006,-.072,steel],[a,-.066]]);
   }
-  hoop(1, carbon, scale);
-  for (const side of [-1,1]) pivot(1, yAxis(side*tau/4));
+  const [outer, middle, inner] = components.map(part => part.radius);
+  hoop(outer, carbon, scale);
+  for (const side of [-1,1]) pivot(outer, yAxis(side*tau/4));
   end();
-  hoop(.795, steel, steel);
-  for (const side of [-1,1]) pivot(.795, xAxis(side*tau/4));
+  hoop(middle, steel, steel);
+  for (const side of [-1,1]) pivot(middle, xAxis(side*tau/4));
   end();
-  hoop(.597, carbon, carbon);
-  for (const side of [-1,1]) pivot(.597, yAxis(side*tau/4), .46);
+  hoop(inner, carbon, carbon);
+  for (const side of [-1,1]) pivot(inner, yAxis(side*tau/4), .46);
   end();
   turn([[0,.228,carbon],[.052,.228,steel],[.06,.219,carbon],[.06,.176,steel],[.085,.176,steel],
     [.098,.16,copper],[.121,.16,steel],[.124,.154,recess],[.126,.12,steel],[.15,.12,steel],
@@ -108,12 +146,14 @@ layout(location=1) in vec3 normal;
 layout(location=2) in vec3 finish;
 uniform mat3 basis;
 uniform vec2 scale;
+uniform vec2 shift;
 out vec3 world, n, surface;
 void main() {
   world = basis * position;
   n = basis * normal;
   surface = finish;
   gl_Position = vec4(world.xy*scale, -world.z*.55, 1.-world.z*.14);
+  gl_Position.xy += shift * gl_Position.w;
 }`;
 
 const fragment = `#version 300 es
@@ -207,7 +247,9 @@ export function gyroscope(canvas) {
   gl.enable(gl.DEPTH_TEST);
   const basis = gl.getUniformLocation(program, 'basis');
   const scale = gl.getUniformLocation(program, 'scale');
-  return (angle, scroll, spin, zoom = 1) => {
+  const shift = gl.getUniformLocation(program, 'shift');
+  return (angle, scroll, spin, options = {}) => {
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
     const size = Math.min(2, window.devicePixelRatio, 1720 / canvas.clientWidth);
     const width = Math.floor(canvas.clientWidth * size), height = Math.floor(canvas.clientHeight * size);
     if (width !== canvas.width || height !== canvas.height) {
@@ -216,11 +258,14 @@ export function gyroscope(canvas) {
       gl.viewport(0,0,width,height);
     }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const s = Math.min(width, height) * .441 * zoom;
-    gl.uniform2f(scale, s/width*2, s/height*2);
+    const placement = projection(width, height, options);
     let m = product(zAxis(.47+scroll*.81), product(yAxis(-.45+angle),xAxis(.92-scroll*1.7)));
+    if (options.orbit) m = product(yAxis(options.orbit), m);
     function part(i) {
       const { offset, end } = parts[i];
+      const { x, y, scale: s } = placement[i];
+      gl.uniform2f(scale, s/width*2, s/height*2);
+      gl.uniform2f(shift, x, y);
       gl.uniformMatrix3fv(basis, false, m);
       gl.drawElements(gl.TRIANGLES, end-offset, gl.UNSIGNED_INT, offset*4);
     }
