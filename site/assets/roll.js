@@ -1,4 +1,15 @@
-import { duration, nextTurn, sampleRate, signals } from './motion.js';
+import { duration, nextTurn, sampleRate, signals, valueAt } from './motion.js';
+
+export function rotationTrace() {
+  const { key, unit } = signals[0];
+  const peak = valueAt(key, 0);
+  const samples = Array.from({ length: duration * sampleRate + 1 }, (_, i) => {
+    const t = i / sampleRate;
+    const value = valueAt(key, t);
+    return { t, value, y: 26 - value / peak * 20 };
+  });
+  return { key, unit, peak, samples };
+}
 
 export function connectRoll(slider, inspect, seek) {
   const previous = document.getElementById('previous-sample');

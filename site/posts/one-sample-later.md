@@ -8,6 +8,8 @@ Try [turning the flywheel](../../docs/design/) before opening the inspector. The
 
 The drawing can skip a frame on a slow display. The recording always has 601 readings per channel, including the endpoints at 0 and 12 seconds. You can check the time against the same row in the exported CSV.
 
+On a phone, several samples can share a screen pixel. Enlarging that pixel would show the same line. The [preview](../../docs/design/#from-playback-to-inspection) goes back to the recording and plots the neighboring readings as separate dots. Move the pointer to 6 s. The gyroscope looks almost flat at the top of the main curve, but the dots show the peak.
+
 ## Which zero?
 
 The [simulated phone](../../experiments/) changes direction four times. At 4.50 s the gyroscope used to display −0.000 rad/s. Evaluating the cosine at three quarters of a cycle gave an angular velocity just below zero. The model now sets it to zero at each exact reversal. The samples on either side keep their signs.

@@ -32,6 +32,10 @@ For live data, create an instrument once, pass it to `InstrumentPanel` and write
 
 Select a cursor and drag on the plot, step one sample at a time or tap a row in **Data table**. **Zoom to A–B** narrows the view to the selected interval. **Full plot** restores the segment without moving the cursors.
 
+In this checkout, swipe the scale below the graph left for later samples or right for earlier ones. Each tick moves one reading within the visible interval. The counter gives the sample number in the original segment, starting at one.
+
+For a custom inspector, pass `selection={{ a, b, active: "A" }}` to `TracePlot`. Use two readings from the displayed segment. The plot draws the interval and a ring around the active endpoint. The existing `cursors` prop still accepts an array of times for independent guide lines.
+
 **Reset** restores both endpoints and the full plot. Changing recordings starts a fresh selection, even when the new trace uses the same channel and segment number.
 
 Pass `initialChannel="rotation.y"` to `RunInspector` or `InstrumentPanel` to open on a particular axis. With more than four channels, **Channels** opens the list. For a saved run, the inspector defaults to the trigger channel or the first populated channel. While a trace is frozen, live acquisition continues and the live meter is hidden.

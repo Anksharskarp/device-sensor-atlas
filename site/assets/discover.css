@@ -57,12 +57,12 @@ h1 { white-space: nowrap; }
 .reading div { margin-top: .3rem; }
 #rate { display: inline-block; color: var(--atlas-amber); width: 6ch; }
 .trace { position: relative; height: 52px; }
-.trace svg, .trace input { width: 100%; height: 100%; margin: 0; position: absolute; inset: 0; }
+.trace > svg, .trace input { width: 100%; height: 100%; margin: 0; position: absolute; inset: 0; }
 .trace input { appearance: none; opacity: 0; cursor: ew-resize; }
 .trace input::-webkit-slider-thumb { appearance: none; width: 0; }
 .trace input::-moz-range-thumb { width: 0; border: 0; }
 .trace:focus-within { outline: 1px solid var(--atlas-amber); outline-offset: 3px; }
-.trace svg { stroke: var(--atlas-dim); }
+.trace > svg { stroke: var(--atlas-dim); }
 .trace polyline, .trace path { fill: none; vector-effect: non-scaling-stroke; }
 .trace .stops { stroke: var(--stage-rule); }
 .trace polyline { stroke-width: 1.65; }

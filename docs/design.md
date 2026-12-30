@@ -40,9 +40,15 @@ The hub records twelve channels when all three sensors are available. **Channels
 
 ## From playback to inspection
 
-![The phone roll recording with a source selector, a two-cursor chart and the interval measurements](images/inspector.webp)
+![The phone roll recording with the preview centered on the gyroscope peak at 6 seconds and cursors at 1.52 and 9 seconds](images/inspector.webp)
 
-The [browser inspector](workspace.md#inspect-a-recording) keeps its source controls beside the reading on wide screens. Drag one cursor past the other. The active cursor follows your hand across the crossing. The shaded interval follows both endpoints. The plot can simplify a long trace for display while the cursors still snap to the original samples.
+Move the pointer across the gyroscope or the [recording](workspace.md#inspect-a-recording). The amber dot in the preview marks the nearest sample. Up to eight readings on either side show the shape of the trace at that point. The preview rescales the values locally and spaces the dots by source time. Its height alone tells you little about the size of a change. Read the value and unit beside the time.
+
+The preview draws on two ideas, the nearest point in [Spell UI’s chart](https://spell.sh/docs/chart) and the magnified view in [Aceternity’s lens](https://ui.aceternity.com/components/lens). Sensor Atlas draws the dots from the recording itself. They stay accurate even when the main plot has to fit thousands of readings into a few hundred pixels.
+
+![The same simulated magnetometer on iOS with A at sample 77 and on Android with B at sample 599](images/cursors.webp)
+
+The active cursor has a ring. A uses a solid line and B a dashed one, so you can follow them through a crossing. In Pocket Lab both values sit above your hand. Drag the scale below the plot to advance one sample per tick. On the web each cursor has its own slider with a step button at either end.
 
 On the [Experiments page](https://anksharskarp.github.io/device-sensor-atlas/experiments/), the three short curves each have one point per sample. The playback clock chooses the same index for each marker. **Inspect run** carries the channel and time to cursor A. The browser history entry keeps the index and channel so Back can restore them offline.
 
@@ -81,7 +87,7 @@ Change the [shared palette](../packages/react-native/src/tokens.ts) once for the
 2. Open the model, choose a part and use the arrow keys on **Rotation**. Press **Escape**, then **Inspect run**. Cursor A should show 0.02 s. At 50 Hz that is the second acquired sample.
 3. Repeat at 320 px wide with the browser font set to 32 px. Check that you can reach every part, see the focused button and return to the same sample. Try landscape as well.
 4. Turn on reduced motion. Playback starts paused, the assembly opens directly and the page scrolls normally. Without WebGL, a still view replaces the drawing. Playback and inspection still work.
-5. Check the [offline path](workspace.md#work-offline) and reload the instrument without a network connection.
+5. Check the [offline path](workspace.md#work-offline). Hover over the trace, press **Escape** and confirm both endpoints stay put. On a phone, scroll vertically over the plot and check the same interval.
 
 ## Design references
 

@@ -1,7 +1,8 @@
 import './navigation.js';
 import { createSignalRun } from './core/index.js';
 import { duration, pose, sampleRate } from './motion.js';
-import { connectRoll } from './roll.js';
+import { connectRoll, rotationTrace } from './roll.js';
+import { sampleLens } from './lens.js';
 import { gyroscope, transition } from './gyroscope.js';
 import { explorer } from './explorer.js';
 import { observePlayback } from './experiment.js';
@@ -17,11 +18,23 @@ const stage = document.querySelector('.stage');
 const playbackBar = document.querySelector('.playback');
 const intro = document.querySelector('.intro');
 const rate = get('rate');
-const peak = pose(0).rotation.y;
+const { unit, samples } = rotationTrace();
 const inspect = document.querySelector('.inspect');
 const motionRun = inspect.href;
 const timestamp = get('timestamp');
 const played = get('played').querySelector('rect');
+const lens = sampleLens(slider);
+function preview(fraction) {
+  const index = Math.round(clamp(fraction) * (samples.length - 1));
+  const { t, y } = samples[index];
+  lens.show(samples, index, t / duration, y / 52, t.toFixed(2), unit);
+}
+slider.onpointermove = event => {
+  const bounds = slider.getBoundingClientRect();
+  preview((event.clientX - bounds.left) / bounds.width);
+};
+slider.addEventListener('input', () => preview(slider.valueAsNumber / duration));
+slider.onblur = lens.hide;
 const roll = connectRoll(slider, inspect, time => {
   elapsed = time;
   playback(false);
@@ -38,16 +51,16 @@ const model = explorer(canvas, motion, () => {
 }, schedule);
 
 function showSample(t) {
-  const { angle, rotation } = pose(t);
-  const value = rotation.y.toFixed(3);
+  const index = Math.round(t * sampleRate);
+  const value = samples[index].value.toFixed(3);
   rate.textContent = value;
   if (!playing) timestamp.textContent = t.toFixed(2) + ' s';
   inspect.href = motionRun + '&at=' + t;
   roll.update(t, value + ' radians per second');
-  played.setAttribute('width', Math.round(t * sampleRate));
+  played.setAttribute('width', index);
   slider.parentElement.style.setProperty('--x', (t / slider.max) * 100 + '%');
-  slider.parentElement.style.setProperty('--y', (26 - rotation.y * 20 / peak) * 100 / 52 + '%');
-  return angle;
+  slider.parentElement.style.setProperty('--y', samples[index].y * 100 / 52 + '%');
+  return pose(t).angle;
 }
 
 function render(now) {
@@ -89,6 +102,7 @@ function schedule() {
 }
 function playback(active) {
   playing = active;
+  if (active) lens.hide();
   play.setAttribute('aria-label', playing ? 'Pause simulation' : 'Play simulation');
   play.classList.toggle('playing', playing);
   last = undefined;

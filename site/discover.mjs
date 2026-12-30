@@ -3,7 +3,8 @@ import { demoFrequency, project } from './config.mjs';
 import { icon } from './icons.mjs';
 import { appLinks } from './offline.mjs';
 import { components } from './assets/gyroscope.js';
-import { duration, signals, sampleRate, turns, valueAt } from './assets/motion.js';
+import { duration, sampleRate, turns } from './assets/motion.js';
+import { rotationTrace } from './assets/roll.js';
 import { transport, turnButton } from './roll.mjs';
 
 const inputs = [
@@ -13,17 +14,15 @@ const inputs = [
 ];
 
 function recording() {
-  const { key, unit } = signals[0];
-  const values = Array.from({ length: duration * sampleRate + 1 }, (_, i) => valueAt(key, i / sampleRate));
-  const peak = Math.max(...values);
-  const points = values.map((v, i) => i + ',' + (26 - v / peak * 20).toFixed(2));
+  const { key, unit, peak, samples } = rotationTrace();
+  const points = samples.map(({ y }, i) => i + ',' + y.toFixed(2));
   return `<div class="playback">
     <button id="explore" aria-haspopup="dialog" hidden>${icon('cube')} Explore in 3D</button>
     ${transport('play', 'Play simulation')}
     <div class="reading"><span>Gyroscope · Model</span><div><span id="rate">${peak.toFixed(3)}</span> ${unit}</div></div>
     <label class="trace">
-      <svg viewBox="0 0 ${values.length - 1} 52" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 26H${values.length-1}" stroke-dasharray="1 5"/>
+      <svg viewBox="0 0 ${samples.length - 1} 52" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 26H${samples.length-1}" stroke-dasharray="1 5"/>
         <path class="stops" d="${turns.map(i => 'M' + i + ' 0v52').join('')}"/>
         <polyline id="rotation" points="${points.join(' ')}"/>
         <clipPath id="played"><rect width="0" height="52"/></clipPath>
@@ -93,6 +92,7 @@ ${appLinks('./')}
 <link rel="stylesheet" href="assets/palette.css"><link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/discover.css">
 <link rel="stylesheet" href="assets/roll.css">
+<link rel="stylesheet" href="assets/lens.css">
 </head>
 <body>
 <a class="skip" href="#journey">Skip to the lab</a>
