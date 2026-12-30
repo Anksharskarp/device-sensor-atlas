@@ -17,13 +17,13 @@ const traces = buttons.map(button => {
   const line = button.querySelector('polyline');
   return { dot: button.querySelector('circle'), points: line.points };
 });
-let selected = signals[0];
-let playing = !motion.matches;
+const roll = connectRoll(timeline, inspect, seek);
+let selected;
+let playing = !motion.matches && !roll.saved;
 let visible = true;
-let elapsed = 0;
+let elapsed = roll.saved?.time ?? 0;
 let last;
 let frame;
-const updateRoll = connectRoll(timeline, seek);
 
 function draw() {
   const index = Math.round(elapsed * sampleRate);
@@ -32,7 +32,7 @@ function draw() {
   inspect.href = '../workbench/inspect/?example=motion&channel=' + selected.key + '&at=' + t;
   readout.textContent = valueAt(selected.key, t).toFixed(selected.digits) + ' ' + selected.unit;
   clock.textContent = t.toFixed(2) + ' s';
-  updateRoll(t, selected.label + ' ' + readout.textContent);
+  roll.update(t, selected.label + ' ' + readout.textContent);
   for (const { dot, points } of traces) {
     dot.setAttribute('cx', points[index].x);
     dot.setAttribute('cy', points[index].y);
@@ -68,10 +68,16 @@ function seek(time) {
   draw();
 }
 
-buttons.forEach((button, index) => button.onclick = () => {
-  selected = signals[index];
-  for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-  seek(timeline.valueAsNumber);
+function select(signal) {
+  selected = signal;
+  for (const item of buttons) item.setAttribute('aria-pressed', String(item.dataset.signal === selected.key));
+}
+select(roll.saved?.signal ?? signals[0]);
+buttons.forEach((button, index) => {
+  button.onclick = () => {
+    select(signals[index]);
+    seek(timeline.valueAsNumber);
+  };
 });
 layers.disabled = false;
 layers.oninput = draw;

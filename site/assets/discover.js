@@ -22,14 +22,14 @@ const inspect = document.querySelector('.inspect');
 const motionRun = inspect.href;
 const timestamp = get('timestamp');
 const played = get('played').querySelector('rect');
-const updateRoll = connectRoll(slider, time => {
+const roll = connectRoll(slider, inspect, time => {
   elapsed = time;
   playback(false);
   showSample(time);
 });
 
-let frame, last, elapsed = .86, draw;
-let playing = !motion.matches;
+let frame, last, elapsed = roll.saved?.time ?? .86, draw;
+let playing = !motion.matches && !roll.saved;
 let visible = true;
 const model = explorer(canvas, motion, () => {
   playback(false);
@@ -43,7 +43,7 @@ function showSample(t) {
   rate.textContent = value;
   if (!playing) timestamp.textContent = t.toFixed(2) + ' s';
   inspect.href = motionRun + '&at=' + t;
-  updateRoll(t, value + ' radians per second');
+  roll.update(t, value + ' radians per second');
   played.setAttribute('width', Math.round(t * sampleRate));
   slider.parentElement.style.setProperty('--x', (t / slider.max) * 100 + '%');
   slider.parentElement.style.setProperty('--y', (26 - rotation.y * 20 / peak) * 100 / 52 + '%');

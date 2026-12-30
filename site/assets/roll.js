@@ -1,6 +1,6 @@
-import { duration, nextTurn, sampleRate } from './motion.js';
+import { duration, nextTurn, sampleRate, signals } from './motion.js';
 
-export function connectRoll(slider, seek) {
+export function connectRoll(slider, inspect, seek) {
   const previous = document.getElementById('previous-sample');
   const next = document.getElementById('next-sample');
   const turn = document.getElementById('turn');
@@ -18,7 +18,13 @@ export function connectRoll(slider, seek) {
   turn.disabled = slider.disabled = false;
   slider.oninput = () => seek(slider.valueAsNumber);
 
-  return (time, reading) => {
+  inspect.onclick = () => {
+    seek(slider.valueAsNumber);
+    const channel = new URL(inspect.href).searchParams.get('channel');
+    history.replaceState({ ...history.state, roll: { index: current(), channel } }, '');
+  };
+
+  function update(time, reading) {
     slider.value = time;
     slider.setAttribute('aria-valuetext', time.toFixed(2) + ' seconds, ' + reading);
     previous.disabled = time === 0;
@@ -26,5 +32,12 @@ export function connectRoll(slider, seek) {
     const index = current();
     const action = nextTurn(index) <= index ? 'First turning point' : 'Next turning point';
     if (label.textContent !== action) label.textContent = action;
-  };
+  }
+
+  // A browser can rebuild the demonstration when returning from the inspector.
+  const { index, channel } = history.state?.roll ?? {};
+  const signal = signals.find(s => s.key === channel);
+  const saved = signal && Number.isInteger(index) && index >= 0 && index <= duration * sampleRate
+    ? { signal, time: index / sampleRate } : null;
+  return { update, saved };
 }
