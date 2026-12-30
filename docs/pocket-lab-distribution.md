@@ -11,34 +11,66 @@ Pocket Lab is the Expo app in [apps/pocket-lab](../apps/pocket-lab). The SDK CI 
 
 ## Store listing
 
-| Field | Candidate |
+The installed app and both listings use **Sensor Atlas**. Pocket Lab is the instrument catalog inside the app. The current iOS target is iPhone. Keep the metadata and captures specific to the platforms in this build.
+
+| Field | English (US) |
 | --- | --- |
-| App Store name | Sensor Atlas |
-| Home screen name | Sensor Atlas |
-| Subtitle | Record and compare motion |
-| Short description | Record sensors, replay experiments and inspect individual measurements. |
+| Name | Sensor Atlas |
+| Subtitle | Record and compare experiments |
+| Short description | Measure motion, replay experiments and compare sensor readings on your phone. |
 | Category | Education |
-| Support | [Pocket Lab support](https://anksharskarp.github.io/device-sensor-atlas/docs/support/) |
-| Privacy | [Pocket Lab privacy policy](https://anksharskarp.github.io/device-sensor-atlas/docs/privacy/) |
+| Keywords | physics,gyroscope,pendulum,accelerometer,magnetometer,graph,probe,voltage,energy,csv,tilt |
+| Promotional text | Find the instant a phone changes direction, compare two pendulum swings or measure energy from a power trace. Try each experiment offline. |
+| Marketing | [Sensor Atlas](https://anksharskarp.github.io/device-sensor-atlas/) |
+| Support | [Sensor Atlas support](https://anksharskarp.github.io/device-sensor-atlas/docs/support/) |
+| Privacy | [Sensor Atlas privacy policy](https://anksharskarp.github.io/device-sensor-atlas/docs/privacy/) |
 
 **Description**
 
-Change the length of a simulated pendulum and watch the angle and rotation traces move together. Measure the period, then repeat the experiment with your phone's gyroscope.
+How does the length of a pendulum change its swing? Set the length, play the experiment and follow the angle and rotation traces. Save a second run and line up the two graphs to measure the difference.
 
-Record acceleration, rotation and magnetic field together on supported devices. Enter readings by hand or connect a compatible WebSocket probe. Use two cursors to inspect individual samples, time a pulse, fit a line or calculate energy from a wattmeter.
+With Sensor Atlas, you can also explore how a phone senses motion. Play a simulated roll, jump to the turning point and step through the gyroscope, acceleration and magnetic field readings one sample at a time.
 
-Save runs on the device, find them by name or unit and align two traces at the same event. Compare periods or average readings, then share a complete session as JSON or one channel as CSV. The built-in experiments work offline without an account.
+Use the sensor hub to record from the sensors available on your phone. Start a timed run or set a gyroscope threshold. Enter readings by hand, generate a test signal or connect a compatible WebSocket probe.
+
+Place two cursors on a graph to inspect individual samples, time a pulse, fit a line or measure energy from a power trace. Open the data table to check the original readings.
+
+Keep recordings on your device. Search by name or unit, compare two runs and share a complete session as JSON or a single channel as CSV.
+
+The built-in experiments work offline without an account. Live measurements depend on your phone's hardware and permissions. Keep Sensor Atlas open during collection. External measurements require a compatible probe and network connection.
 
 **Reviewer walkthrough**
 
-Open **Phone roll** and tap **Jump to turning point**. Check for 0.00 rad/s at 1.50 s and −0.01 rad/s one sample later. The simulation uses no phone sensors. **Sensor hub** starts physical readings only after **Connect sensors**.
+No account, subscription or external equipment is needed for these examples. The app opens on Pocket Lab. The question mark opens Help and privacy.
 
-Return to **Instruments**. On the opening screen, advance one sample. Tap **Pendulum motion** and check that the time still reads 0.02 s. Play the simulation and save it. Increase the length twice. Expect a period near 1.914 s. Save that run too. In **Saved runs**, open the 0.8 m run, tap **Compare** and select the 0.9 m run. Check for +0.109 s. In **Power meter**, inspect the example with the full interval for 1.250 Wh. No account or external hardware is needed for these steps.
+1. Open Phone roll and tap Jump to turning point. The gyroscope reads 0.00 rad/s at 1.50 s. Tap Next sample to see −0.01 rad/s at 1.52 s. Tap Save run and reopen it from Saved runs. Channels selects a different axis.
+2. Return to Instruments and open Pendulum motion. Save the 0.8 m model. Tap the plus next to Length twice to reach 0.9 m and save again. Open Saved runs, choose the 0.8 m run, tap Compare and choose 0.9 m. The period increases by 0.109 s.
+3. Open Power meter. The built-in example measures 1.250 Wh across the full recording. No server is needed.
+4. To try device hardware, open Sensor hub, tap Connect sensors and allow motion access if prompted. Pick 10 s and tap Collect. Leave the app in the foreground. Unavailable sensors are identified individually. Try simulated phone works without access. Only user-entered WebSocket addresses require a probe server.
+
+**TestFlight focus**
+
+Check that the gyroscope changes sign at the turning point, saved runs reopen after relaunch and the two pendulum periods differ by 0.109 s. On a phone, deny motion access, try the simulation, then allow access in Settings and reconnect. Note the phone model, OS and build with any issue. Leave private readings and network addresses out of reports.
+
+## Build 3 handoff
+
+Version 0.1.0 uses iOS build 3 and Android version code 3. The [release source](https://github.com/Anksharskarp/device-sensor-atlas/tree/75ba15ee03d236e5c4b9d1c46753531477132009) pins both SDKs at `0.1.0-alpha.5`. The identifiers stay at `org.sensoratlas.pocketlab`. The phone captures use English (US) and sample recordings. Keep each size together in this order.
+
+| Screen | What to capture |
+| --- | --- |
+| Phone roll | Jump to 1.50 s so the simulated gyroscope reads 0.00 rad/s. |
+| Instruments | Show the initial pendulum and sensor list. |
+| Pendulum motion | Play the 0.8 m model to show both traces and settings. |
+| Comparison | Align the two pendulums at zero and show the +0.109 s difference. |
+| Marker | Choose Align B and step to 0.02 s. |
+| Saved runs | Relaunch with the simulated phone and both pendulums saved. |
+
+The 6.9-inch iPhone captures are 1320 × 2868. The optional 6.5-inch captures are 1284 × 2778. The Android phone captures are 1080 × 1920. Keep screenshots separate from icons, feature art and contact sheets.
 
 **Assets and disclosures**
 
-- Use the [opaque iOS icon](../apps/pocket-lab/assets/icon.png) and [adaptive foreground](../apps/pocket-lab/assets/foreground.png) on the configured dark background. Capture the catalog, playback, cursors and table on a clean installation. Use original screenshots with sample data. Prepare a 512 × 512 Play icon and 1024 × 500 feature graphic. [Apple screenshot sizes](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Google Play preview assets](https://support.google.com/googleplay/android-developer/answer/9866151)
-- Verify both public links from inside the app. Confirm the developer name, support contact and privacy contact in the store account. Check the final binary and its SDKs against the [privacy policy](privacy.md) before completing the store forms. Include file imports, user-directed sharing, local network access and any future telemetry in the review. [Apple review guidelines](https://developer.apple.com/app-store/review/guidelines/) · [Google Play user data policy](https://support.google.com/googleplay/android-developer/answer/10144311)
+- Use the [opaque iOS icon](../apps/pocket-lab/assets/icon.png) and [adaptive foreground](../apps/pocket-lab/assets/foreground.png) on the configured dark background. Use full-screen captures from the running app and check each set after exporting to opaque RGB. Prepare a 512 × 512 Play icon and 1024 × 500 feature graphic. [Apple screenshot sizes](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Google Play preview assets](https://support.google.com/googleplay/android-developer/answer/9866151)
+- Open **Help and privacy** and check both public links and the email address. See [Apple’s version metadata reference](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/). Confirm the developer name, support contact and privacy contact in the store account. Check the final binary and its SDKs against the [privacy policy](privacy.md) before completing the store forms. Include file imports, user-directed sharing, local network access and any future telemetry in the review. [Apple review guidelines](https://developer.apple.com/app-store/review/guidelines/) · [Google Play user data policy](https://support.google.com/googleplay/android-developer/answer/10144311)
 
 ## Put a preview on phones
 

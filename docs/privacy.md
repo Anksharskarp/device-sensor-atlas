@@ -1,6 +1,6 @@
 # Sensor Atlas privacy policy
 
-Effective December 27, 2026. William Zhang maintains the Sensor Atlas mobile app (Pocket Lab) and its browser workspace.
+Effective December 29, 2026. William Zhang maintains the Sensor Atlas mobile app (Pocket Lab) and its browser workspace.
 
 ## What stays on your device
 
@@ -22,4 +22,4 @@ Open **Saved runs**, choose a run and tap **Archive run**. Under **Archived**, o
 
 In the browser, delete a run in **Run library** or clear the site's stored data. You can revoke motion access in device or browser settings. Export any recordings you want to keep before clearing data.
 
-For questions about this policy, [contact the maintainer through project support](support.md#contact). Do not include private readings or connection details in a public issue.
+For privacy questions, email William Zhang at [aerialconnection98@gmail.com](mailto:aerialconnection98@gmail.com). For help with an experiment, visit [Sensor Atlas support](support.md). Keep private readings and connection details out of public issues.
