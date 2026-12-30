@@ -3,11 +3,13 @@ import { signals } from './motion.js';
 import { channelOverview } from './channels.js';
 import { connectGate } from './gate.js';
 import { connectSource } from './source.js';
+import { sampleLens } from './lens.js';
 import { nearestIndex, timeAxis } from './experiment.js';
 
 const get = id => document.getElementById(id);
 const cursors = [get('cursor-a'), get('cursor-b')];
 const chart = get('single-trace');
+const lens = sampleLens(chart);
 let selection;
 let trace;
 let axis;
@@ -67,6 +69,7 @@ function measure() {
 
 function show(next) {
   moving = undefined;
+  lens.hide();
   for (const link of document.querySelectorAll('.examples a')) {
     if (next?.isExample && link.search === '?example=' + example) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
@@ -122,31 +125,58 @@ function show(next) {
   measure();
 }
 
-for (const input of cursors) input.oninput = measure;
+function preview(index) {
+  const { t, value } = trace[index];
+  const { width, height } = chart.viewBox.baseVal;
+  lens.show(trace, index, axis.x(t) / width, y(value) / height, t, selection.run.channels[selection.channel].unit);
+}
+
+for (const input of cursors) {
+  input.oninput = () => {
+    measure();
+    preview(input.valueAsNumber);
+  };
+  input.onblur = input.onpointerup = input.onpointercancel = lens.hide;
+}
 get('full-interval').onclick = () => {
   cursors[0].value = 0;
   cursors[1].value = cursors[1].max;
   measure();
 };
 
-function placeCursor(event) {
+function sourceTime(event) {
   const bounds = chart.getBoundingClientRect();
   const px = (event.clientX - bounds.left) * chart.viewBox.baseVal.width / bounds.width;
-  const time = axis.time(px);
-  if (!moving) {
-    const [a, b] = cursors.map(input => trace[input.valueAsNumber].t);
-    moving = Math.abs(time - a) <= Math.abs(time - b) ? cursors[0] : cursors[1];
-  }
-  moving.value = nearestIndex(trace, time);
+  return axis.time(px);
+}
+function placeCursor(index) {
+  if (moving.input.valueAsNumber === index) return;
+  moving.input.value = index;
   measure();
 }
 chart.onpointerdown = event => {
-  if (event.button !== 0 || !event.isPrimary || !trace?.length || trace[0].t === trace.at(-1).t) return;
+  if (event.button !== 0 || !event.isPrimary || !trace?.length) return;
+  const time = sourceTime(event);
+  const [a, b] = cursors.map(input => trace[input.valueAsNumber].t);
+  const input = Math.abs(time - a) <= Math.abs(time - b) ? cursors[0] : cursors[1];
+  moving = { input, start: event.clientX, dragging: event.pointerType !== 'touch' };
   chart.setPointerCapture(event.pointerId);
-  placeCursor(event);
+  const index = nearestIndex(trace, time);
+  if (moving.dragging) placeCursor(index);
+  preview(index);
 };
 chart.onpointermove = event => {
-  if (moving && chart.hasPointerCapture(event.pointerId)) placeCursor(event);
+  if (!trace?.length || !event.isPrimary) return;
+  const index = nearestIndex(trace, sourceTime(event));
+  if (moving && chart.hasPointerCapture(event.pointerId)) {
+    // Let a vertical swipe scroll past the plot without changing the interval.
+    if (Math.abs(event.clientX - moving.start) >= 6) moving.dragging = true;
+    if (moving.dragging) placeCursor(index);
+  }
+  preview(index);
+};
+chart.onpointerup = event => {
+  if (moving && chart.hasPointerCapture(event.pointerId)) placeCursor(nearestIndex(trace, sourceTime(event)));
 };
 chart.onlostpointercapture = () => { moving = undefined; };
 get('interpolation').onchange = () => {

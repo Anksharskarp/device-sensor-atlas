@@ -38,6 +38,7 @@
 .overlay-axis { margin-top: 1rem; }
 #full-interval { color: var(--muted); background: none; padding: 0; border: none; cursor: pointer; }
 #single-trace, #overlay { display: block; width: 100%; height: clamp(12rem, 29svh, 23rem); overflow: visible; }
+.trace-field { position: relative; }
 #single-trace { cursor: crosshair; touch-action: pan-y; user-select: none; }
 .alignment :is(polyline, path, line) { vector-effect: non-scaling-stroke; }
 .alignment polyline { stroke: var(--accent); stroke-width: 2; fill: none; }

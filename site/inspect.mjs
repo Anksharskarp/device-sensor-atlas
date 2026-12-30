@@ -16,12 +16,12 @@ export function inspect() {
     <section id="inspect-result" hidden aria-label="Selected interval">
       <dl class="comparison-metrics"><div><dt id="area-label">Integral</dt><dd id="area"></dd></div><div><dt>Time mean</dt><dd id="time-mean"></dd></div><div><dt>Coverage</dt><dd id="coverage"></dd></div></dl>
       <figure class="alignment"><figcaption><span id="scope-label"></span><button id="full-interval">${icon('fit')} Full interval</button></figcaption>
-      <svg id="single-trace" viewBox="0 0 800 180" preserveAspectRatio="none" aria-label="Channel trace with selected time interval" role="img">
+      <div class="trace-field"><svg id="single-trace" viewBox="0 0 800 180" preserveAspectRatio="none" aria-label="Channel trace with selected time interval" role="img">
         <path d="M0 45H800M0 90H800M0 135H800M200 0V180M400 0V180M600 0V180" class="graticule"/>
         <rect id="band" y="0" height="180"/><rect id="pulse" y="0" height="180"/><line id="gate-line" x1="0" x2="800"/><polyline fill="none"/><circle r="3" hidden/>
         <circle data-tip="a" r="4"/><circle data-tip="b" r="4"/>
         <line data-marker="a" y1="0" y2="180"/><line data-marker="b" y1="0" y2="180"/>
-      </svg><div class="overlay-axis"><span id="first-time"></span><span>Source time</span><span id="last-time"></span></div></figure>
+      </svg></div><div class="overlay-axis"><span id="first-time"></span><span>Source time</span><span id="last-time"></span></div></figure>
       <div class="interval-controls">${['a','b'].map(k => `<div class="cursor-reading"><label for="cursor-${k}">Cursor ${k.toUpperCase()}</label><output for="cursor-${k}" id="label-${k}"></output><input id="cursor-${k}" type="range" min="0" step="1"></div>`).join('')}
       <label>Interpolation<select id="interpolation"><option value="linear">Linear</option><option value="previous">Hold previous value</option></select></label></div>
       <p id="raw-stats"></p>
