@@ -45,13 +45,14 @@ interface InspectionProps {
   channelKey: string;
   channel: Channel;
   analysis?: SelectionAnalysis;
+  initialReading?: Reading;
 }
 
-function CursorSelection({ trace, channelKey, channel, analysis }: InspectionProps & { trace: readonly Reading[] }) {
+function CursorSelection({ trace, channelKey, channel, analysis, initialReading }: InspectionProps & { trace: readonly Reading[] }) {
   const { unit } = channel;
   const first = trace[0];
   const end = trace.length - 1;
-  const [aIndex, setA] = useState(0);
+  const [aIndex, setA] = useState(() => initialReading ? Math.max(0, trace.indexOf(initialReading)) : 0);
   const [bIndex, setB] = useState(Infinity);
   const a = trace[Math.min(aIndex, trace.length - 1)];
   const b = trace[Math.min(bIndex, trace.length - 1)];
@@ -122,12 +123,15 @@ function CursorSelection({ trace, channelKey, channel, analysis }: InspectionPro
   );
 }
 
-export function SampleInspector({ readings, ...inspection }: InspectionProps & { readings: readonly Reading[] }) {
+export function SampleInspector({ readings, initialReading, ...inspection }: InspectionProps & { readings: readonly Reading[] }) {
   const segments = useMemo(() => Array.from(new Set(readings.map(s => s.segment))), [readings]);
-  const latest = segments[segments.length - 1];
-  const [selection, choose] = useState({ readings, segment: latest, revision: 0 });
+  // Object identity keeps a timestamp from another source or a restarted clock out of the selection.
+  const anchor = useMemo(() => initialReading && readings.includes(initialReading) ? initialReading : undefined,
+    [readings, initialReading]);
+  const start = anchor?.segment ?? segments[segments.length - 1];
+  const [selection, choose] = useState({ readings, segment: start, revision: 0 });
   // A replacement recording can reuse both the channel and segment number.
-  if (selection.readings !== readings) choose({ readings, segment: latest, revision: selection.revision + 1 });
+  if (selection.readings !== readings) choose({ readings, segment: start, revision: selection.revision + 1 });
   const { segment } = selection;
   const trace = useMemo(() => readings.filter(s => s.segment === segment), [readings, segment]);
   if (!trace.length) return <Text style={layout.label}>No samples in this channel.</Text>;
@@ -135,13 +139,15 @@ export function SampleInspector({ readings, ...inspection }: InspectionProps & {
     <View style={layout.stack}>
       {segments.length > 1 && <View style={layout.row}>{segments.map(s =>
         <Button key={s} label={"Segment " + s} selected={s === segment} onPress={() => choose({ ...selection, segment: s })} />)}</View>}
-      <CursorSelection key={selection.revision + ":" + segment} trace={trace} {...inspection} />
+      <CursorSelection key={selection.revision + ":" + segment} trace={trace} initialReading={anchor} {...inspection} />
     </View>
   );
 }
 
-export function RunInspector<K extends string>({ run, analysis, initialChannel }: {
+export function RunInspector<K extends string>({ run, analysis, initialChannel, initialReading }: {
   run: Run<K>; analysis?: SelectionAnalysis; initialChannel?: K;
+  /** Place cursor A at a reading from the opening channel's samples array. */
+  initialReading?: Reading;
 }) {
   const keys = Object.keys(run.channels) as K[];
   const [chosen, choose] = useState<{ run: Run<K>; key: K }>();
@@ -154,7 +160,8 @@ export function RunInspector<K extends string>({ run, analysis, initialChannel }
       <ChannelPicker channels={keys} selected={key} label={key + " · " + run.channels[key].unit}
         onSelect={k => choose({ run, key: k })} />
       {run.trigger?.channel === key && <Text style={layout.label}>Triggered at {run.trigger.t.toFixed(3)} s · {run.trigger.edge} through {run.trigger.level} {run.channels[key].unit} · Segment {run.trigger.segment}</Text>}
-      <SampleInspector key={key} analysis={analysis} readings={run.samples[key]} channelKey={key} channel={run.channels[key]} />
+      <SampleInspector key={key} analysis={analysis} readings={run.samples[key]} channelKey={key} channel={run.channels[key]}
+        initialReading={key === first ? initialReading : undefined} />
     </View>
   );
 }
