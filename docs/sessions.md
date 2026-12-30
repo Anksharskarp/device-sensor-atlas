@@ -21,6 +21,18 @@ A v1 run is a UTF-8 JSON object with a name, channel descriptions and a sample a
 
 The [v1 JSON Schema](../packages/core/schema/run-v1.json) ships with the core package. The reader also checks channel key equality and timestamp ordering. A [reader fixture](../packages/core/test/fixtures/reset-v1.json) includes a clock reset and an empty channel.
 
+## Edit a saved recording
+
+In Pocket Lab, open an active run in **Saved runs**. Choose a channel, then move A or B by tapping the graph, stepping the scale or selecting a row in **Data table**. Tap **Edit data**.
+
+- **Point** changes the active reading. Enter a time and value and tap **Replace A** or **Replace B**. Use **Insert** for an unused time in the current segment. Excluding a single reading inside a trace leaves a gap.
+- **Range** keeps only A through B in that channel or excludes the selected interval, including both endpoints. Removing an interior interval starts a new segment. Calculations stop at the cut. Segment numbers after a cut may change.
+- **Calibrate** multiplies all values in that channel by the gain and adds the offset in the channel’s unit. To subtract a reference reading, choose **Zero at A** or **Zero at B**.
+
+Apply or reset the fields before moving a cursor. Check the graph and use **Undo** or **Redo** before saving. Name the result and tap **Save copy** to open it. Only the chosen channel changes. A previously recorded magnitude stays as acquired if you edit an axis. Editing a trigger channel removes the trigger from the copy. The original stays in the library.
+
+Try the [power meter](power.md) offline. Save the 60 W model, open the saved run and tap **Edit data**. Choose **Calibrate**, enter a gain of 2 and tap **Apply calibration**. Save the copy. With the full interval selected, energy doubles from 1.250 Wh to 2.500 Wh. Reopen the original to check the difference.
+
 ## Capture
 
 `lab.start("Short pendulum")` begins a manual run. Pass a second argument in seconds for a timed run. `lab.stop()` returns the completed run. After a timer or sample limit ends a run, read `lab.lastRun` and `lab.endedBy`. Timers run on the foreground JavaScript event loop.

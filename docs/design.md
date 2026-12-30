@@ -38,6 +38,12 @@ In **Phone roll**, the three sensor rows follow the order of the traces. Tapping
 
 The hub records twelve channels when all three sensors are available. **Channels** opens the full list on demand, leaving room to inspect a trace. The active channel and unit stay visible. On a device without a gyroscope, **Try simulated phone** leads to the same model without starting collection.
 
+## Editing at the cursor
+
+![The power table, a correction at two seconds and a comparison with the original on iPhone](images/editing.webp)
+
+The [editor](sessions.md#edit-a-saved-recording) opens on the same channel, segment and pair of cursors as the inspector. Its dark graph stays above the numeric fields. While you type, the selection stays put so the change cannot land on a different reading. **Undo** restores the value and both cursor positions. The original stays available for comparison after **Save copy**.
+
 ## From playback to inspection
 
 ![The phone roll recording with the preview centered on the gyroscope peak at 6 seconds and cursors at 1.52 and 9 seconds](images/inspector.webp)
