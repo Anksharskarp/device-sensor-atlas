@@ -44,6 +44,35 @@ In the pendulum example, pass `initialChannel="rotation"` and `initialReading={r
 
 Pass `analysis={StatisticsReport}` to see the slope, intercept, R², sample standard deviation and root mean square. Use `IntegralReport` for area and time-weighted mean, or pass your own component. Both inspectors pass the original samples between the cursors to your report.
 
+## Edit a copy
+
+Pass `onSaveCopy` to show **Edit data** beside the plot and table controls. This example keeps both versions in memory. Replace the callback with your own file writer for persistent storage.
+
+```tsx
+import { useState } from "react";
+import { ScrollView } from "react-native";
+import { createPendulumRun } from "@anksharskarp/sensor-atlas-core";
+import { ActionButton, RunInspector } from "@anksharskarp/sensor-atlas-react-native";
+
+const original = createPendulumRun();
+
+export default function Experiment() {
+  const [run, show] = useState(original);
+  return (
+    <ScrollView keyboardShouldPersistTaps="handled">
+      <RunInspector run={run} analysis="period" onSaveCopy={copy => show(copy)} />
+      <ActionButton label="Open original" onPress={() => show(original)} />
+    </ScrollView>
+  );
+}
+```
+
+The callback receives the named run, channel key and focused reading in the copy. Return a promise to keep the editor open until storage succeeds. A rejection shows an error and preserves the draft for retry. The inspector is read-only if the callback is omitted.
+
+Select a reading on the plot or in the table. **Point** corrects the active reading, inserts a new one or excludes a point. **Range** keeps or excludes the inclusive interval between A and B. **Calibrate** applies gain and offset to all segments of this channel. Use **Zero at A** or **Zero at B** to subtract the current reading. Undo and redo cover the last ten edits before saving.
+
+See [core editing rules](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-core#correct-a-reading) for gap handling and triggers.
+
 ## Compare recordings
 
 ```tsx

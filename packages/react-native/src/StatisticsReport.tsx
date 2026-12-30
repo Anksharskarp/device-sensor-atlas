@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { analyzeInterval } from "@anksharskarp/sensor-atlas-core";
-import type { SelectionProps } from "./RunInspector.js";
+import type { SelectionProps } from "./SampleInspector.js";
 import { layout } from "./theme.js";
 
 function format(value: number) {
