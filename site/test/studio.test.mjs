@@ -4,6 +4,7 @@ import { nearestIndex, observePlayback, timeAxis } from '../assets/experiment.js
 import { components, projection, transition } from '../assets/gyroscope.js';
 import { motionRun } from '../../apps/pocket-lab/src/motionRun.js';
 import { signals, valueAt } from '../assets/motion.js';
+import { showcase } from '../showcase.mjs';
 
 test('the tour and inspector agree at each sample of the phone roll', () => {
   const run = motionRun();
@@ -21,6 +22,22 @@ test('the tour and inspector agree at each sample of the phone roll', () => {
   const [a, b] = run.samples['rotation.y'];
   assert.notEqual(a.value, b.value);
   assert.equal(a.value.toFixed(3), b.value.toFixed(3));
+});
+
+test('the phone demo draws a point for each selectable reading, including the last one', () => {
+  const traces = [...showcase().matchAll(/<polyline points="([^"]+)"/g)];
+  const run = motionRun();
+  assert.equal(traces.length, signals.length);
+  for (const [i, { key }] of signals.entries()) {
+    const points = traces[i][1].split(' ').map(pair => pair.split(',').map(Number));
+    const values = run.samples[key].map(s => s.value);
+    assert.equal(points.length, values.length);
+    const low = Math.min(...values), high = Math.max(...values);
+    for (const [index, [x, y]] of points.entries()) {
+      assert.equal(x, index / 5);
+      assert.ok(Math.abs((29 - y) / 26 - (values[index] - low) / (high - low)) < .002);
+    }
+  }
 });
 
 test('playback stays active until both the model and its controls scroll away', t => {

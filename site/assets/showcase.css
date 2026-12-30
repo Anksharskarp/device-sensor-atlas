@@ -15,7 +15,7 @@
 .layers input { margin: 0; cursor: ew-resize; height: 44px; accent-color: var(--atlas-amber); }
 @media (scripting: none) { .layers { display: none; } }
 .intro p { margin: 1.55rem 0 2rem; max-width: 27rem; font-size: clamp(1.05rem, 1.4vw, 1.23rem); line-height: 1.5; color: var(--stage-text); letter-spacing: -.016em; }
-.launch, .launch a, #open-model, .model-controls, .telemetry, .signals, .signals button { display: flex; align-items: center; }
+.launch, .launch a, #open-model, .model-controls, .signals, .signals button { display: flex; align-items: center; }
 .launch { gap: .75rem; flex-wrap: wrap; }
 .launch a, #open-model { gap: .8rem; white-space: nowrap; text-decoration: none; font-size: .96rem; font-weight: 550; letter-spacing: -.015em; }
 .launch a { border: 1px solid var(--stage-rule); padding: .85rem 1.12rem; border-radius: 2rem; }
@@ -26,18 +26,15 @@
 .device { width: 108%; margin-left: -8%; position: relative; }
 .device canvas, .device img { width: 100%; height: auto; display: block; }
 .device:has(noscript img) canvas { display: none; }
-.telemetry { position: relative; margin: 0 var(--gutter); justify-content: space-between; gap: 2vw; }
+.telemetry { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; margin: 0 var(--gutter); padding-block: 1.5rem 1rem; column-gap: 2vw; }
 .telemetry button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
-.model-controls { gap: .85rem; }
+.model-controls { gap: .85rem; grid-row: 1 / 3; font-variant-numeric: tabular-nums; }
+.model-controls > span { min-width: 6rem; }
 .telemetry small { display: block; margin-top: .24rem; font: .74rem/1.4 var(--mono); color: var(--bench-muted); }
-#model-reading { font-variant-numeric: tabular-nums; }
-#play-model { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--stage-rule); border-radius: 50%; }
-#play-model::before { content: ''; border-left: .65rem solid currentColor; border-block: .42rem solid transparent; margin-left: .16rem; }
-#play-model.playing::before { width: .22rem; height: .8rem; margin: 0; border-block: none; border-inline: .17rem solid currentColor; }
-#play-model:hover { background: var(--stage-rule); }
-.signals { flex: 1; justify-content: space-around; gap: .5rem; }
+#open-model { grid-column: 3; justify-self: end; min-height: 44px; }
+.signals { grid-row: 1 / 3; justify-content: space-around; gap: .5rem; }
 .signals button, .model-controls { font-size: .97rem; font-weight: 550; letter-spacing: -.015em; }
-.signals button { position: relative; gap: clamp(.6rem, 1.6vw, 1.55rem); padding: 1.75rem 0; color: var(--stage-text); }
+.signals button { gap: clamp(.6rem, 1.2vw, 1.4rem); padding: .65rem 0; color: var(--stage-text); }
 #model-time { position: absolute; top: -1.25rem; width: 100%; height: 2.5rem; z-index: 1; margin: 0; appearance: none; background: transparent; cursor: ew-resize; }
 #model-time::-webkit-slider-runnable-track { height: 1px; background: var(--stage-rule); }
 #model-time::-moz-range-track { height: 1px; background: var(--stage-rule); }
@@ -47,9 +44,13 @@
 .signals polyline { stroke: currentColor; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .signals circle { fill: currentColor; }
 .signals button:hover, #open-model:hover { color: white; }
-.signals button[aria-pressed=true], #open-model:hover span { color: var(--bench-signal); }
-@media (max-width: 65rem) {
+.signals button[aria-pressed=true], #open-model:hover span, #model-reading { color: var(--atlas-amber); }
+.signals button[aria-pressed=true] polyline { stroke-width: 2; }
+@media (max-width: 76rem) {
   .signals button { flex-direction: column; gap: .5rem; align-items: start; }
+}
+@media (max-width: 65rem) {
+  .model-controls { flex-direction: column; gap: .35rem; text-align: center; }
   .device { width: 112%; margin-left: -12%; }
   .intro h1 { font-size: 6.9vw; }
   .launch a { font-size: .89rem; padding: .7rem .82rem; gap: .4rem; }
@@ -61,14 +62,13 @@
   .intro p { margin: 1.2rem auto 1.4rem; font-size: 1rem; }
   .launch { justify-content: center; }
   .device { width: min(100%, 33rem); margin: 0 auto; }
-  .telemetry { display: grid; grid-template-columns: 1fr auto; gap: 0; }
-  .signals { grid-area: 1/1/2/-1; margin-top: .5rem; justify-content: space-between; }
-  .signals button { font-size: clamp(.72rem, 3.2vw, .95rem); padding: 1.15rem 0; }
+  .telemetry { grid-template-columns: 1fr auto; gap: .4rem; }
+  .signals { grid-area: 1/1/2/-1; justify-content: space-between; }
+  .signals button { font-size: clamp(.72rem, 3.2vw, .95rem); }
   .signals svg { width: 90%; }
   .telemetry small { font-size: .67rem; }
-  .signals small { display: none; }
-  .model-controls { padding: .5rem 0 1.25rem; font-size: .88rem; }
-  #open-model { font-size: .86rem; padding-bottom: .75rem; gap: .4rem; }
+  .model-controls { grid-area: 2/1/3/-1; flex-direction: row-reverse; justify-content: space-between; text-align: left; font-size: .9rem; }
+  #open-model { grid-column: 2; font-size: .9rem; gap: .4rem; }
 }
 @media (max-width: 23rem) {
   .launch { gap: .5rem; }
@@ -76,14 +76,15 @@
   .launch a span { display: none; }
 }
 @media (width < 20rem) {
-  .telemetry { grid-template-columns: 1fr; }
+  .telemetry { grid-template-columns: 1fr; padding-top: 0; }
   #model-time { position: static; height: 44px; }
-  .signals { grid-row: 2; flex-direction: column; align-items: stretch; gap: 0; }
-  .signals button { flex-direction: row; align-items: center; justify-content: space-between; padding-block: .6rem; }
-  .signals svg { width: 32%; }
+  .signals { grid-row: 2; flex-direction: column; align-items: stretch; gap: 0; margin-top: .35rem; }
+  .signals button { flex-direction: row; align-items: center; justify-content: space-between; padding-block: .5rem; }
+  .signals svg { width: 30%; flex: none; }
+  .model-controls { grid-row: 3; flex-wrap: wrap-reverse; justify-content: center; text-align: center; }
   .layers { flex-wrap: wrap; gap: .2rem; margin-bottom: .25rem; }
   .launch a { white-space: normal; }
-  #open-model { justify-content: center; }
+  #turn, #open-model { grid-column: 1; justify-self: center; }
 }
 .gate-plot { width: 100%; height: 10.5rem; overflow: visible; }
 #gate-band { fill: var(--bench-signal); opacity: .17; }

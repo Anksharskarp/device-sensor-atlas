@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { measurePulses, serializeRun, parseRun } from "@anksharskarp/sensor-atlas-core";
 import { motionRun } from "../src/motionRun.js";
-import { signals, valueAt, cycle } from "../src/instruments/motion.js";
+import { signals, valueAt, cycle, nextTurn } from "../src/instruments/motion.js";
 
 test("the phone model preserves the field and gravity as the axes rotate", () => {
   const run = parseRun(serializeRun(motionRun()));
@@ -24,11 +24,20 @@ test("the phone model preserves the field and gravity as the axes rotate", () =>
   assert.equal(run.samples["rotation.y"][0].value, 0.36 * (2 * Math.PI / cycle));
 });
 
-test("the simulated phone reverses at the turning point shown in the app", () => {
+test("each phone roll shortcut stops at zero between opposite gyroscope readings", () => {
   const run = parseRun(serializeRun(motionRun()));
   const rotation = run.samples["rotation.y"];
-  assert.equal(rotation[75].t, 1.5);
-  assert.ok(rotation[74].value > 0 && Math.abs(rotation[75].value) < 1e-12 && rotation[76].value < 0);
+  let index = 0;
+  for (const t of [1.5, 4.5, 7.5, 10.5]) {
+    index = nextTurn(index);
+    assert.equal(rotation[index].t, t);
+    assert.equal(rotation[index].value, 0);
+    assert.equal(nextTurn(index - 1), index);
+    assert.ok(rotation[index - 1].value * rotation[index + 1].value < 0);
+  }
+  assert.equal(nextTurn(index), 75);
+  assert.equal(nextTurn(rotation.length - 1), 75);
+  assert.equal(rotation[76].value.toFixed(3), "-0.008");
   assert.equal(run.samples["acceleration.x"][75].value.toFixed(3), "-0.352");
   assert.equal(rotation.at(-1).t, 12);
 });

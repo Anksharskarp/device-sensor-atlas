@@ -56,7 +56,7 @@ function measure() {
     const key = i ? 'b' : 'a';
     get('label-' + key).value = t + ' s · ' + display(value) + ' ' + unit;
     get('label-' + key).title = t + ' s · ' + value + ' ' + unit;
-    cursors[i].setAttribute('aria-valuetext', t + ' seconds, ' + value + ' ' + unit);
+    cursors[i].setAttribute('aria-valuetext', t + ' seconds, ' + display(value) + ' ' + unit);
     const marker = document.querySelector('[data-marker="' + key + '"]');
     for (const attr of ['x1', 'x2']) marker.setAttribute(attr, x(t));
     const tip = chart.querySelector('[data-tip="' + key + '"]');
