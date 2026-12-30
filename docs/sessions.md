@@ -78,3 +78,21 @@ const csv = channelCsv(run, "rotation");
 ```
 
 Store the JSON string in a file, then pass the reopened run to `<RunInspector run={run} />`. The reader rejects unknown versions, nonfinite samples and timestamps that go backward within a segment. CSV contains `segment,time_s,value`. Keep the JSON alongside the CSV for units and clock metadata.
+
+## Import a channel from CSV
+
+In **Manual entry**, tap **Import CSV**. Choose a file up to 16 MB or paste these rows. Enter a run name, set Quantity to `power` and Unit to `W`, then tap **Inspect table**.
+
+```csv
+segment,time_s,value
+0,0,60
+0,30,60
+1,0,60
+1,60,60
+```
+
+The meter restarts after 30 seconds. Segment 1 shows 1.000 Wh for a minute at 60 W. Select **Segment 0** to see 0.500 Wh before the restart. Tap **Save run** to keep both segments together.
+
+![CSV input and an inspection of the first 30 seconds at 60 W](images/csv.webp)
+
+For one uninterrupted recording, use the header `time_s,value`. Times are in seconds and must increase within each segment. Use a period for decimals. A file takes precedence over pasted rows until you remove it. The source clock defaults to `csv`. Enter the original clock name to compare with a matching channel. In the SDK, pass the text to `parseChannelCsv` to get the same readings.

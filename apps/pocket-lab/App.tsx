@@ -31,7 +31,7 @@ const tools = [
   ["power", "Power and energy over time", "M14 2 4 14h7l-1 8 10-13h-7z"],
   ["probe", "Connect a WebSocket sensor", "M4 3v5m6-5v5M2 8h10v2a5 5 0 0 1-10 0zM7 15v2a4 4 0 0 0 8 0v-4a3 3 0 0 1 6 0v6"],
   ["generator", "Sine, triangle and square waves", "M2 12Q7-5 12 12t10 0"],
-  ["manual", "Build a table of readings", "M3 4h18v16H3zM3 10h18M3 15h18M10 4v16"],
+  ["manual", "Enter readings or import CSV", "M3 4h18v16H3zM3 10h18M3 15h18M10 4v16"],
   ["model", "Replay a 1.200 s reference swing", "M12 6a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 6V2m-3 0h6m-3 12 4-4m2-2 2-2"],
 ] as const;
 
@@ -154,7 +154,7 @@ export default function App() {
       {screen === "tilt" && <TiltScreen />}
       {screen === "power" && <PowerScreen lab={power} />}
       {screen === "probe" && <ProbeScreen probe={probe} setProbe={setProbe} />}
-      {screen === "manual" && <ManualScreen table={table} setTable={setTable} />}
+      {screen === "manual" && <ManualScreen table={table} setTable={setTable} onNavigate={scrollToTop} />}
       {screen === "files" && <SavedRuns onNavigate={scrollToTop} />}
       {screen === "generator" && <SignalScreen />}
       {screen === "model" && <PendulumScreen />}

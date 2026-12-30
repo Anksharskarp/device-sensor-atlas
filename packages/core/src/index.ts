@@ -5,7 +5,7 @@ export { createPendulumRun, createDampedPendulumRun, pendulumDefaults } from "./
 export { nearestSample, measureInterval } from "./measure.js";
 export { analyzeInterval } from "./analysis.js";
 export { traceEnvelope } from "./envelope.js";
-export { parseRun, serializeRun, channelCsv } from "./session.js";
+export { parseRun, serializeRun, channelCsv, parseChannelCsv, parseDecimal } from "./session.js";
 export { createReplay } from "./replay.js";
 export { createSignalRun, signalShapes, type SignalShape } from "./signal.js";
 export { measurePeriod, type PeriodMeasurement, type PeriodOptions } from "./oscillation.js";
