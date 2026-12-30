@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G, Line, Path, Polyline, Rect } from "react-native-svg";
 import type { Run } from "@anksharskarp/sensor-atlas-core";
 import { ActionButton, instrumentColors as c, RunInspector } from "@anksharskarp/sensor-atlas-react-native";
-import { cycle, pose, sampleRate, signals } from "./instruments/motion";
+import { nextTurn, pose, sampleRate, signals, turns } from "./instruments/motion";
 import { motionRun } from "./motionRun";
 import { SaveRun } from "./SavedRuns";
 import { SelectionReport } from "./SelectionReport";
@@ -59,6 +59,7 @@ export function PhoneTrial() {
   const timeline = run.samples[signals[0].key];
   const { index, controls, seek } = usePlayback(timeline, position);
   const time = timeline[index].t;
+  const turn = nextTurn(index);
   const cursor = 149 + 168 * index / (timeline.length - 1);
   const { angle } = pose(time);
   return <View style={{ gap: 14 }}>
@@ -78,8 +79,9 @@ export function PhoneTrial() {
       </View>)}
       {controls}
     </View>
-    <Text style={styles.hint}>At the turning point, tilt is greatest and rotation reaches zero. Step one sample ahead to see the gyroscope change sign.</Text>
-    <ActionButton label="Jump to turning point" onPress={() => seek(cycle * sampleRate / 4)} />
+    <Text style={styles.hint}>At each turning point the phone stops rolling for an instant. Step one sample either way to see the gyroscope change sign.</Text>
+    <ActionButton label={turn <= index ? "First turning point" : index < turns[0] ? "Jump to turning point" : "Next turning point"}
+      onPress={() => seek(turn)} />
     <SaveRun run={run} editName={false} />
     <RunInspector run={run} initialChannel="field.z" analysis={SelectionReport} />
   </View>;

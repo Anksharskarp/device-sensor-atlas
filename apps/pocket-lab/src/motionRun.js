@@ -1,12 +1,12 @@
 import { createHub, sources } from './hub.ts';
-import { pose, cycle, sampleRate } from './instruments/motion.js';
+import { pose, duration, sampleRate } from './instruments/motion.js';
 
 export function motionRun() {
   const hub = createHub(sources);
   const channels = Object.entries(hub.channels);
   const reference = pose(0);
   hub.start('Phone roll model');
-  for (let i = 0; i <= 2 * cycle * sampleRate; i++) {
+  for (let i = 0; i <= duration * sampleRate; i++) {
     const t = i / sampleRate;
     const frame = pose(t);
     for (const [key, { clock, axis }] of channels) {
