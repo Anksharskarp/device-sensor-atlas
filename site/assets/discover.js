@@ -1,6 +1,7 @@
 import './navigation.js';
 import { createSignalRun } from './core/index.js';
-import { cycle, pose, sampleRate } from './motion.js';
+import { duration, pose, sampleRate } from './motion.js';
+import { connectRoll } from './roll.js';
 import { gyroscope, transition } from './gyroscope.js';
 import { explorer } from './explorer.js';
 import { observePlayback } from './experiment.js';
@@ -20,6 +21,12 @@ const peak = pose(0).rotation.y;
 const inspect = document.querySelector('.inspect');
 const motionRun = inspect.href;
 const timestamp = get('timestamp');
+const played = get('played').querySelector('rect');
+const updateRoll = connectRoll(slider, time => {
+  elapsed = time;
+  playback(false);
+  showSample(time);
+});
 
 let frame, last, elapsed = .86, draw;
 let playing = !motion.matches;
@@ -30,23 +37,28 @@ const model = explorer(canvas, motion, () => {
   return { draw, t: elapsed };
 }, schedule);
 
+function showSample(t) {
+  const { angle, rotation } = pose(t);
+  const value = rotation.y.toFixed(3);
+  rate.textContent = value;
+  if (!playing) timestamp.textContent = t.toFixed(2) + ' s';
+  inspect.href = motionRun + '&at=' + t;
+  updateRoll(t, value + ' radians per second');
+  played.setAttribute('width', Math.round(t * sampleRate));
+  slider.parentElement.style.setProperty('--x', (t / slider.max) * 100 + '%');
+  slider.parentElement.style.setProperty('--y', (26 - rotation.y * 20 / peak) * 100 / 52 + '%');
+  return angle;
+}
+
 function render(now) {
   frame = undefined;
   if (document.hidden || !visible || model.open) return;
   if (playing) frame = requestAnimationFrame(render);
   if (last && playing && now - last < 32) return;
-  if (last && playing) elapsed = (elapsed + Math.min(100, now - last) / 1000) % (2 * cycle);
+  if (last && playing) elapsed = (elapsed + Math.min(100, now - last) / 1000) % duration;
   last = now;
   const t = Math.round(elapsed * sampleRate) / sampleRate;
-  const { angle, rotation } = pose(t);
-  const value = rotation.y.toFixed(3);
-  rate.textContent = value;
-  if (!playing) timestamp.textContent = t.toFixed(2) + ' s';
-  slider.value = t;
-  inspect.href = motionRun + '&at=' + t;
-  slider.setAttribute('aria-valuetext', t.toFixed(2) + ' seconds, ' + value + ' radians per second');
-  slider.parentElement.style.setProperty('--x', (t / slider.max) * 100 + '%');
-  slider.parentElement.style.setProperty('--y', (26 - rotation.y * 20 / peak) * 100 / 52 + '%');
+  const angle = showSample(t);
 
   const sticky = getComputedStyle(stage).position === 'sticky';
   const p = motion.matches ? 0 : clamp(window.scrollY / stage.offsetHeight / (sticky ? .88 : 1));
@@ -96,12 +108,8 @@ canvas.addEventListener('webglcontextlost', event => {
 });
 canvas.addEventListener('webglcontextrestored', prepare);
 play.onclick = () => playback(!playing);
-slider.oninput = () => {
-  elapsed = slider.valueAsNumber;
-  playback(false);
-};
-play.disabled = slider.disabled = false;
-motion.onchange = () => playback(!motion.matches);
+play.disabled = false;
+motion.onchange = () => { if (motion.matches) playback(false); };
 document.addEventListener('visibilitychange', () => { last = undefined; schedule(); });
 observePlayback(stage, playbackBar, active => {
   visible = active;

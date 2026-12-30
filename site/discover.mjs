@@ -3,7 +3,8 @@ import { demoFrequency, project } from './config.mjs';
 import { icon } from './icons.mjs';
 import { appLinks } from './offline.mjs';
 import { components } from './assets/gyroscope.js';
-import { cycle, signals, sampleRate, valueAt } from './assets/motion.js';
+import { duration, signals, sampleRate, turns, valueAt } from './assets/motion.js';
+import { transport, turnButton } from './roll.mjs';
 
 const inputs = [
   ['serial', 'USB serial', 'Serial port'],
@@ -13,22 +14,25 @@ const inputs = [
 
 function recording() {
   const { key, unit } = signals[0];
-  const time = 2 * cycle;
-  const values = Array.from({ length: time * sampleRate + 1 }, (_, i) => valueAt(key, i / sampleRate));
+  const values = Array.from({ length: duration * sampleRate + 1 }, (_, i) => valueAt(key, i / sampleRate));
   const peak = Math.max(...values);
   const points = values.map((v, i) => i + ',' + (26 - v / peak * 20).toFixed(2));
   return `<div class="playback">
     <button id="explore" aria-haspopup="dialog" hidden>${icon('cube')} Explore in 3D</button>
-    <button id="play" aria-label="Play simulation" disabled>${icon('play')}${icon('pause')}</button>
+    ${transport('play', 'Play simulation')}
     <div class="reading"><span>Gyroscope · Model</span><div><span id="rate">${peak.toFixed(3)}</span> ${unit}</div></div>
     <label class="trace">
       <svg viewBox="0 0 ${values.length - 1} 52" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 26H${values.length-1}" stroke-dasharray="1 5"/>
-        <polyline points="${points.join(' ')}"/>
+        <path class="stops" d="${turns.map(i => 'M' + i + ' 0v52').join('')}"/>
+        <polyline id="rotation" points="${points.join(' ')}"/>
+        <clipPath id="played"><rect width="0" height="52"/></clipPath>
+        <use href="#rotation" clip-path="url(#played)"/>
       </svg>
       <i></i><span id="timestamp" aria-hidden="true"></span>
-      <input id="time" aria-label="Gyroscope playback time" type="range" min="0" max="${time}" value="0" step="${1/sampleRate}" disabled>
+      <input id="time" aria-label="Gyroscope playback time" type="range" min="0" max="${duration}" value="0" step="${1/sampleRate}" disabled>
     </label>
+    ${turnButton}
     <a class="inspect" href="workbench/inspect/?example=motion&amp;channel=${key}">Inspect run ${icon('external')}</a>
   </div>`;
 }
@@ -88,6 +92,7 @@ ${appLinks('./')}
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/palette.css"><link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/discover.css">
+<link rel="stylesheet" href="assets/roll.css">
 </head>
 <body>
 <a class="skip" href="#journey">Skip to the lab</a>

@@ -24,6 +24,8 @@ const paths = {
   play: 'M6 4l13 8-13 8z',
   pause: 'M5 4h4v16H5zM15 4h4v16h-4z',
   rewind: 'M5 5v14M18 5 8 12l10 7z',
+  forward: 'M19 5v14M6 5l10 7-10 7z',
+  turn: 'M2 17C5 17 7 7 12 7s7 10 10 10M12 2v2m0 6v3m0 4v3',
   stop: 'M5 5h14v14H5z',
   sensor: 'M9 9h6v6H9zM5 5h14v14H5zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
 };

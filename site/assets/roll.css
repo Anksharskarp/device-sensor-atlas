@@ -1,0 +1,20 @@
+.transport, .transport button, #turn { display: flex; align-items: center; }
+.transport button, #turn { color: inherit; padding: 0; border: none; background: none; min-height: 44px; cursor: pointer; }
+.transport button { width: 44px; justify-content: center; border-radius: 50%; }
+.transport .icon { width: 16px; height: 16px; fill: currentColor; }
+.transport .roll-play { background: var(--atlas-light); color: var(--cover); }
+.roll-play:not(.playing) svg + svg, .roll-play.playing svg:first-child { display: none; }
+.transport button:disabled { color: var(--bench-rule); cursor: default; }
+.transport button:enabled:hover { background: var(--stage-rule); color: white; }
+.transport button:active, #turn:active { opacity: .65; }
+#turn { gap: .48rem; font-size: .9rem; text-align: left; }
+#turn .icon { width: 1.3em; height: 1.3em; flex: none; }
+#turn .icon, #turn:hover { color: var(--atlas-amber); }
+#sample-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: no-preference) {
+  .transport button { transition: background-color .16s, color .16s, transform .16s; }
+  .transport button:enabled:active { transform: scale(.9); }
+}
+@media (scripting: none) {
+  .transport, #turn { display: none; }
+}
