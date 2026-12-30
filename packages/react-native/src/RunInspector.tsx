@@ -1,5 +1,5 @@
 import { useMemo, useState, type ComponentType } from "react";
-import { Pressable, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import { measureInterval, measurePeriod, nearestSample } from "@anksharskarp/sensor-atlas-core";
 import type { Channel, Reading, Run } from "@anksharskarp/sensor-atlas-core";
 import { ChannelPicker } from "./ChannelPicker.js";
@@ -8,12 +8,18 @@ import { TracePlot } from "./TracePlot.js";
 import { layout } from "./theme.js";
 import { instrumentColors as c } from "./tokens.js";
 
+function cursorText(label: string, reading: Reading, unit: string) {
+  const value = Number(reading.value.toPrecision(6)) + " " + unit;
+  return {
+    label: label + "  " + reading.t.toFixed(3) + " s  ·  " + value,
+    accessibilityLabel: "Cursor " + label + ", " + reading.t + " seconds, " + value,
+  };
+}
+
 export function TimeCursor({ label, reading, unit, selected, onSelect }: {
   label: string; reading: Reading; unit: string; selected: boolean; onSelect: () => void;
 }) {
-  return <Button label={label + "  " + reading.t.toFixed(3) + " s  ·  " + reading.value.toFixed(3) + " " + unit}
-    accessibilityLabel={"Cursor " + label + ", " + reading.t + " seconds, " + reading.value + " " + unit}
-    selected={selected} onPress={onSelect} />;
+  return <Button {...cursorText(label, reading, unit)} selected={selected} onPress={onSelect} />;
 }
 
 export interface SelectionProps {
@@ -76,7 +82,9 @@ function CursorSelection({ trace, channelKey, channel, analysis, initialReading 
   const Report = analysis === "period" ? PeriodReport : analysis;
   const selected = useMemo(() => Report ? trace.slice(left, right + 1) : [], [Report, trace, left, right]);
   function step(direction: number) {
-    move(Math.max(low, Math.min(high, current + direction)));
+    const next = Math.max(low, Math.min(high, current + direction));
+    move(next);
+    AccessibilityInfo.announceForAccessibility(cursorText(active, trace[next], unit).accessibilityLabel);
   }
   return (
     <View style={layout.stack}>

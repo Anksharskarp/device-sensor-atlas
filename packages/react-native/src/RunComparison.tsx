@@ -47,6 +47,7 @@ function MarkerPicker({ label, selection, save, cancel }: Side & {
   const trace = useMemo(() => samples.filter(s => s.segment === segment), [samples, segment]);
   const index = origin === undefined ? 0 : trace.findIndex(s => s.t === origin);
   const point = trace[index];
+  const value = Number(point.value.toPrecision(7));
   const trigger = run.trigger;
   const keys = channels(run);
   function mark(t: number) {
@@ -64,8 +65,8 @@ function MarkerPicker({ label, selection, save, cancel }: Side & {
     <Text style={layout.caption}>{channel === quantity ? channel : channel + " · " + quantity} · {clock} · {timestampKind ?? "source"} time</Text>
     <TracePlot readings={trace} segment={segment} unit={unit} {...extent(trace[0].t, trace[trace.length - 1].t)}
       cursors={[point.t]} onCursor={t => mark(nearestSample(trace, segment, t)!.t)} />
-    <Text style={layout.label} accessibilityLiveRegion="polite" accessibilityLabel={point.t + " seconds, " + point.value + " " + unit}>
-      {point.t} s · {Number(point.value.toPrecision(7))} {unit}
+    <Text style={layout.label} accessibilityLiveRegion="polite" accessibilityLabel={point.t + " seconds, " + value + " " + unit}>
+      {point.t} s · {value} {unit}
     </Text>
     <View style={layout.row}>
       <Button label="Previous sample" disabled={index === 0} onPress={() => mark(trace[index - 1].t)} />
