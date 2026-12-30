@@ -5,27 +5,27 @@ import { measureInterval, measurePeriod, nearestSample } from "@anksharskarp/sen
 import type { Channel, Reading, Run } from "@anksharskarp/sensor-atlas-core";
 import { ChannelPicker } from "./ChannelPicker.js";
 import { Button } from "./Button.js";
+import { SampleScale } from "./SampleScale.js";
 import { TracePlot } from "./TracePlot.js";
-import { layout, mono } from "./theme.js";
+import { layout } from "./theme.js";
 import { instrumentColors as c } from "./tokens.js";
 
 function cursorText(label: string, reading: Reading, unit: string) {
-  const value = Number(reading.value.toPrecision(6)) + " " + unit;
+  const value = Number(reading.value.toPrecision(6));
   return {
     value,
-    accessibilityLabel: "Cursor " + label + ", " + reading.t + " seconds, " + value,
+    accessibilityLabel: "Cursor " + label + ", " + reading.t + " seconds, " + value + " " + unit,
   };
 }
 
 export function TimeCursor({ label, reading, unit, selected, onSelect }: {
   label: string; reading: Reading; unit: string; selected: boolean; onSelect: () => void;
 }) {
-  const { fontScale } = useWindowDimensions();
   const { value, accessibilityLabel } = cursorText(label, reading, unit);
   const color = label === "B" ? c.blue : c.onField;
   return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel}
     accessibilityState={{ selected }} onPress={onSelect}
-    style={({ pressed }) => [styles.cursor, { flexBasis: 138 * fontScale }, selected && styles.active, pressed && styles.pressed]}>
+    style={({ pressed }) => [styles.cursor, selected && styles.active, pressed && styles.pressed]}>
     <View style={layout.row}>
       <Svg width={3} height={14} accessible={false}>
         <Path d="M1.5 0v14" stroke={color} strokeWidth={2} strokeDasharray={label === "B" ? "3 2" : undefined} />
@@ -33,7 +33,7 @@ export function TimeCursor({ label, reading, unit, selected, onSelect }: {
       <Text style={[styles.letter, { color }]}>{label}</Text>
       <Text style={[layout.scaleLabel, selected && { color: c.onField }]}>{reading.t} s</Text>
     </View>
-    <Text style={[styles.reading, { color }]}>{value}</Text>
+    <Text style={[styles.reading, { color }]}>{value} <Text style={styles.unit}>{unit}</Text></Text>
   </Pressable>;
 }
 
@@ -50,14 +50,14 @@ function Step({ forward, disabled, onPress }: { forward?: boolean; disabled: boo
 const styles = StyleSheet.create({
   instrument: { backgroundColor: c.field, borderRadius: 14, paddingVertical: 6 },
   cursors: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 6, gap: 4 },
-  cursor: { backgroundColor: c.field, paddingVertical: 9, paddingHorizontal: 11, gap: 3, flexGrow: 1, flexShrink: 1, borderRadius: 9 },
+  cursor: { backgroundColor: c.field, paddingVertical: 9, paddingHorizontal: 9, gap: 3, borderRadius: 9 },
   active: { backgroundColor: c.grid },
   letter: { fontSize: 14, fontWeight: "700" },
-  reading: { fontSize: 17, fontWeight: "500", fontVariant: ["tabular-nums"], letterSpacing: -0.35 },
+  reading: { fontSize: 16, fontWeight: "500", fontVariant: ["tabular-nums"], letterSpacing: -0.35 },
+  unit: { fontSize: 13, fontWeight: "400" },
   steps: { backgroundColor: c.graphite, flexDirection: "row", alignItems: "center", borderRadius: 9, marginHorizontal: 6 },
   step: { width: 52, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 9 },
   pressed: { backgroundColor: c.secondary },
-  count: { flex: 1, textAlign: "center", color: c.onField, fontFamily: mono, fontSize: 14 },
 });
 
 export interface SelectionProps {
@@ -93,6 +93,7 @@ interface InspectionProps {
 }
 
 function CursorSelection({ trace, channelKey, channel, analysis, initialReading }: InspectionProps & { trace: readonly Reading[] }) {
+  const { fontScale } = useWindowDimensions();
   const { unit } = channel;
   const first = trace[0];
   const end = trace.length - 1;
@@ -125,14 +126,15 @@ function CursorSelection({ trace, channelKey, channel, analysis, initialReading 
     AccessibilityInfo.announceForAccessibility(cursorText(active, trace[next], unit).accessibilityLabel);
   }
   const cursors = <View style={styles.cursors}>
-    <TimeCursor label="A" reading={a} unit={unit} selected={active === "A"} onSelect={() => select("A")} />
-    <TimeCursor label="B" reading={b} unit={unit} selected={active === "B"} onSelect={() => select("B")} />
+    {(["A", "B"] as const).map(label => <View key={label} style={{ flexBasis: 146 * fontScale, flexGrow: 1, flexShrink: 1 }}>
+      <TimeCursor label={label} reading={label === "A" ? a : b} unit={unit}
+        selected={active === label} onSelect={() => select(label)} />
+    </View>)}
   </View>;
   const steps = <View style={styles.steps}>
     <Step disabled={current === low} onPress={() => step(-1)} />
-    <Text style={styles.count} accessibilityLabel={"Sample " + (current + 1) + " of " + trace.length}>
-      {current + 1} of {trace.length}
-    </Text>
+    <SampleScale index={current} count={trace.length} low={low} high={high} onChange={move}
+      reading={cursorText(active, trace[current], unit).accessibilityLabel} />
     <Step forward disabled={current === high} onPress={() => step(1)} />
   </View>;
   return (
