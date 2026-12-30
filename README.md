@@ -55,7 +55,7 @@ To correct a reading, select it on the graph or in the table and tap **Edit data
 | Experiment | Source | Result |
 | --- | --- | --- |
 | [Signal generator](docs/workspace.md#rehearse-a-voltage-trigger) | Simulated voltage | Sine, triangle or square wave with adjustable frequency, amplitude and offset |
-| Manual entry | Time and value table | Integral, sample statistics and linear fit |
+| Manual entry | Enter readings or [import a CSV](docs/sessions.md#import-a-channel-from-csv) | Integral, sample statistics and linear fit |
 | [Sensor hub](docs/sensor-hub.md) | Accelerometer, gyroscope and magnetometer | Three axes and magnitude per sensor |
 | [Timing gate](docs/sensor-hub.md#reproduce-the-gate-without-hardware) | Saved channel or live selection | Duration of each complete high or low pulse |
 | [Pendulum timer](docs/pendulum.md) | Gyroscope or replay | Period, frequency and cycle range |
@@ -105,7 +105,7 @@ For a worked custom report, [measure 0.600 L from a saved flow recording](docs/c
 
 | Package | Contents |
 | --- | --- |
-| [@anksharskarp/sensor-atlas-core](packages/core) | Manual, timed and threshold capture, trace alignment, period comparison, pulse timing, static tilt, numerical integration, WebSocket input, session JSON and per-channel CSV |
+| [@anksharskarp/sensor-atlas-core](packages/core) | Manual, timed and threshold capture, trace alignment, period comparison, pulse timing, static tilt, numerical integration, WebSocket input, session editing, JSON and per-channel CSV import and export |
 | [@anksharskarp/sensor-atlas-react-native](packages/react-native) | InstrumentPanel, TracePlot, Meter, CaptureControls, TimeCursor, RunInspector and RunComparison |
 | [Pocket Lab](apps/pocket-lab) | Expo reference app built with both packages |
 
