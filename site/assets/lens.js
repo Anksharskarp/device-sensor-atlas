@@ -20,7 +20,11 @@ export function sampleLens(plot) {
   plot.parentElement.append(guide);
   const lens = guide.firstElementChild;
   const dots = lens.querySelector('g');
-  const hide = () => { guide.hidden = true; };
+  let shown;
+  function hide() {
+    shown = undefined;
+    guide.hidden = true;
+  }
   plot.addEventListener('pointerleave', hide);
   plot.addEventListener('pointercancel', hide);
   plot.addEventListener('pointerup', event => { if (event.pointerType !== 'mouse') hide(); });
@@ -29,6 +33,8 @@ export function sampleLens(plot) {
   window.addEventListener('scroll', hide, { passive: true });
 
   function show(trace, index, x, y, time, unit) {
+    if (shown === trace[index]) return;
+    shown = trace[index];
     lens.querySelector('span').textContent = time + ' s';
     lens.querySelector('strong').textContent = Number(trace[index].value.toPrecision(6)) + ' ' + unit;
     dots.replaceChildren(...lensPoints(trace, index).map(([cx, cy]) => {
@@ -41,10 +47,17 @@ export function sampleLens(plot) {
     guide.style.left = x * 100 + '%';
     guide.style.setProperty('--dot', y * 100 + '%');
     guide.hidden = false;
-    const { left, top } = guide.getBoundingClientRect();
+    const { left, top, bottom } = guide.getBoundingClientRect();
+    if (bottom < 0 || top > innerHeight) return hide();
     const half = lens.offsetWidth / 2 + 10;
-    lens.style.left = Math.max(half - left, Math.min(0, innerWidth - half - left)) + 'px';
-    lens.classList.toggle('below', top < lens.offsetHeight + 18);
+    lens.style.left = Math.max(half - left, Math.min(0, document.documentElement.clientWidth - half - left)) + 'px';
+    // When the caption won't fit above the trace, keep it clear of the dot and the controls below.
+    const height = lens.offsetHeight;
+    const point = top + (bottom - top) * y;
+    const above = Math.max(8, top - height - 12);
+    const below = Math.max(point + 14, bottom - height - 8);
+    const target = above + height + 14 <= point ? above : below;
+    lens.style.top = Math.min(target, innerHeight - height - 8) - top + 'px';
   }
   return { show, hide };
 }

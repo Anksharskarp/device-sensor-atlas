@@ -20,7 +20,6 @@
 }
 .sample-lens {
   position: absolute;
-  bottom: calc(100% + 12px);
   transform: translateX(-50%);
   width: min(15rem, 90vw);
   padding: .72rem .9rem .5rem;
@@ -36,9 +35,8 @@
   font: .8rem/1.35 var(--mono);
   overflow-wrap: anywhere;
 }
-.sample-lens.below { top: calc(100% + 12px); bottom: auto; }
 .sample-lens strong { color: var(--atlas-amber); font-weight: 500; }
-.sample-lens svg { display: block; width: 100%; fill: var(--atlas-light); }
+.sample-lens svg { display: block; width: 100%; max-height: 15svh; fill: var(--atlas-light); }
 .sample-lens path { stroke: var(--bench-rule); stroke-dasharray: 2 3; }
 .sample-lens circle[r="4"] { fill: var(--atlas-amber); }
 @media (prefers-reduced-motion: no-preference) {
