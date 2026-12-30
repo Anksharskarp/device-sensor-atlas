@@ -7,8 +7,15 @@ import { sampleLens } from './lens.js';
 import { nearestIndex, timeAxis } from './experiment.js';
 
 const get = id => document.getElementById(id);
-const cursors = [get('cursor-a'), get('cursor-b')];
 const chart = get('single-trace');
+const field = chart.parentElement;
+const controls = [...document.querySelectorAll('.cursor-reading')].map(row => {
+  const key = row.dataset.cursor;
+  const [back, next] = row.querySelectorAll('button');
+  const marker = field.querySelector('[data-marker="' + key + '"]');
+  return { key, back, next, marker, input: row.querySelector('input'), label: row.querySelector('output') };
+});
+const cursors = controls.map(control => control.input);
 const lens = sampleLens(chart);
 let selection;
 let trace;
@@ -34,10 +41,10 @@ function measure() {
   const { x } = axis;
   const { run, channel, segment } = selection;
   const { unit, quantity } = run.channels[channel];
-  const endpoints = cursors.map(input => trace[Number(input.value)]);
+  const indices = cursors.map(input => input.valueAsNumber);
+  const endpoints = indices.map(i => trace[i]);
   overview.update(channel, endpoints);
   const [a, b] = endpoints.map(sample => sample.t);
-  const indices = cursors.map(input => Number(input.value));
   gate.draw(trace, Math.min(...indices), Math.max(...indices), x, y);
   const area = integrateInterval(trace, segment, a, b, { interpolation: get('interpolation').value });
   const stats = measureInterval(trace, segment, a, b);
@@ -55,21 +62,22 @@ function measure() {
   get('band').setAttribute('x', Math.min(x(a), x(b)));
   get('band').setAttribute('width', Math.abs(x(b) - x(a)));
   endpoints.forEach(({ t, value }, i) => {
-    const key = i ? 'b' : 'a';
-    get('label-' + key).value = t + ' s · ' + display(value) + ' ' + unit;
-    get('label-' + key).title = t + ' s · ' + value + ' ' + unit;
-    cursors[i].setAttribute('aria-valuetext', t + ' seconds, ' + display(value) + ' ' + unit);
-    const marker = document.querySelector('[data-marker="' + key + '"]');
-    for (const attr of ['x1', 'x2']) marker.setAttribute(attr, x(t));
-    const tip = chart.querySelector('[data-tip="' + key + '"]');
-    tip.setAttribute('cx', x(t));
-    tip.setAttribute('cy', y(value));
+    const { label, input, back, next, marker } = controls[i];
+    label.value = t + ' s · ' + display(value) + ' ' + unit;
+    label.title = t + ' s · ' + value + ' ' + unit;
+    input.setAttribute('aria-valuetext', t + ' seconds, ' + display(value) + ' ' + unit);
+    back.disabled = indices[i] === 0;
+    next.disabled = indices[i] === trace.length - 1;
+    const { width, height } = chart.viewBox.baseVal;
+    marker.style.left = x(t) * 100 / width + '%';
+    marker.style.setProperty('--dot', y(value) * 100 / height + '%');
   });
 }
 
 function show(next) {
   moving = undefined;
   lens.hide();
+  field.dataset.active = 'a';
   for (const link of document.querySelectorAll('.examples a')) {
     if (next?.isExample && link.search === '?example=' + example) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
@@ -105,11 +113,6 @@ function show(next) {
     document.querySelector('#single-trace polyline').setAttribute('points', vertices.join(' '));
   };
   drawTrace();
-  const dot = document.querySelector('#single-trace circle');
-  dot.style.display = trace.length === 1 ? 'inline' : 'none';
-  dot.removeAttribute('hidden');
-  dot.setAttribute('cx', x(first.t));
-  dot.setAttribute('cy', y(first.value));
   get('scope-label').textContent = next.channel + ' · ' + display(min) + ' to ' + display(max) + ' ' + next.run.channels[next.channel].unit;
   get('first-time').textContent = display(first.t) + ' s';
   get('last-time').textContent = display(last.t) + ' s';
@@ -131,14 +134,26 @@ function preview(index) {
   lens.show(trace, index, axis.x(t) / width, y(value) / height, t, selection.run.channels[selection.channel].unit);
 }
 
-for (const input of cursors) {
+for (const { input, back, next, key } of controls) {
+  function step(delta) {
+    lens.hide();
+    field.dataset.active = key;
+    input.valueAsNumber += delta;
+    measure();
+  }
+  back.onclick = () => step(-1);
+  next.onclick = () => step(1);
+  input.onfocus = () => { field.dataset.active = key; };
   input.oninput = () => {
+    field.dataset.active = key;
     measure();
     preview(input.valueAsNumber);
   };
   input.onblur = input.onpointerup = input.onpointercancel = lens.hide;
 }
 get('full-interval').onclick = () => {
+  lens.hide();
+  field.dataset.active = 'a';
   cursors[0].value = 0;
   cursors[1].value = cursors[1].max;
   measure();
@@ -158,7 +173,8 @@ chart.onpointerdown = event => {
   if (event.button !== 0 || !event.isPrimary || !trace?.length) return;
   const time = sourceTime(event);
   const [a, b] = cursors.map(input => trace[input.valueAsNumber].t);
-  const input = Math.abs(time - a) <= Math.abs(time - b) ? cursors[0] : cursors[1];
+  if (a !== b) field.dataset.active = Math.abs(time - a) <= Math.abs(time - b) ? 'a' : 'b';
+  const input = get('cursor-' + field.dataset.active);
   moving = { input, start: event.clientX, dragging: event.pointerType !== 'touch' };
   chart.setPointerCapture(event.pointerId);
   const index = nearestIndex(trace, time);
