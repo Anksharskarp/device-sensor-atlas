@@ -21,7 +21,7 @@ Pocket Lab ran on the iOS 27.2 simulator and an Android emulator with simulated 
 | Work item | First contribution | Acceptance |
 | --- | --- | --- |
 | Fresh-app installation | Pack the candidate commit and install the tarballs in a separate minimal Expo app and a bare React Native app. Document the peer versions, native install steps and one sensor callback. | Another developer can build the app, feed a known signal and recover the expected result using only the public imports. |
-| Accessible inspection | [Phone roll](sensor-hub.md#try-the-phone-roll-model) opened **field.z** at 1.52 s with a cursor label of 48.003 µT in Chromium, the iOS 27.2 simulator and the Android 17 emulator. Repeat with VoiceOver and TalkBack on physical phones. | A user can select either endpoint, step one acquired sample and hear the time, value and unit without dragging a marker. |
+| Accessible inspection | In [Phone roll](sensor-hub.md#try-the-phone-roll-model), stepping A to sample 77 gave 48.003 µT at 1.52 s in Chromium, the iOS 27.2 simulator and the Android 17 emulator. B stepped back to 39.7727 µT at 11.98 s. Repeat with VoiceOver and TalkBack on physical phones. | A user can select either endpoint, step one acquired sample and hear the time, value and unit without dragging a marker. |
 
 ## Next milestone: recordings that survive interruptions
 

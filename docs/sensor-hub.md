@@ -6,7 +6,9 @@ How long does a magnet stay near the phone? Open **Sensor hub** in Pocket Lab an
 
 In Sensor Atlas, tap **Phone roll** or choose **Try simulated phone** in **Sensor hub**. The simulation runs offline without permissions. Tap **Jump to turning point**. At 1.50 s the gyroscope reads 0.00 rad/s. Step back to 1.48 s for +0.01 rad/s, or ahead to 1.52 s for −0.01 rad/s.
 
-At 1.52 s, tap **Magnetometer** and choose **Inspect sample**. Cursor A reads 48.003 µT on **field.z**. Use **Data table** for the stored value or **Channels** to select another axis or magnitude. **Back to playback** returns to the paused sample. **Save run** keeps all twelve channels.
+At 1.52 s, tap **Magnetometer** and choose **Inspect sample**. Cursor A reads 48.003 µT on **field.z**. This is sample 77 of 601. Swipe the scale left by four marks to reach 1.60 s and 47.9764 µT. Tap **B** above the trace to move the other cursor.
+
+Use **Data table** for the stored value or **Channels** to select another axis or magnitude. **Back to playback** returns to the paused sample. **Save run** keeps all twelve channels.
 
 On the [Experiments page](https://anksharskarp.github.io/device-sensor-atlas/experiments/), selecting a sensor pauses the roll. Use the step buttons or arrow keys to move one 20 ms sample. **Inspect run** opens the chosen axis with cursor A at that time. Open **All channels** below the plot to compare the components at either cursor.
 

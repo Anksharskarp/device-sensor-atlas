@@ -12,7 +12,9 @@ Scroll down to choose a probe or try the signal generator. Set a shape and frequ
 
 ## Inspect a recording
 
-[Try the phone roll](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/?example=motion&channel=rotation.y&at=0.02) or choose **Open session JSON** to load your own data. Drag across the graph to move the closer cursor. It stays under your control even if you cross the other marker. Each step lands on an acquired sample. Use either slider and the arrow keys for fine adjustments.
+[Try the phone roll](https://anksharskarp.github.io/device-sensor-atlas/workbench/inspect/?example=motion&channel=rotation.y&at=0.02) or choose **Open session JSON** to load your own data. Hover to preview a reading without changing the interval. Press **Escape** to dismiss the preview.
+
+Drag across the graph to move the closer cursor. It stays under your control even if you cross the other marker. The graph uses source time. Each slider uses sample order. Tap a button beside the slider or focus it and press an arrow key to move one recorded sample. With an irregular probe, the time between steps can vary.
 
 **Full interval** restores the endpoints of the current segment. **Export channel CSV** keeps the original readings. With **Power cycle** selected, the full segment gives 1.25 Wh. The **Compare periods** view opens a separate pair of recordings.
 
