@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Alert, Keyboard, Modal, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from "react-native";
-import { editRun, type Reading, type Run, type RunEdit } from "@anksharskarp/sensor-atlas-core";
+import { editRun, parseDecimal, type Reading, type Run, type RunEdit } from "@anksharskarp/sensor-atlas-core";
 import { Button } from "./Button.js";
 import { SampleInspector, type CursorPair } from "./SampleInspector.js";
 import { layout } from "./theme.js";
@@ -99,7 +99,7 @@ export function EditSheet<K extends string>({ run, channelKey, pair, save, close
     const at = active === "A" ? a : b;
     const calibrating = mode === "Calibrate";
     const fields: [string, string] = draft ?? (calibrating ? ["1", "0"] : [String(at.t), String(at.value)]);
-    const [x, y] = fields.map(text => /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text.trim()) ? Number(text) : NaN);
+    const [x, y] = fields.map(parseDecimal);
     const sample = { t: x, value: y };
     return <View style={layout.stack}>
       <View style={layout.row}>

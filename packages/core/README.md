@@ -75,6 +75,25 @@ meter.dispose();
 | `{ kind: "exclude", a, b }` | Omit the interval. An interior cut starts a new segment so integration cannot bridge the gap. Later segment numbers can shift. |
 | `{ kind: "calibrate", gain, offset }` | Apply `value * gain + offset` across all segments, in the same unit. |
 
+## Read a meter spreadsheet
+
+A meter draws 60 W for 30 seconds, restarts its clock and records a minute at the same load. Integrate each segment separately.
+
+```js
+import { integrateInterval, parseChannelCsv } from "@anksharskarp/sensor-atlas-core";
+
+const readings = parseChannelCsv(`segment,time_s,value
+0,0,60
+0,30,60
+1,0,60
+1,60,60`);
+const wh = (segment, end) =>
+  integrateInterval(readings, segment, 0, end, { interpolation: "previous" }).area / 3600;
+console.log(wh(0, 30), wh(1, 60)); // 0.5 1
+```
+
+`parseChannelCsv(channelCsv(run, key))` returns the channel’s readings. Use `time_s,value` for one continuous segment. Within a segment, times must increase. Blank lines are ignored. A missing cell or invalid number stops the import at that line. For individual fields, `parseDecimal(text)` accepts decimal and scientific notation and returns `NaN` on invalid input or overflow. Keep the session JSON for channel metadata and triggers.
+
 ## More measurements
 
 - Time oscillations with `measurePeriod` and compare two runs with `comparePeriods`.
