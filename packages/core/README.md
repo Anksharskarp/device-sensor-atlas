@@ -46,6 +46,35 @@ console.log(reference[100].t, trial[200].t, trial[200].sourceTime); // 0.5 0.5 1
 
 Use an acquired timestamp for each origin or omit it to align the first readings. The channels must match in quantity, unit, clock and timestamp kind. Plot both segments against `t`. Each trial point keeps its original `sourceTime` in seconds. Sample intervals and both input runs stay intact.
 
+## Correct a reading
+
+Keep the original recording for comparison. For a constant 60 W load over two seconds, correcting the middle reading from 90 W to 60 W brings the area from 150 J to 120 J.
+
+```js
+import { createInstrument, editRun, integrateInterval } from "@anksharskarp/sensor-atlas-core";
+
+const meter = createInstrument({ channels: { load: { quantity: "power", unit: "W", clock: "meter" } } });
+meter.start("Bench load");
+meter.writeBatch("load", [60, 90, 60].map((value, t) => ({ t, value })));
+const raw = meter.stop();
+const fixed = editRun(raw, "load", {
+  kind: "replace", at: raw.samples.load[1], sample: { t: 1, value: 60 },
+});
+const joules = run => integrateInterval(run.samples.load, 0, 0, 2, { interpolation: "linear" }).area;
+console.log(joules(raw), joules(fixed)); // 150 120
+meter.dispose();
+```
+
+`editRun` returns a new v1 run. Use readings from the current run for `at`, `a` and `b`. The original and other channels stay unchanged, including any separately recorded magnitudes. Editing the trigger channel clears its trigger in the copy.
+
+| Edit | Effect on the chosen channel |
+| --- | --- |
+| `{ kind: "replace", at, sample: { t, value } }` | Keep the corrected time between its neighbors. |
+| `{ kind: "insert", segment, sample: { t, value } }` | Insert at an unused time in an existing segment. |
+| `{ kind: "trim", a, b }` | Keep only the inclusive interval in one segment. |
+| `{ kind: "exclude", a, b }` | Omit the interval. An interior cut starts a new segment so integration cannot bridge the gap. Later segment numbers can shift. |
+| `{ kind: "calibrate", gain, offset }` | Apply `value * gain + offset` across all segments, in the same unit. |
+
 ## More measurements
 
 - Time oscillations with `measurePeriod` and compare two runs with `comparePeriods`.

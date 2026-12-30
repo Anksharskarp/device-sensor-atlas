@@ -100,7 +100,7 @@ try {
     import schema from "@anksharskarp/sensor-atlas-core/schema/run-v1.json" with { type: "json" };
     import {
       alignTraces, analyzeInterval, createDampedPendulumRun, createInstrument, createPendulumRun, createSignalRun,
-      integrateInterval, measurePeriod, parseRun, serializeRun,
+      editRun, integrateInterval, measurePeriod, parseRun, serializeRun,
     } from "@anksharskarp/sensor-atlas-core";
     assert.equal(schema.properties.version.const, 1);
     const long = parseRun(serializeRun(createDampedPendulumRun({ length: 0.9 })));
@@ -137,6 +137,13 @@ try {
     const volume = integrateInterval(saved.samples.flow, 0, 0, 20, { interpolation: "previous" });
     assert.equal(volume.area / 60, 1);
     assert.equal(volume.timeMean, 3);
+    const corrected = editRun(saved, "flow", {
+      kind: "replace", at: saved.samples.flow[1], sample: { t: 5, value: 1 },
+    });
+    const reopened = parseRun(serializeRun(corrected));
+    assert.equal(integrateInterval(reopened.samples.flow, 0, 0, 20, { interpolation: "previous" }).area / 60, 0.5);
+    assert.equal(saved.samples.flow[1].value, 3);
+    assert.deepEqual(reopened.samples.flow[3], saved.samples.flow[3]);
   `], { cwd: consumer, stdio: "inherit" });
   npm(consumer, "run", "check");
   npm(consumer, "exec", "--", "expo", "export", "--platform", "ios", "--platform", "android", "--max-workers", "2");
