@@ -23,14 +23,14 @@
     ],
     "ios": {
       "bundleIdentifier": "org.sensoratlas.pocketlab",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "infoPlist": {
         "NSLocalNetworkUsageDescription": "Sensor Atlas connects to the probe or wattmeter address you enter to receive readings over your local network."
       }
     },
     "android": {
       "package": "org.sensoratlas.pocketlab",
-      "versionCode": 3,
+      "versionCode": 4,
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/foreground.png",

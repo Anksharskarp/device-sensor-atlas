@@ -32,7 +32,7 @@ For live data, create an instrument once, pass it to `InstrumentPanel` and write
 
 Select a cursor and drag on the plot, step one sample at a time or tap a row in **Data table**. **Zoom to A–B** narrows the view to the selected interval. **Full plot** restores the segment without moving the cursors.
 
-In this checkout, swipe the scale below the graph left for later samples or right for earlier ones. Each tick moves one reading within the visible interval. The counter gives the sample number in the original segment, starting at one.
+Swipe the scale below the graph left for later samples or right for earlier ones. Each tick moves one reading within the visible interval. The counter gives the sample number in the original segment, starting at one.
 
 For a custom inspector, pass `selection={{ a, b, active: "A" }}` to `TracePlot`. Use two readings from the displayed segment. The plot draws the interval and a ring around the active endpoint. The existing `cursors` prop still accepts an array of times for independent guide lines.
 
@@ -40,7 +40,7 @@ For a custom inspector, pass `selection={{ a, b, active: "A" }}` to `TracePlot`.
 
 Pass `initialChannel="rotation.y"` to `RunInspector` or `InstrumentPanel` to open on a particular axis. With more than four channels, **Channels** opens the list. For a saved run, the inspector defaults to the trigger channel or the first populated channel. While a trace is frozen, live acquisition continues and the live meter is hidden.
 
-In this checkout, `RunInspector` also accepts `initialReading`. For the example above, pass `initialChannel="rotation"` and `initialReading={run.samples.rotation[75]}` to open cursor A at 1.50 s. Cursor B starts at the end of that segment. A copy of the reading or a sample from another channel leaves the default selection in place. The initial reading applies when the inspector opens. Moving the cursors and pressing **Reset** still work independently of playback.
+In the pendulum example, pass `initialChannel="rotation"` and `initialReading={run.samples.rotation[75]}` to open cursor A at 1.50 s. Cursor B starts at the end of that segment. A copy of the reading or a sample from another channel leaves the default selection in place. The initial reading applies when the inspector opens. Moving the cursors and pressing **Reset** still work independently of playback.
 
 Pass `analysis={StatisticsReport}` to see the slope, intercept, R², sample standard deviation and root mean square. Use `IntegralReport` for area and time-weighted mean, or pass your own component. Both inspectors pass the original samples between the cursors to your report.
 
