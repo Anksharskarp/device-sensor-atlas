@@ -4,7 +4,7 @@ import type { Instrument, Reading } from "@anksharskarp/sensor-atlas-core";
 import { ChannelPicker } from "./ChannelPicker.js";
 import { Button } from "./Button.js";
 import { Meter } from "./Meter.js";
-import { SampleInspector, type SelectionAnalysis } from "./RunInspector.js";
+import { SampleInspector, type SelectionAnalysis } from "./SampleInspector.js";
 import { ThresholdControls } from "./ThresholdControls.js";
 import { TracePlot } from "./TracePlot.js";
 import { layout } from "./theme.js";

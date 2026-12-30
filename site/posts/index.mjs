@@ -1,5 +1,11 @@
 export const posts = [
   {
+    slug: 'a-gap-in-the-table',
+    title: 'What happens when you remove a reading?',
+    description: 'A 60 W load, one bad sample and two different answers for the energy.',
+    date: '2026-12-30',
+  },
+  {
     slug: 'a-missing-frame',
     title: 'Did the probe cross one volt?',
     description: 'A broken message between two good readings used to start a recording.',

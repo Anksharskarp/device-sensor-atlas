@@ -48,6 +48,8 @@ After collection, name the run and tap **Save run**. In **Saved runs**, search b
 
 Move the cursors to select an interval. Tap **Zoom to A–B** to expand it, or **Data table** to read the exact values. Select **Statistics and fit** for a slope, sample standard deviation and RMS.
 
+To correct a reading, select it on the graph or in the table and tap **Edit data**. You can also zero a channel, calibrate it or exclude a bad interval. [Save a copy](docs/sessions.md#edit-a-saved-recording) to compare the result with the original.
+
 [Help and support](docs/support.md) · [Privacy policy](docs/privacy.md)
 
 | Experiment | Source | Result |

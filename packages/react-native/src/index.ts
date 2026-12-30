@@ -1,6 +1,7 @@
 export { Meter } from "./Meter.js";
 export { TracePlot, type TracePlotProps } from "./TracePlot.js";
-export { RunInspector, TimeCursor, PeriodReport, type SelectionProps, type SelectionAnalysis } from "./RunInspector.js";
+export { RunInspector } from "./RunInspector.js";
+export { TimeCursor, PeriodReport, type SelectionProps, type SelectionAnalysis } from "./SampleInspector.js";
 export { InstrumentPanel, CaptureControls, useInstrumentRevision } from "./InstrumentPanel.js";
 export { Button as ActionButton } from "./Button.js";
 export { instrumentColors } from "./tokens.js";

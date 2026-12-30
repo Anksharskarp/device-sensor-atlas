@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { integrateInterval, type IntegrationOptions } from "@anksharskarp/sensor-atlas-core";
-import type { SelectionProps } from "./RunInspector.js";
+import type { SelectionProps } from "./SampleInspector.js";
 import { Button } from "./Button.js";
 import { layout } from "./theme.js";
 

@@ -3,7 +3,7 @@ import { Alert, BackHandler, Keyboard, Pressable, StyleSheet, Text, TextInput, V
 import { getDocumentAsync } from "expo-document-picker";
 import { shareAsync } from "expo-sharing";
 import { File } from "expo-file-system";
-import { gravityAxes, measureTilt, type Run } from "@anksharskarp/sensor-atlas-core";
+import { gravityAxes, measureTilt, type Reading, type Run } from "@anksharskarp/sensor-atlas-core";
 import Svg, { Polyline } from "react-native-svg";
 import { ActionButton, instrumentColors as c, RunComparison, RunInspector } from "@anksharskarp/sensor-atlas-react-native";
 import { SelectionReport } from "./SelectionReport";
@@ -49,7 +49,7 @@ export function SavedRuns({ onNavigate }: { onNavigate: () => void }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"Newest" | "Name">("Newest");
   const [error, setError] = useState("");
-  const [opened, setOpened] = useState<{ run: Run; file: File }>();
+  const [opened, setOpened] = useState<{ run: Run; file: File; channel?: string; reading?: Reading }>();
   const [comparison, compare] = useState<"choose" | Run>();
   const [filter, setFilter] = useState("");
   const [busy, setBusy] = useState(false);
@@ -110,6 +110,13 @@ export function SavedRuns({ onNavigate }: { onNavigate: () => void }) {
       setBusy(false);
     }
   }
+  async function store(run: Run, channel?: string, reading?: Reading) {
+    const file = await saveRun(run);
+    const entry = describeRun(file, run);
+    setQuery("");
+    setEntries(previous => [entry, ...previous]);
+    setOpened({ run, file, channel, reading });
+  }
   function open(file?: File) {
     perform(async () => {
       if (file) {
@@ -122,11 +129,7 @@ export function SavedRuns({ onNavigate }: { onNavigate: () => void }) {
         const picked = await getDocumentAsync({ type: "application/json", copyToCacheDirectory: true });
         if (picked.canceled) return;
         const run = await openRun(new File(picked.assets[0].uri));
-        const savedFile = await saveRun(run);
-        const entry = describeRun(savedFile, run);
-        setQuery("");
-        setEntries(previous => [entry, ...previous]);
-        setOpened({ run, file: savedFile });
+        await store(run);
       }
     });
   }
@@ -173,7 +176,8 @@ export function SavedRuns({ onNavigate }: { onNavigate: () => void }) {
       <ActionButton label="Compare" primary disabled={busy} onPress={() => { setFilter(""); setError(""); compare("choose"); }} />
     </View>
     {tilt && <Text style={{ fontSize: 24 }}>Tilt between segments 0 and 1: {tilt.degrees.toFixed(1)}°</Text>}
-    <RunInspector analysis={SelectionReport} run={opened.run} />
+    <RunInspector analysis={SelectionReport} run={opened.run} initialChannel={opened.channel} initialReading={opened.reading}
+      onSaveCopy={archived || busy ? undefined : store} />
     <ActionButton label="Share session JSON" disabled={busy} onPress={() => share()} />
     {Object.keys(opened.run.channels).map(key =>
       <ActionButton key={key} label={"Share " + key + " CSV"} disabled={busy} onPress={() => share(key)} />)}

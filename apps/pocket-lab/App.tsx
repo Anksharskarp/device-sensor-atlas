@@ -54,6 +54,7 @@ function Help({ simulate }: { simulate: () => void }) {
     <Text style={styles.subhead} accessibilityRole="header">Use this phone</Text>
     <Text style={styles.body}>Open Sensor hub and connect the sensors. Allow motion access when asked. If readings are missing, check the phone’s settings and reconnect. Keep the app open during collection.</Text>
     <Text style={styles.subhead} accessibilityRole="header">Your recordings</Text>
+    <Text style={styles.body}>Open a saved run, choose a channel and move a cursor to a reading. Tap Edit data to correct a point, keep a range or calibrate that channel. Save copy keeps the original.</Text>
     <Text style={styles.body}>Saved runs stay on this device until you share them. External probes connect to the address you enter. To remove a run, archive it and delete it from Archived.</Text>
     <ActionButton label="Privacy policy" onPress={() => help("privacy")} />
     <ActionButton label="Help and support" onPress={() => help("support")} />

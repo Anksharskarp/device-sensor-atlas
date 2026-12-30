@@ -13,3 +13,4 @@ export { alignTraces, comparePeriods, type RunSelection, type TraceSelection } f
 export { gravityAxes, gravityPose, measureTilt, type Axis } from "./tilt.js";
 export { integrateInterval, type IntegrationOptions } from "./integral.js";
 export { measurePulses, type GateOptions, type Pulse } from "./gate.js";
+export { editRun, type RunEdit } from "./edit.js";
