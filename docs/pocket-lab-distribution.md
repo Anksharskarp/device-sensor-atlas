@@ -43,7 +43,7 @@ The built-in experiments work offline without an account. Live measurements depe
 
 No account, subscription or external equipment is needed for these examples. The app opens on Pocket Lab. The question mark opens Help and privacy.
 
-1. Open Phone roll and tap Jump to turning point. The gyroscope reads 0.00 rad/s at 1.50 s. Tap Next sample to see −0.01 rad/s at 1.52 s. Tap Save run and reopen it from Saved runs. Channels selects a different axis.
+1. Open Phone roll and tap Jump to turning point. The gyroscope reads 0.00 rad/s at 1.50 s. Tap Next sample to see −0.01 rad/s at 1.52 s. Select Magnetometer and tap Inspect sample. Cursor A shows 48.003 µT at sample 77 of 601. Tap Back to playback, save the run and reopen it from Saved runs.
 2. Return to Instruments and open Pendulum motion. Save the 0.8 m model. Tap the plus next to Length twice to reach 0.9 m and save again. Open Saved runs, choose the 0.8 m run, tap Compare and choose 0.9 m. The period increases by 0.109 s.
 3. Open Power meter. The built-in example measures 1.250 Wh across the full recording. No server is needed.
 4. To try device hardware, open Sensor hub, tap Connect sensors and allow motion access if prompted. Pick 10 s and tap Collect. Leave the app in the foreground. Unavailable sensors are identified individually. Try simulated phone works without access. Only user-entered WebSocket addresses require a probe server.
@@ -52,14 +52,15 @@ No account, subscription or external equipment is needed for these examples. The
 
 Check that the gyroscope changes sign at the turning point, saved runs reopen after relaunch and the two pendulum periods differ by 0.109 s. On a phone, deny motion access, try the simulation, then allow access in Settings and reconnect. Note the phone model, OS and build with any issue. Leave private readings and network addresses out of reports.
 
-## Build 3 handoff
+## Build 4 handoff
 
-Version 0.1.0 uses iOS build 3 and Android version code 3. The [release source](https://github.com/Anksharskarp/device-sensor-atlas/tree/75ba15ee03d236e5c4b9d1c46753531477132009) pins both SDKs at `0.1.0-alpha.5`. The identifiers stay at `org.sensoratlas.pocketlab`. The phone captures use English (US) and sample recordings. Keep each size together in this order.
+Version 0.1.0 uses iOS build 4 and Android version code 4. The [release source](https://github.com/Anksharskarp/device-sensor-atlas/tree/dfdac50e55b5cbe1deef0419e3252baef729f375) pins both SDKs at `0.1.0-alpha.6`. The identifiers stay at `org.sensoratlas.pocketlab`. The phone captures use English (US) and sample recordings. Keep each size together in this order.
 
 | Screen | What to capture |
 | --- | --- |
 | Phone roll | Jump to 1.50 s so the simulated gyroscope reads 0.00 rad/s. |
 | Instruments | Show the initial pendulum and sensor list. |
+| Sample inspector | At 1.52 s, select Magnetometer and open Inspect sample. Show both cursors and the scale. |
 | Pendulum motion | Play the 0.8 m model to show both traces and settings. |
 | Comparison | Align the two pendulums at zero and show the +0.109 s difference. |
 | Marker | Choose Align B and step to 0.02 s. |
