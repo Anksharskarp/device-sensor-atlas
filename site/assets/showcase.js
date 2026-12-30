@@ -1,4 +1,5 @@
-import { signals, cycle, valueAt, sampleRate } from './motion.js';
+import { signals, duration, valueAt, sampleRate } from './motion.js';
+import { connectRoll } from './roll.js';
 import { drawPhone } from './phone.js';
 import { observePlayback } from './experiment.js';
 
@@ -9,6 +10,7 @@ const timeline = document.querySelector('#model-time');
 const play = document.querySelector('#play-model');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const readout = document.querySelector('#model-reading');
+const clock = document.querySelector('#model-clock');
 const inspect = document.querySelector('#open-model');
 const layers = document.querySelector('#layers');
 const traces = buttons.map(button => {
@@ -21,29 +23,28 @@ let visible = true;
 let elapsed = 0;
 let last;
 let frame;
+const updateRoll = connectRoll(timeline, seek);
 
 function draw() {
-  const t = Math.round(elapsed * sampleRate) / sampleRate;
+  const index = Math.round(elapsed * sampleRate);
+  const t = index / sampleRate;
   if (ctx) drawPhone(ctx, selected, t, layers.valueAsNumber);
   inspect.href = '../workbench/inspect/?example=motion&channel=' + selected.key + '&at=' + t;
   readout.textContent = valueAt(selected.key, t).toFixed(selected.digits) + ' ' + selected.unit;
-  timeline.value = t;
-  timeline.setAttribute('aria-valuetext', t.toFixed(2) + ' seconds, ' + readout.textContent);
+  clock.textContent = t.toFixed(2) + ' s';
+  updateRoll(t, selected.label + ' ' + readout.textContent);
   for (const { dot, points } of traces) {
-    const i = t / cycle * 40;
-    const n = Math.floor(i);
-    const a = points[n], b = points[Math.min(80, n + 1)];
-    dot.setAttribute('cx', i * 1.5);
-    dot.setAttribute('cy', a.y + (b.y - a.y) * (i - n));
+    dot.setAttribute('cx', points[index].x);
+    dot.setAttribute('cy', points[index].y);
   }
 }
 
 function advance(now) {
   if (last === undefined || now - last >= 1000 / 30 - 1) {
-    elapsed = Math.min(cycle * 2, elapsed + (last === undefined ? 0 : Math.min(100, now - last) / 1000));
+    elapsed = Math.min(duration, elapsed + (last === undefined ? 0 : Math.min(100, now - last) / 1000));
     last = now;
     draw();
-    if (elapsed >= cycle * 2) {
+    if (elapsed >= duration) {
       playing = false;
       update();
       return;
@@ -60,25 +61,25 @@ function update() {
   if (playing && visible && !document.hidden) frame = requestAnimationFrame(advance);
 }
 
+function seek(time) {
+  playing = false;
+  elapsed = time;
+  update();
+  draw();
+}
+
 buttons.forEach((button, index) => button.onclick = () => {
   selected = signals[index];
   for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-  draw();
+  seek(timeline.valueAsNumber);
 });
 layers.disabled = false;
 layers.oninput = draw;
 play.disabled = false;
 play.onclick = () => {
-  if (elapsed >= cycle * 2) elapsed = 0;
+  if (elapsed >= duration) elapsed = 0;
   playing = !playing;
   update();
-};
-timeline.disabled = false;
-timeline.oninput = () => {
-  playing = false;
-  elapsed = timeline.valueAsNumber;
-  update();
-  draw();
 };
 motion.addEventListener('change', () => { if (motion.matches) { playing = false; update(); } });
 document.addEventListener('visibilitychange', update);

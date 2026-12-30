@@ -35,7 +35,7 @@ const colorRules = Object.entries(instrumentColors).map(([key, value]) => `  --a
 await writeFile(resolve(output, 'assets', 'palette.css'), [':root {', ...colorRules, '}', ''].join('\n'));
 await writeFile(resolve(output, 'index.html'), discover());
 await render('workspace', { title: 'Workspace', current: 'Workspace', root: '../', body: studio(), styles: ['studio.css'], scripts: ['studio.js', 'offline.js'] });
-await render('experiments', { title: 'Experiments', current: 'Experiments', root: '../', body: home(), styles: ['apparatus.css', 'showcase.css'], scripts: ['showcase.js', 'apparatus.js', 'bench.js'] });
+await render('experiments', { title: 'Experiments', current: 'Experiments', root: '../', body: home(), styles: ['apparatus.css', 'showcase.css', 'roll.css'], scripts: ['showcase.js', 'apparatus.js', 'bench.js'] });
 
 await render('experiments/ten-swings', {
   title: 'Time ten swings', root: '../../', scripts: ['cursors.js'],
