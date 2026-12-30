@@ -8,7 +8,7 @@
 
 The opening view has three anchors. The title sits at the left edge, the instrument occupies the open field on the right and a single trace spans the bottom. On a phone the trace sits directly under the model. It stays within reach of the thumb while the illustration fills the width.
 
-The mechanical assembly illustrates rotation. The [phone model](sensor-hub.md#try-the-phone-roll-model) supplies the readings. Its y-axis angular velocity drives the amber line and the number beside it. Turning the view changes the camera angle. Only moving the time cursor changes the selected sample.
+The mechanical assembly illustrates rotation. The [phone model](sensor-hub.md#try-the-phone-roll-model) supplies the readings. Its y-axis angular velocity drives the trace. Amber marks the part already played. The pale line ahead keeps the next reversal in view. Each vertical tick marks a change of direction. Turning the camera leaves the sample in place.
 
 ![The first view, the probe connections and the voltage generator](images/tour.webp)
 
@@ -32,7 +32,9 @@ The opening instrument is playable. Its dial and traces share the same time curs
 
 Opening **Pendulum motion** keeps the setting and the reading. The surrounding surface changes to paper to make room for adjustments and a report. Amber still means angle and blue still means angular velocity. Each curve has its own vertical scale. The [pendulum guide](pendulum.md) walks through the comparison.
 
-**Phone roll** uses the same transport. Each trace has a label, axis, color and value in the same order below the plot. The white cursor crosses all three traces at one sample. Tap **Jump to turning point** to pause at 1.50 s. This shortcut and the single-sample controls make the experiment usable without timing a tap or dragging a slider.
+In **Phone roll**, the three sensor rows follow the order of the traces. Tapping a row pauses playback and puts a dot on the selected curve. Its heavier stroke helps distinguish the selection even without color. The white line crosses all three traces at the same time.
+
+**Jump to turning point** pauses at 1.50 s. The next target appears beside the button label. Step one sample ahead and tap **Inspect sample**. The inspector opens on the selected reading. Move either cursor, then tap **Back to playback**. The original reading is still selected.
 
 The hub records twelve channels when all three sensors are available. **Channels** opens the full list on demand, leaving room to inspect a trace. The active channel and unit stay visible. On a device without a gyroscope, **Try simulated phone** leads to the same model without starting collection.
 
@@ -40,7 +42,9 @@ The hub records twelve channels when all three sensors are available. **Channels
 
 ![The phone roll recording with a source selector, a two-cursor chart and the interval measurements](images/inspector.webp)
 
-The [inspector](workspace.md#inspect-a-recording) keeps its source controls beside the reading on wide screens. Drag one cursor past the other. The active cursor follows your hand across the crossing. The shaded interval follows both endpoints. The plot can simplify a long trace for display while the cursors still snap to the original samples.
+The [browser inspector](workspace.md#inspect-a-recording) keeps its source controls beside the reading on wide screens. Drag one cursor past the other. The active cursor follows your hand across the crossing. The shaded interval follows both endpoints. The plot can simplify a long trace for display while the cursors still snap to the original samples.
+
+On the [Experiments page](https://anksharskarp.github.io/device-sensor-atlas/experiments/), the three short curves each have one point per sample. The playback clock chooses the same index for each marker. **Inspect run** carries the channel and time to cursor A. The browser history entry keeps the index and channel so Back can restore them offline.
 
 ## Making room for larger text
 

@@ -21,7 +21,7 @@ Pocket Lab ran on the iOS 27.2 simulator and an Android emulator with simulated 
 | Work item | First contribution | Acceptance |
 | --- | --- | --- |
 | Fresh-app installation | Pack the candidate commit and install the tarballs in a separate minimal Expo app and a bare React Native app. Document the peer versions, native install steps and one sensor callback. | Another developer can build the app, feed a known signal and recover the expected result using only the public imports. |
-| Accessible inspection | In Chromium at 320 px with a [32 px font](design.md#making-room-for-larger-text), keyboard checks covered triggering, changing segments, both cursors and both exports. Repeat on a phone with VoiceOver and TalkBack. | A user can select either endpoint, step one acquired sample and hear the time, value and unit without dragging a marker. |
+| Accessible inspection | [Phone roll](sensor-hub.md#try-the-phone-roll-model) opened **field.z** at 1.52 s with a cursor label of 48.003 µT in Chromium, the iOS 27.2 simulator and the Android 17 emulator. Repeat with VoiceOver and TalkBack on physical phones. | A user can select either endpoint, step one acquired sample and hear the time, value and unit without dragging a marker. |
 
 ## Next milestone: recordings that survive interruptions
 

@@ -8,6 +8,12 @@ Try [turning the flywheel](../../docs/design/) before opening the inspector. The
 
 The drawing can skip a frame on a slow display. The recording always has 601 readings per channel, including the endpoints at 0 and 12 seconds. You can check the time against the same row in the exported CSV.
 
+## Which zero?
+
+The [simulated phone](../../experiments/) changes direction four times. At 4.50 s the gyroscope used to display −0.000 rad/s. Evaluating the cosine at three quarters of a cycle gave an angular velocity just below zero. The model now sets it to zero at each exact reversal. The samples on either side keep their signs.
+
+That leaves four identical readings. In Pocket Lab, **Inspect sample** passes the selected reading from the recording to the inspector. The reading identifies the segment too. That's useful when a probe restarts its clock and two samples have the same time.
+
 ## A flat line with 69 pulses
 
 The phone turns in a constant gravitational field. Its acceleration components change, but their combined length stays at 1 g. Setting a timing gate at exactly 1 g once produced 69 high pulses in this twelve-second simulation.

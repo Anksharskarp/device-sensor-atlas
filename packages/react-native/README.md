@@ -36,7 +36,7 @@ Select a cursor and drag on the plot, step one sample at a time or tap a row in 
 
 Pass `initialChannel="rotation.y"` to `RunInspector` or `InstrumentPanel` to open on a particular axis. With more than four channels, **Channels** opens the list. For a saved run, the inspector defaults to the trigger channel or the first populated channel. While a trace is frozen, live acquisition continues and the live meter is hidden.
 
-To inspect a paused sample, pass the reading itself to `RunInspector`. For example, `initialChannel="rotation"` and `initialReading={run.samples.rotation[75]}` open cursor A on the 76th reading of the bundled run. Cursor B starts at the end of that segment. A copy of the reading or a sample from another channel leaves the default selection in place. The initial reading applies when the inspector opens. Moving the cursors and pressing **Reset** still work independently of playback.
+In this checkout, `RunInspector` also accepts `initialReading`. For the example above, pass `initialChannel="rotation"` and `initialReading={run.samples.rotation[75]}` to open cursor A at 1.50 s. Cursor B starts at the end of that segment. A copy of the reading or a sample from another channel leaves the default selection in place. The initial reading applies when the inspector opens. Moving the cursors and pressing **Reset** still work independently of playback.
 
 Pass `analysis={StatisticsReport}` to see the slope, intercept, R², sample standard deviation and root mean square. Use `IntegralReport` for area and time-weighted mean, or pass your own component. Both inspectors pass the original samples between the cursors to your report.
 

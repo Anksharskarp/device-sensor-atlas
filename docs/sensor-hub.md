@@ -4,9 +4,15 @@ How long does a magnet stay near the phone? Open **Sensor hub** in Pocket Lab an
 
 ## Try the phone roll model
 
-In Sensor Atlas, tap **Phone roll** or choose **Try simulated phone** in **Sensor hub**. The simulation runs offline without permissions. Tap **Jump to turning point**. At 1.50 s the gyroscope reads 0.00 rad/s. Step back to 1.48 s for +0.01 rad/s, or ahead to 1.52 s for −0.01 rad/s. Use **Channels** beneath the simulation to select an axis or magnitude. Save and reopen the run to inspect all twelve channels.
+In Sensor Atlas, tap **Phone roll** or choose **Try simulated phone** in **Sensor hub**. The simulation runs offline without permissions. Tap **Jump to turning point**. At 1.50 s the gyroscope reads 0.00 rad/s. Step back to 1.48 s for +0.01 rad/s, or ahead to 1.52 s for −0.01 rad/s.
 
-On the [Experiments page](https://anksharskarp.github.io/device-sensor-atlas/experiments/), choose **Magnetometer** and pause the roll. Drag the timeline or press an arrow key to move one 20 ms sample. **Inspect run** opens the chosen axis with cursor A at that time. The recording contains two six-second rolls and 601 samples per channel. Open **All channels** below the plot to compare the components at either cursor.
+At 1.52 s, tap **Magnetometer** and choose **Inspect sample**. Cursor A reads 48.003 µT on **field.z**. Use **Data table** for the stored value or **Channels** to select another axis or magnitude. **Back to playback** returns to the paused sample. **Save run** keeps all twelve channels.
+
+On the [Experiments page](https://anksharskarp.github.io/device-sensor-atlas/experiments/), selecting a sensor pauses the roll. Use the step buttons or arrow keys to move one 20 ms sample. **Inspect run** opens the chosen axis with cursor A at that time. Open **All channels** below the plot to compare the components at either cursor.
+
+[![The simulated magnetometer selected at 1.52 seconds on the Experiments page](images/phone-roll.png)](https://anksharskarp.github.io/device-sensor-atlas/experiments/)
+
+The recording contains two six-second rolls and 601 samples per channel. **Next turning point** advances to the next reversal at 1.50, 4.50, 7.50 or 10.50 s. After the last one, **First turning point** returns to 1.50 s.
 
 At zero seconds the field components are 30, 0 and 40 µT. Their length stays at 50 µT while the phone rolls. The model rotates about the y axis with a peak angle of 0.36 radians. The gyroscope reaches its greatest speed when the phone passes through level. The surrounding dots illustrate the motion. Only the traces and numeric readings represent model values.
 
