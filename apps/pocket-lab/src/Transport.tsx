@@ -1,18 +1,17 @@
 import { useEffect, useState, type RefObject, useRef } from "react";
-import { AppState, Pressable, StyleSheet, View, type GestureResponderEvent } from "react-native";
+import { AccessibilityInfo, AppState, Pressable, StyleSheet, View, type GestureResponderEvent } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { Reading } from "@anksharskarp/sensor-atlas-core";
 import { instrumentColors as c } from "@anksharskarp/sensor-atlas-react-native";
 import { playbackIndex } from "./playback";
 
-function Timeline({ index, samples, seek }: { index: number; samples: readonly Reading[]; seek: (index: number) => void }) {
+function Timeline({ index, last, text, seek }: { index: number; last: number; text: string; seek: (index: number) => void }) {
   const width = useRef(0);
-  const last = samples.length - 1;
   function move(event: GestureResponderEvent) {
     if (width.current) seek(playbackIndex(event.nativeEvent.locationX, width.current, last));
   }
   return <View accessible accessibilityRole="adjustable" accessibilityLabel="Playback time"
-    accessibilityValue={{ min: 0, max: last, now: index, text: samples[index].t.toFixed(2) + " seconds" }}
+    accessibilityValue={{ min: 0, max: last, now: index, text }}
     accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
     onAccessibilityAction={({ nativeEvent }) => {
       if (nativeEvent.actionName === "increment") seek(index + 1);
@@ -27,18 +26,24 @@ function Timeline({ index, samples, seek }: { index: number; samples: readonly R
   </View>;
 }
 
-export function usePlayback(samples: readonly Reading[], position: RefObject<number>) {
+export function usePlayback(samples: readonly Reading[], position: RefObject<number>, reading?: (index: number) => string) {
   const [index, setIndex] = useState(() => position.current);
   const [playing, play] = useState(false);
   const last = samples.length - 1;
 
+  function describe(i: number) {
+    const time = samples[i].t.toFixed(2) + " seconds";
+    return reading ? time + ", " + reading(i) : time;
+  }
   function show(next: number) {
     position.current = next;
     setIndex(next);
   }
-  function seek(next: number) {
+  function seek(next: number, announce = true) {
     play(false);
-    show(Math.min(last, Math.max(0, next)));
+    const i = Math.min(last, Math.max(0, next));
+    show(i);
+    if (announce) AccessibilityInfo.announceForAccessibility(describe(i));
   }
   useEffect(() => {
     if (!playing) return;
@@ -66,7 +71,7 @@ export function usePlayback(samples: readonly Reading[], position: RefObject<num
           <Path fill={c.ink} d={playing ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3l15 9-15 9z"} />
         </Svg>
       </Pressable>
-      <Timeline index={index} samples={samples} seek={seek} />
+      <Timeline index={index} last={last} text={describe(index)} seek={i => seek(i, false)} />
       {([-1, 1] as const).map(direction => {
         const disabled = direction === -1 ? index === 0 : index === last;
         return <Pressable key={direction} accessibilityRole="button" disabled={disabled}

@@ -146,7 +146,7 @@ export default function App() {
       <Text accessibilityRole="header" style={[styles.title, home && styles.coverTitle]}>{screens[screen]}</Text>
       {home && <Catalog open={setScreen} swing={swing} group={group} select={select} />}
       {screen === "help" && <Help simulate={simulate} />}
-      {screen === "trial" && <PhoneTrial />}
+      {screen === "trial" && <PhoneTrial onNavigate={scrollToTop} />}
       {screen === "swing" && <SwingScreen swing={swing} />}
       {screen === "hub" && <HubScreen lab={hub} simulate={simulate} />}
       {screen === "gyro" && <GyroscopeScreen lab={gyro} simulate={simulate} />}
