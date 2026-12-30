@@ -8,7 +8,7 @@ In an Expo SDK 58 project with React 19.3.0 and React Native 0.88.2, run the fol
 
 ```sh
 npx expo install react-native-svg
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.5 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.5
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.6 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.6
 ```
 
 Open existing v1 sessions with [trace alignment](../packages/core/README.md#align-two-recordings) or the [React Native comparison view](../packages/react-native/README.md#compare-recordings).
@@ -46,7 +46,7 @@ For a bare React Native 0.88.2 app on React 19.3, install `react-native-svg@15.1
 In a separate directory with a `package.json`, install core and check the bundled pendulum period.
 
 ```sh
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.5
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.6
 node --input-type=module <<'JS'
 import { createPendulumRun, measurePeriod } from "@anksharskarp/sensor-atlas-core";
 const { rotation } = createPendulumRun().samples;
@@ -113,12 +113,27 @@ Closing the socket marks a gap. Call `disconnect()` to detach the adapter early.
 
 ## Replay a fixture
 
+Open the 50 Hz pendulum recording at 1.50 s. Pass the original reading from the channel so the inspector can locate its segment and sample index.
+
 ```tsx
+import { ScrollView } from "react-native";
+import { createPendulumRun } from "@anksharskarp/sensor-atlas-core";
+import { RunInspector } from "@anksharskarp/sensor-atlas-react-native";
+
 const run = createPendulumRun();
-return <RunInspector run={run} />;
+
+export default function Pendulum() {
+  return (
+    <ScrollView>
+      <RunInspector run={run} initialChannel="rotation" initialReading={run.samples.rotation[75]} />
+    </ScrollView>
+  );
+}
 ```
 
-The fixture contains ten cycles of a cosine at 50 samples per second. Use the same inspector for a saved run by passing the result of `parseRun(json)`. See [recordings and measurements](sessions.md).
+Cursor A starts at sample 76 of 601. Tap **Next sample** to reach 1.52 s. Select B to move the other endpoint. For a custom plot, pass two readings from the visible segment to [`TracePlot`](../packages/react-native/README.md#inspect-a-sample-recording) with `selection={{ a, b, active: "A" }}`.
+
+For a [saved recording](sessions.md), call `parseRun(json)` once and take the reading from that run. A copied reading leaves the default selection in place.
 
 ## Decode a probe’s own wire format
 

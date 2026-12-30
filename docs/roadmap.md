@@ -4,11 +4,13 @@ The next field trial should reproduce a saved measurement in a second app using 
 
 ## Starting point
 
-Both SDKs are [available on npm](integration.md#install-from-npm) at `0.1.0-alpha.5`. The [GitHub release](https://github.com/Anksharskarp/device-sensor-atlas/releases/tag/v0.1.0-alpha.5) includes both archives and the integrity manifest. The [public package check](releases.md#github-releases-and-pages) matched both archives byte for byte with npm.
+Both SDKs are [available on npm](integration.md#install-from-npm) at `0.1.0-alpha.6`. The [GitHub release](https://github.com/Anksharskarp/device-sensor-atlas/releases/tag/v0.1.0-alpha.6) includes both archives and the integrity manifest. The [public package check](releases.md#github-releases-and-pages) matched both archives byte for byte with npm.
 
 A fresh Expo project installed both packages from npm and exported iOS and Android bundles. Increasing the simulated pendulum length from 80 cm to 90 cm increased the period by 0.109 s. Aligning the second trace at 0.02 s preserved the original timestamp. A [standalone Node project](integration.md#install-core-in-a-node-project) reproduced a 2 V·s integral from a binary probe frame.
 
-In [build 3](pocket-lab-distribution.md#build-3-handoff), the iPhone simulator recorded two intervals from a local WebSocket meter. A malformed frame separated 30 s at 60 W from 60 s at 60 W on a restarted clock. After relaunch, the app and SDK both read 0.500 Wh and 1.000 Wh from the same saved file. On the Android emulator, a 0.9 m pendulum saved in build 2 reopened after an in-place upgrade with its 1.914 s period intact. The physical probe and phone trials remain open.
+In [build 4](pocket-lab-distribution.md#build-4-handoff), the iOS 27.2 simulators and Android 17 emulator reproduced 48.003 µT at 1.52 s in the phone roll model. On Android, a 0.8 m pendulum saved in build 3 reopened after an in-place upgrade with its 1.805 s period intact. Comparing it with a new 0.9 m recording gave +0.109 s.
+
+In build 3, the iPhone simulator recorded two intervals from a local WebSocket meter. A malformed frame separated 30 s at 60 W from 60 s at 60 W on a restarted clock. After relaunch, the app and SDK both read 0.500 Wh and 1.000 Wh from the same saved file. The physical probe and phone trials remain open.
 
 Pocket Lab measures pulse width, period, static tilt and watt-hours. Its [sensor hub](sensor-hub.md) records up to three vector sources together. You can enter readings by hand, connect an external probe over WebSocket, archive and restore runs, or export session JSON and per-channel CSV. The [browser workspace](workspace.md) also supports [USB serial and Bluetooth UART probes](probes.md) in compatible browsers. After the [first online visit](workspace.md#work-offline), you can reopen saved runs and align them at named markers offline.
 
