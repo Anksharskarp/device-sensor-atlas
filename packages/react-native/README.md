@@ -3,10 +3,10 @@
 Add a live sensor chart, meter and recorder to a React Native screen.
 
 ```sh
-npm install @anksharskarp/sensor-atlas-core@alpha @anksharskarp/sensor-atlas-react-native@alpha react-native-svg
+npm install @anksharskarp/sensor-atlas-core@alpha @anksharskarp/sensor-atlas-react-native@alpha react-native-safe-area-context react-native-svg
 ```
 
-In Expo, use `npx expo install react-native-svg` to select the SVG version for your SDK. Check the [installation guide](https://anksharskarp.github.io/device-sensor-atlas/docs/integration/) for peer versions and native setup.
+In Expo, use `npx expo install react-native-safe-area-context react-native-svg` to select the native modules for your SDK. Check the [installation guide](https://anksharskarp.github.io/device-sensor-atlas/docs/integration/) for peer versions and native setup.
 
 ## Inspect a sample recording
 
@@ -14,6 +14,7 @@ This screen runs without sensor permissions. The bundled gyroscope recording has
 
 ```tsx
 import { ScrollView } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { createPendulumRun } from "@anksharskarp/sensor-atlas-core";
 import { RunInspector } from "@anksharskarp/sensor-atlas-react-native";
 
@@ -21,9 +22,13 @@ const run = createPendulumRun();
 
 export default function Pendulum() {
   return (
-    <ScrollView>
-      <RunInspector run={run} analysis="period" />
-    </ScrollView>
+    <SafeAreaProvider>
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView>
+          <RunInspector run={run} analysis="period" />
+        </ScrollView>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 ```
@@ -51,6 +56,7 @@ Pass `onSaveCopy` to show **Edit data** beside the plot and table controls. This
 ```tsx
 import { useState } from "react";
 import { ScrollView } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { createPendulumRun } from "@anksharskarp/sensor-atlas-core";
 import { ActionButton, RunInspector } from "@anksharskarp/sensor-atlas-react-native";
 
@@ -59,10 +65,14 @@ const original = createPendulumRun();
 export default function Experiment() {
   const [run, show] = useState(original);
   return (
-    <ScrollView keyboardShouldPersistTaps="handled">
-      <RunInspector run={run} analysis="period" onSaveCopy={copy => show(copy)} />
-      <ActionButton label="Open original" onPress={() => show(original)} />
-    </ScrollView>
+    <SafeAreaProvider>
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <RunInspector run={run} analysis="period" onSaveCopy={copy => show(copy)} />
+          <ActionButton label="Open original" onPress={() => show(original)} />
+        </ScrollView>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 ```
@@ -77,6 +87,7 @@ See [core editing rules](https://www.npmjs.com/package/@anksharskarp/sensor-atla
 
 ```tsx
 import { ScrollView } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { createDampedPendulumRun } from "@anksharskarp/sensor-atlas-core";
 import { RunComparison } from "@anksharskarp/sensor-atlas-react-native";
 
@@ -85,9 +96,13 @@ const long = createDampedPendulumRun({ length: 0.9 });
 
 export default function Compare() {
   return (
-    <ScrollView>
-      <RunComparison reference={short} trial={long} />
-    </ScrollView>
+    <SafeAreaProvider>
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView>
+          <RunComparison reference={short} trial={long} />
+        </ScrollView>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 ```

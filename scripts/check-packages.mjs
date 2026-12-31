@@ -90,6 +90,9 @@ try {
     assert.equal(metadata.version, version, metadata.name + " must match the Pocket Lab pin");
     if (metadata.name === native) {
       assert.equal(metadata.peerDependencies[core], version, "Native must pin the packed core version exactly");
+      for (const peer of ["react", "react-native", "react-native-svg", "react-native-safe-area-context"]) {
+        assert.ok(metadata.peerDependencies[peer], "Declare the native peer " + peer);
+      }
     }
     assert.equal(metadata.license, "BSD-3-Clause");
     assert.equal(readFileSync(join(installed, "LICENSE"), "utf8"), license);
