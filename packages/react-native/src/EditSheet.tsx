@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Alert, Keyboard, Modal, ScrollView, StatusBar, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from "react-native";
+import { Alert, Keyboard, Modal, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { editRun, parseDecimal, type Reading, type Run, type RunEdit } from "@anksharskarp/sensor-atlas-core";
 import { Button } from "./Button.js";
 import { SampleInspector, type CursorPair } from "./SampleInspector.js";
@@ -150,7 +151,7 @@ export function EditSheet<K extends string>({ run, channelKey, pair, save, close
     </View>;
   }
   return <Modal presentationStyle="pageSheet" statusBarTranslucent onRequestClose={cancel} onAccessibilityEscape={cancel}>
-    <View style={styles.sheet}>
+    <SafeAreaProvider><SafeAreaView style={styles.sheet}>
       <View style={[layout.row, styles.header]}>
         <Button label="Cancel" onPress={cancel} disabled={saving} />
         <Text accessibilityRole="header" style={layout.heading}>Edit data</Text>
@@ -170,14 +171,14 @@ export function EditSheet<K extends string>({ run, channelKey, pair, save, close
         <Text style={layout.label}>Only {channelKey} changes in the copy. The original and other channels keep their recorded values.
           {run.trigger?.channel === channelKey ? " The copy omits the original trigger." : ""}</Text>
       </ScrollView>
-    </View>
+    </SafeAreaView></SafeAreaProvider>
   </Modal>;
 }
 
 const styles = StyleSheet.create({
-  sheet: { flex: 1, paddingTop: StatusBar.currentHeight ?? 0, backgroundColor: c.paper },
+  sheet: { flex: 1, backgroundColor: c.paper },
   header: { padding: 12, justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.rule },
-  body: { gap: 12, padding: 16, paddingBottom: 60 },
+  body: { gap: 12, padding: 16 },
   field: { flexGrow: 1, flexShrink: 1, flexBasis: 128, gap: 4 },
   input: { ...layout.label, fontVariant: ["tabular-nums"], padding: 12, minHeight: 46, borderRadius: 8, backgroundColor: c.inset },
 });

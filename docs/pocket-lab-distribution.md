@@ -11,7 +11,7 @@ Pocket Lab is the Expo app in [apps/pocket-lab](../apps/pocket-lab). The SDK CI 
 
 For local Android builds, check that Gradle bundles the workspace SDK changes. If the bundling task reports `UP-TO-DATE` after a change to the SDK, rebuild the packages and run `./gradlew :app:createBundleReleaseJsAndAssets --rerun` from the generated Android directory before packaging. Compare the JavaScript in the test APK and upload bundle.
 
-Check the [editor on Android](images/calibration.webp) with the system bars visible. In a saved power example, open **Edit data** and tap **Cancel**. Reopen it, [double the gain](sessions.md#edit-a-saved-recording) and tap **Save copy**. After relaunch, check for 2.500 Wh in the copy and 1.250 Wh in the original.
+Check the [editor on Android](images/calibration.webp) after several cold starts with the system bars visible. The top controls must stay below the status bar. In a saved power example, open **Edit data** and tap **Cancel**. Reopen it, [double the gain](sessions.md#edit-a-saved-recording) and tap **Save copy**. After relaunch, check for 2.500 Wh in the copy and 1.250 Wh in the original.
 
 Save the [meter example](sessions.md#import-a-channel-from-csv) as `meter.csv` in Downloads. Use **Choose CSV file** in Manual entry to [open it on Android](images/android-csv.webp). Check for 1.000 Wh in segment 1 and 0.500 Wh in segment 0. Pasting the rows skips the file picker and its file type checks.
 
