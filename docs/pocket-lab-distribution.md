@@ -13,6 +13,8 @@ For local Android builds, check that Gradle bundles the workspace SDK changes. I
 
 Check the [editor on Android](images/calibration.webp) with the system bars visible. In a saved power example, open **Edit data** and tap **Cancel**. Reopen it, [double the gain](sessions.md#edit-a-saved-recording) and tap **Save copy**. After relaunch, check for 2.500 Wh in the copy and 1.250 Wh in the original.
 
+Save the [meter example](sessions.md#import-a-channel-from-csv) as `meter.csv` in Downloads. Use **Choose CSV file** in Manual entry to [open it on Android](images/android-csv.webp). Check for 1.000 Wh in segment 1 and 0.500 Wh in segment 0. Pasting the rows skips the file picker and its file type checks.
+
 ## Store listing
 
 The installed app and both listings use **Sensor Atlas**. Pocket Lab is the instrument catalog inside the app. The current iOS target is iPhone. Keep the metadata and captures specific to the platforms in this build.

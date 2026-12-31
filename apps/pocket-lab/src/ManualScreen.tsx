@@ -26,7 +26,10 @@ export function ManualScreen({ table, setTable, onNavigate }: {
     setLoading(true);
     setError("");
     try {
-      const result = await getDocumentAsync({ type: ["text/csv", "text/plain", "application/vnd.ms-excel"], copyToCacheDirectory: true });
+      const result = await getDocumentAsync({
+        type: ["text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"],
+        copyToCacheDirectory: true,
+      });
       if (result.canceled || !pending.current) return;
       const { name, uri } = result.assets[0];
       const file = new File(uri);
