@@ -9,6 +9,10 @@ Pocket Lab is the Expo app in [apps/pocket-lab](../apps/pocket-lab). The SDK CI 
 3. From `apps/pocket-lab`, run `npx expo install --check`. Link the approved project with `eas init` and review the resulting project ID before committing. [eas.json](../apps/pocket-lab/eas.json) uses internal distribution for preview and store distribution with automatic build increments for production. Check the remote build numbers before the first store build. Keep signing and submission keys in the platform credential services. [EAS project setup](https://docs.expo.dev/build/setup/) · [Remote versioning](https://docs.expo.dev/build-reference/app-versions/)
 4. The [app manifest](../apps/pocket-lab/package.json) runs `eas-build-post-install` to compile both SDKs before Metro resolves their `dist` exports. Rehearse with `npm ci` followed by `npm run eas-build-post-install -w pocket-lab` at the root of a fresh checkout. Verify the hook in the build log and record the EAS CLI version and build IDs. [EAS monorepo builds](https://docs.expo.dev/build-reference/build-with-monorepos/) · [Build hooks](https://docs.expo.dev/build-reference/npm-hooks/)
 
+For local Android builds, check that Gradle bundles the workspace SDK changes. If the bundling task reports `UP-TO-DATE` after a change to the SDK, rebuild the packages and run `./gradlew :app:createBundleReleaseJsAndAssets --rerun` from the generated Android directory before packaging. Compare the JavaScript in the test APK and upload bundle.
+
+Check the [editor on Android](images/calibration.webp) with the system bars visible. In a saved power example, open **Edit data** and tap **Cancel**. Reopen it, [double the gain](sessions.md#edit-a-saved-recording) and tap **Save copy**. After relaunch, check for 2.500 Wh in the copy and 1.250 Wh in the original.
+
 ## Store listing
 
 The installed app and both listings use **Sensor Atlas**. Pocket Lab is the instrument catalog inside the app. The current iOS target is iPhone. Keep the metadata and captures specific to the platforms in this build.

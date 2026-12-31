@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Alert, Keyboard, Modal, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from "react-native";
+import { Alert, Keyboard, Modal, ScrollView, StatusBar, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from "react-native";
 import { editRun, parseDecimal, type Reading, type Run, type RunEdit } from "@anksharskarp/sensor-atlas-core";
 import { Button } from "./Button.js";
 import { SampleInspector, type CursorPair } from "./SampleInspector.js";
@@ -149,7 +149,7 @@ export function EditSheet<K extends string>({ run, channelKey, pair, save, close
       </>}
     </View>;
   }
-  return <Modal presentationStyle="pageSheet" onRequestClose={cancel} onAccessibilityEscape={cancel}>
+  return <Modal presentationStyle="pageSheet" statusBarTranslucent onRequestClose={cancel} onAccessibilityEscape={cancel}>
     <View style={styles.sheet}>
       <View style={[layout.row, styles.header]}>
         <Button label="Cancel" onPress={cancel} disabled={saving} />
@@ -175,7 +175,7 @@ export function EditSheet<K extends string>({ run, channelKey, pair, save, close
 }
 
 const styles = StyleSheet.create({
-  sheet: { flex: 1, backgroundColor: c.paper },
+  sheet: { flex: 1, paddingTop: StatusBar.currentHeight ?? 0, backgroundColor: c.paper },
   header: { padding: 12, justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.rule },
   body: { gap: 12, padding: 16, paddingBottom: 60 },
   field: { flexGrow: 1, flexShrink: 1, flexBasis: 128, gap: 4 },
