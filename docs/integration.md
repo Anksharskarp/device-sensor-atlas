@@ -8,8 +8,12 @@ In an Expo SDK 58 project with React 19.3.0 and React Native 0.88.2, run the fol
 
 ```sh
 npx expo install react-native-safe-area-context react-native-svg
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.6 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.6
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.8 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.8
 ```
+
+Upgrading to alpha.8 adds a peer dependency on [react-native-safe-area-context](https://docs.expo.dev/versions/latest/sdk/safe-area-context/). If your native build doesn’t include it, install it and rebuild. Wrap your app in `SafeAreaProvider` as in the [inspector example](../packages/react-native/README.md#inspect-a-sample-recording).
+
+Use [`parseChannelCsv`](../packages/core/README.md#read-a-meter-spreadsheet) to read a meter file and [`editRun`](../packages/core/README.md#correct-a-reading) to correct a reading in Node or on a phone.
 
 Open existing v1 sessions with [trace alignment](../packages/core/README.md#align-two-recordings) or the [React Native comparison view](../packages/react-native/README.md#compare-recordings).
 
@@ -46,7 +50,7 @@ For a bare React Native 0.88.2 app on React 19.3, install `react-native-safe-are
 In a separate directory with a `package.json`, install core and check the bundled pendulum period.
 
 ```sh
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.6
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.8
 node --input-type=module <<'JS'
 import { createPendulumRun, measurePeriod } from "@anksharskarp/sensor-atlas-core";
 const { rotation } = createPendulumRun().samples;
@@ -117,6 +121,7 @@ Open the 50 Hz pendulum recording at 1.50 s. Pass the original reading from the 
 
 ```tsx
 import { ScrollView } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { createPendulumRun } from "@anksharskarp/sensor-atlas-core";
 import { RunInspector } from "@anksharskarp/sensor-atlas-react-native";
 
@@ -124,9 +129,13 @@ const run = createPendulumRun();
 
 export default function Pendulum() {
   return (
-    <ScrollView>
-      <RunInspector run={run} initialChannel="rotation" initialReading={run.samples.rotation[75]} />
-    </ScrollView>
+    <SafeAreaProvider>
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView>
+          <RunInspector run={run} initialChannel="rotation" initialReading={run.samples.rotation[75]} />
+        </ScrollView>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 ```
@@ -134,6 +143,14 @@ export default function Pendulum() {
 Cursor A starts at sample 76 of 601. Tap **Next sample** to reach 1.52 s. Select B to move the other endpoint. For a custom plot, pass two readings from the visible segment to [`TracePlot`](../packages/react-native/README.md#inspect-a-sample-recording) with `selection={{ a, b, active: "A" }}`.
 
 For a [saved recording](sessions.md), call `parseRun(json)` once and take the reading from that run. A copied reading leaves the default selection in place.
+
+## Edit a copy
+
+Pass `onSaveCopy` to `RunInspector` to show **Edit data**. The [runnable example](../packages/react-native/README.md#edit-a-copy) keeps both versions in memory. To keep a copy across launches, write the run to a new file in your callback.
+
+Choose **Calibrate**, enter a gain of 2, tap **Apply calibration** and **Save copy**. The first rotation reading doubles to 4 rad/s. Tap **Open original** to see 2 rad/s again. Both traces have a period of 1.200 s.
+
+![The edited pendulum starts at 4 rad/s on the left and the original starts at 2 rad/s on the right.](images/sdk-editor.webp)
 
 ## Decode a probe’s own wire format
 
