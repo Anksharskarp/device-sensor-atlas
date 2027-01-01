@@ -15,10 +15,10 @@ Try the [interactive gyroscope](https://anksharskarp.github.io/device-sensor-atl
 In a React Native 0.88.2 app with React 19.3, install both SDKs at the same version.
 
 ```sh
-npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.6 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.6 react-native-svg@15.16.0
+npm install @anksharskarp/sensor-atlas-core@0.1.0-alpha.8 @anksharskarp/sensor-atlas-react-native@0.1.0-alpha.8 react-native-safe-area-context@5.11.1 react-native-svg@15.16.0
 ```
 
-The [alpha release](https://github.com/Anksharskarp/device-sensor-atlas/releases/tag/v0.1.0-alpha.6) lets you [open the inspector at a specific sample](docs/integration.md#replay-a-fixture). Move either cursor one reading per tick or use the step buttons. Existing v1 recordings still open. The npm `latest` tag still points to `0.1.0-alpha.2`.
+The [alpha release](https://github.com/Anksharskarp/device-sensor-atlas/releases/tag/v0.1.0-alpha.8) adds [editing on a copy](docs/sessions.md#edit-a-saved-recording) and [CSV import](docs/sessions.md#import-a-channel-from-csv). Existing v1 recordings still open. The npm `latest` tag still points to `0.1.0-alpha.2`.
 
 For Node.js, install [core](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-core) alone. The [React Native package](https://www.npmjs.com/package/@anksharskarp/sensor-atlas-react-native) adds the instrument panel and recording inspector. See [installation and sources](docs/integration.md) for Expo setup and a first measurement.
 
